@@ -173,7 +173,7 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
 
       {view === "list" && (
         <main className="qv3-wrap qv3-clubs-main">
-          <div className="qv3-clubs-head"><span className="qv3-eyebrow">Now reading together</span><h1 className="qv3-clubs-title">지금 열리는 북클럽</h1><p>마음에 드는 질문을 고르세요. 책을 다 읽지 않아도 괜찮습니다.</p><p><Link href="/gangnam-bookclub" className="qv3-link-quiet">강남에서 열리는 회차만 모아 보기 →</Link></p></div>
+          <div className="qv3-clubs-head"><h1 className="qv3-clubs-title">지금 열리는 북클럽</h1><p>함께 읽을 책과 날짜를 고르세요.</p><p><Link href="/gangnam-bookclub" className="qv3-link-quiet">강남에서 열리는 회차만 모아 보기 →</Link></p></div>
           {filtered.length > 0 ? (
             <div className="qv3-grid">{filtered.map((s) => <Card key={s.slug} s={s} />)}</div>
           ) : (

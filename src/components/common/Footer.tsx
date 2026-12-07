@@ -45,9 +45,9 @@ export default function Footer() {
     <footer style={{
       background: "var(--bg-navy)",
       borderTop: "1px solid rgba(255,255,255,0.08)",
-      padding: "64px clamp(20px, 4vw, 48px) 40px",
+      padding: "56px 0 36px",
     }}>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+      <div className="q-editorial-wrap">
         <div style={{
           display: "grid",
           gridTemplateColumns: "2fr 1fr 1fr 1fr",
@@ -68,8 +68,8 @@ export default function Footer() {
                 질문하는 사람들
               </span>
             </Link>
-            <p style={{ fontSize: 13.5, color: "rgba(163,154,140,0.7)", lineHeight: 1.8, maxWidth: 280 }}>
-              질문으로 연결되는 지적 커뮤니티.<br />
+            <p style={{ fontSize: 13.5, color: "rgba(255,249,235,0.78)", lineHeight: 1.8, maxWidth: 280 }}>
+              서울 독서 커뮤니티.<br />
               서초구 선정 미래혁신형 북클럽.
             </p>
             <p style={{ fontSize: 12.5, color: "rgba(163,154,140,0.4)", fontFamily: '"EB Garamond", Georgia, serif', fontStyle: "italic", marginTop: 16 }}>

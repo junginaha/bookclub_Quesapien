@@ -8,10 +8,10 @@
 
 .qv3 {
   overflow-x: clip;
-  --qv-paper: #f4efe5;
+  --qv-paper: var(--editorial-paper);
   --qv-paper-2: #ece5d7;
   --qv-paper-3: #e5dcc9;
-  --qv-card: #faf6ee;
+  --qv-card: var(--editorial-card);
   /* ── 색 ───────────────────────────────────────────────────
      종이 바탕(#f4efe5) 위 대비를 재서 쓸 자리를 나눴다.
        네이비 #1e2a4a        12.3:1  — 잉크. 본문·제목·질문
@@ -21,7 +21,7 @@
        옐로우 #e8c45c        1.5:1  — 글자 불가. 형광펜 바탕으로만(그 위 네이비 8.4:1)
      잉크를 순흑이 아니라 네이비로 둔 건 옛날 잉크가 청흑이기도 하고,
      종이 위에서 순흑보다 덜 딱딱해서다. */
-  --qv-navy: #1e2a4a;
+  --qv-navy: var(--editorial-navy);
   --qv-navy-deep: #141d35;
   --qv-royal: #2e4a7d;
   --qv-royal-light: #3a5c99;
@@ -29,10 +29,10 @@
   --qv-gold-ink: #7a5c28;
   --qv-yellow: #e8c45c;
   --qv-yellow-soft: #f3dd9c;
-  --qv-ink: #1e2a4a;
+  --qv-ink: var(--editorial-ink);
   --qv-ink-2: #2e3a57;
   /* 기존 #7b7268은 종이 위에서 4.12:1로 기준 미달이었다. */
-  --qv-muted: #6a6356;
+  --qv-muted: var(--editorial-muted);
   --qv-line: #d9cfbc;
   --qv-line-2: #c9bba3;
   --qv-leather: #5e4632;
@@ -51,7 +51,7 @@
   --qv-serif: var(--font-noto-serif-kr), "Noto Serif KR", Georgia, serif;
   --qv-garamond: var(--font-eb-garamond), "EB Garamond", Georgia, serif;
   --qv-sans: "Pretendard", "Pretendard Variable", var(--font-noto-sans-kr), -apple-system, sans-serif;
-  --qv-max: 1120px;
+  --qv-max: calc(var(--editorial-width) + 2 * var(--editorial-gutter));
 
   /* 호환 별칭(이전 토큰명) */
   --qv-cta: var(--qv-navy);
@@ -85,7 +85,7 @@
 .qv3 h1, .qv3 h2, .qv3 h3, .qv3 p { margin: 0; }
 .qv3 :focus-visible { outline: 2px solid var(--qv-brass); outline-offset: 3px; }
 
-.qv3-wrap { width: 100%; max-width: var(--qv-max); margin: 0 auto; padding-inline: 20px; }
+.qv3-wrap { width: 100%; max-width: var(--qv-max); margin: 0 auto; padding-inline: var(--editorial-gutter); }
 
 /* ── 헤더 ───────────────────────────────────────── */
 .qv3-header { position: sticky; top: 0; z-index: 20; background: rgba(244, 239, 229, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.2s; }

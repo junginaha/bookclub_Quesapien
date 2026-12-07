@@ -20,9 +20,9 @@
 .qv3-clubs .qv3-filters { padding: 12px 20px 4px; margin: 0; }
 .qv3-clubs-main { padding-top: 14px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 16px; }
 .qv3-clubs-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; }
-.qv3-clubs-title { font-family: var(--qv-serif); font-size: 26px; font-weight: 600; letter-spacing: -0.015em; display: flex; align-items: baseline; gap: 10px; }
+.qv3-clubs-title { font-family: var(--qv-serif); font-size: var(--editorial-title); font-weight: 700; letter-spacing: -.055em; display: flex; align-items: baseline; gap: 10px; }
 .qv3-clubs-title span, .qv3-count { font-family: var(--qv-garamond); font-style: italic; font-size: 18px; font-weight: 400; color: var(--qv-brass-deep); }
-.qv3-clubs-head p { font-family: var(--qv-hand); font-size: 22px; line-height: 1.45; color: #6b6253; }
+.qv3-clubs-head p { font-family: var(--editorial-sans); font-size: .95rem; line-height: 1.65; color: var(--editorial-muted); }
 .qv3-clubs-past { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
 .qv3-link-btn { background: transparent; border: 0; color: var(--qv-leather); font-family: var(--qv-garamond); font-style: italic; font-size: 16px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--qv-brass); }
 

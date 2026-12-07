@@ -1,9 +1,9 @@
 .hero,
 .directory {
-  --ink: #242453;
-  --muted: #4e4a59;
-  --paper: #fcf8ee;
-  width: min(100% - 48px, 1160px);
+  --ink: var(--editorial-ink);
+  --muted: var(--editorial-muted);
+  --paper: var(--editorial-card);
+  width: min(calc(100% - 2 * var(--editorial-gutter)), var(--editorial-width));
   margin-inline: auto;
   color: var(--ink);
   position: relative;
@@ -41,7 +41,7 @@
 }
 
 .hero h1 em {
-  color: #a53627;
+  color: var(--editorial-red);
   font-style: normal;
   text-decoration: underline;
   text-decoration-thickness: .055em;
@@ -87,8 +87,8 @@
   border-radius: 6px;
 }
 
-.primary { background: #282866; color: #fff9eb; border-color: #282866; }
-.primary:hover { background: #3b3b7a; }
+.primary { background: var(--editorial-navy); color: #fff9eb; border-color: var(--editorial-navy); }
+.primary:hover { background: var(--editorial-navy-hover); }
 .secondary:hover, .route:hover { background: #f0e5d8; }
 .textLink:hover { text-decoration: underline; }
 
@@ -180,8 +180,8 @@
 .route { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .route h3 { font-size: 1.06rem; font-weight: 700; }
 .routeArrow { margin-top: auto; align-self: flex-end; }
-.journey { margin-top: 16px; display: flex; align-items: center; gap: 14px; color: #fff9eb; background: #282866; border-radius: 7px; padding: 16px 20px; }
-.journey:hover { background: #3b3b7a; }
+.journey { margin-top: 16px; display: flex; align-items: center; gap: 14px; color: #fff9eb; background: var(--editorial-navy); border-radius: 7px; padding: 16px 20px; }
+.journey:hover { background: var(--editorial-navy-hover); }
 .journey > span { display: grid; flex: 1; gap: 3px; }
 .journey > span > span { font-size: .85rem; }
 .journey svg, .route svg, .actions svg, .textLink svg { flex: none; }
@@ -232,7 +232,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 14px;
-  padding: 10px max(24px, calc((100% - 1160px) / 2));
+  padding: 10px max(24px, calc((100% - var(--editorial-width)) / 2));
   min-height: 66px;
 }
 
@@ -294,14 +294,14 @@
   gap: clamp(10px, 2.5vw, 19px);
   min-height: 78px;
   padding: 15px clamp(13px, 3vw, 25px);
-  background: #282866;
+  background: var(--editorial-navy);
   border-radius: 8px;
   cursor: pointer;
   list-style: none;
 }
 
 .directory .programCard { color: #fff9eb; }
-.programCard:hover { background: #3b3b7a; }
+.programCard:hover { background: var(--editorial-navy-hover); }
 .programCard:focus-visible { outline: 2px solid #654caa; outline-offset: 3px; }
 .programCard::-webkit-details-marker { display: none; }
 .programCard > span { display: grid; gap: 3px; min-width: 0; }
@@ -348,7 +348,7 @@
 .programCard { height: 100%; background: #f6efdf; }
 .directory .programCard { color: var(--ink); }
 .programCard:hover { background: #eee4cf; }
-.programCards li:first-child .programCard { background: #282866; color: #fff9eb; }
+.programCards li:first-child .programCard { background: var(--editorial-navy); color: #fff9eb; }
 .home :global(#calendar), .home :global(#books) { scroll-margin-top: 112px; }
 @media (max-width: 630px) {
   .openLineup, .programCards { grid-template-columns: 1fr; }
