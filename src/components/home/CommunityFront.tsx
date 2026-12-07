@@ -5,24 +5,30 @@ import { feeLabel, formatCompactSchedule, getStatus, seatNotice, sortByStart } f
 import type { BookClubSession } from "@/lib/bookclub/types";
 import styles from "./community-front.module.css";
 
-export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
-  const next = sessions.filter((session) => getStatus(session) === "open").sort(sortByStart)[0];
+export function CommunityHero({ sessions, signedIn }: { sessions: BookClubSession[]; signedIn: boolean }) {
+  const [next, ...following] = sessions.filter((session) => getStatus(session) === "open").sort(sortByStart);
+  const reserve = (slug: string) => {
+    const href = `/bookclub/${slug}?book=1`;
+    return signedIn ? href : `/login?next=${encodeURIComponent(href)}`;
+  };
 
   return (
-    <section className={styles.hero} id="top" aria-labelledby="community-title">
+    <section className={styles.directory} id="top" aria-labelledby="community-title">
+      <div className={styles.hero}>
       <div className={styles.intro}>
         <p className={styles.eyebrow}>서울 독서 커뮤니티</p>
         <h1 id="community-title">책 이야기만<br />하려고 <em>했는데요.</em></h1>
         <p className={styles.description}>같은 책을 읽고도 이렇게 다를 줄이야. 책 한 권과 질문 하나를 사이에 두고, 처음 만난 사람들과 두 시간쯤 이야기합니다.</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/bookclub">북클럽 일정 <ArrowRight size={16} aria-hidden="true" /></Link>
-          <Link className={styles.secondary} href="/guide">첫 모임 안내 <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link className={styles.primary} href="/bookclub">전체 북클럽 <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className={styles.secondary} href="#calendar">독서 달력</Link>
+          <Link className={styles.textLink} href="/guide">첫 모임 안내 <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       </div>
       {next && (
         <article className={styles.invitation} aria-labelledby="featured-book">
           <div className={styles.invitationHead}>
-            <span>다음 북토크</span>
+            <span>지금 신청할 수 있는 북토크</span>
             <span>{seatNotice(next)}</span>
           </div>
           <div className={styles.invitationBody}>
@@ -40,9 +46,26 @@ export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
               <time dateTime={next.startsAt}>{formatCompactSchedule(next.startsAt, next.endsAt)}</time>
               <p>{next.venue.name} · {next.feeLabelOverride ?? feeLabel(next.fee)}</p>
             </div>
-            <Link className={styles.primary} href={`/bookclub/${next.slug}#apply`}>모임 안내·예약 <ArrowRight size={15} aria-hidden="true" /></Link>
+            <div className={styles.actions}>
+              <Link className={styles.textLink} href={`/bookclub/${next.slug}`}>모임 소개</Link>
+              <Link className={styles.primary} href={reserve(next.slug)}>참여 신청 <ArrowRight size={15} aria-hidden="true" /></Link>
+            </div>
           </div>
         </article>
+      )}
+      </div>
+      {following.length > 0 && (
+        <ul className={styles.openLineup} aria-label="다른 모집 중인 모임">
+          {following.slice(0, 2).map((session) => (
+            <li key={session.slug}>
+              <div>
+                <Link className={styles.sessionTitle} href={`/bookclub/${session.slug}`}>{session.bookTitle}</Link>
+                <p><time dateTime={session.startsAt}>{formatCompactSchedule(session.startsAt, session.endsAt)}</time> · {session.venue.name}</p>
+              </div>
+              <Link className={styles.secondary} href={reserve(session.slug)} aria-label={`${session.bookTitle} 참여 신청`}>참여 신청</Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -59,10 +82,10 @@ const programPreviews = [
   { title: "미래를 읽는 사람들", text: "기술·경제·역사를 읽고 다음 뉴스를 생각합니다", detail: "신간 한 권에서 출발해 기술이 경제를 바꾸는 방식과 과거의 비슷한 장면을 함께 짚어봅니다.", icon: Telescope },
 ];
 
-export function CommunityPrograms({ reviewOpen }: { reviewOpen: boolean }) {
+export function CommunityPrograms() {
   return (
     <section className={styles.directory} id="upcoming" aria-labelledby="programs-title">
-      <div className={styles.sectionHead}><h2 id="programs-title">책 한 권에서 시작했습니다</h2></div>
+      <div className={styles.sectionHead}><h2 id="programs-title">시즌 북클럽</h2></div>
       <ul className={styles.programCards}>
         {programLinks.map(({ title, text, href, icon: Icon }) => (
           <li key={title}>
@@ -93,9 +116,24 @@ export function CommunityPrograms({ reviewOpen }: { reviewOpen: boolean }) {
           </li>
         ))}
       </ul>
-      <div id={reviewOpen ? undefined : "testify"} className={styles.archiveLink}>
-        <Link href="/archive">아카이빙 <ArrowRight size={16} aria-hidden="true" /></Link>
+    </section>
+  );
+}
+
+
+export function CommunityArchive({ sessions, reviewOpen }: { sessions: BookClubSession[]; reviewOpen: boolean }) {
+  const latest = sessions.filter((session) => getStatus(session) === "past").sort(sortByStart).at(-1);
+  return (
+    <section className={styles.directory} id={reviewOpen ? undefined : "testify"} aria-labelledby="archive-home-title">
+      <div className={styles.sectionHead}>
+        <h2 id="archive-home-title">아카이빙</h2>
+        <Link className={styles.textLink} href="/archive">기록 모아보기 <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
+      {latest && <div className={styles.archiveFeature}>
+        <h3><Link href={`/bookclub/${latest.slug}`}>{latest.bookTitle} · 지난 모임</Link></h3>
+        {latest.leadQuestion && <p>{latest.leadQuestion}</p>}
+        <Link className={styles.textLink} href={`/?review=${encodeURIComponent(latest.slug)}#testify`}>이 모임 후기 남기기 <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>}
     </section>
   );
 }

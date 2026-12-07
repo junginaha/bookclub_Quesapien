@@ -58,9 +58,10 @@ function MeetingActions({ session, status }: { session: BookClubSession; status:
   return <Link className={styles.primary} href={href}>모임 상세 보기</Link>;
 }
 
-export default function HomeCalendarLocationHub({ sessions, headingLevel = 2 }: {
+export default function HomeCalendarLocationHub({ sessions, headingLevel = 2, showNearby = true }: {
   sessions: BookClubSession[];
   headingLevel?: 1 | 2;
+  showNearby?: boolean;
 }) {
   const router = useRouter();
   const sorted = useMemo(() => [...sessions]
@@ -143,7 +144,7 @@ export default function HomeCalendarLocationHub({ sessions, headingLevel = 2 }: 
       <div className={styles.layout}>
         <div className={styles.fabric}>
           <div className={styles.masthead}>
-            <Heading id="calendar-title" className={styles.script}><span lang="en">Calendar</span><span className={styles.srOnly}> · 북클럽 모임 일정</span></Heading>
+            <Heading id="calendar-title" className={styles.script}>독서 달력</Heading>
             <span className={styles.year}>{year}</span>
           </div>
           <div className={styles.toolbar}>
@@ -173,9 +174,9 @@ export default function HomeCalendarLocationHub({ sessions, headingLevel = 2 }: 
         <div className={styles.details}>
           <div className={styles.detailHead}>
             <p className={styles.detailLabel}>함께 읽는 날</p>
-            <button type="button" className={styles.nearbyButton} onClick={findNearbyClub} disabled={findingNearby}>
+            {showNearby && <button type="button" className={styles.nearbyButton} onClick={findNearbyClub} disabled={findingNearby}>
               {findingNearby ? "위치 확인 중…" : "내 근처 북클럽 찾기"}
-            </button>
+            </button>}
           </div>
           {nearbyMessage && <p className={styles.nearbyMessage} role="status">{nearbyMessage}</p>}
           {nearbyResults.length > 0 && (() => {

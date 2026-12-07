@@ -5,7 +5,7 @@ import Link from "next/link";
 import SearchPalette from "@/components/common/SearchPalette";
 import { DoodleMenu } from "@/components/common/Doodle";
 import BusinessInfo from "@/components/common/BusinessInfo";
-import { CommunityHero, CommunityPrograms } from "./CommunityFront";
+import { CommunityArchive, CommunityHero, CommunityPrograms } from "./CommunityFront";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
 import HomeCalendarLocationHub from "./HomeCalendarLocationHub";
@@ -99,13 +99,14 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
         </nav>
       </header>
       <main>
-        <CommunityHero sessions={bookclubSessions} />
+        <CommunityHero sessions={bookclubSessions} signedIn={signedIn} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
-        <CommunityPrograms reviewOpen={Boolean(reviewSlug)} />
+        <HomeCalendarLocationHub sessions={bookclubSessions} showNearby={false} />
+        <MiniBookSpread sessions={bookclubSessions} eyebrow="" />
+        <CommunityPrograms />
+        <CommunityArchive sessions={bookclubSessions} reviewOpen={Boolean(reviewSlug)} />
         <details ref={readingShelf} className={front.readingShelf}>
-          <summary>독서 달력 · 앵콜 · 책 추천</summary>
-          <HomeCalendarLocationHub sessions={bookclubSessions} />
-          <MiniBookSpread sessions={bookclubSessions} lead="2026~2027 북토크에서 함께 읽는 책입니다." />
+          <summary>앵콜 모임 · 책 추천</summary>
           <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
         </details>
         {GIANTS_ENABLED && (

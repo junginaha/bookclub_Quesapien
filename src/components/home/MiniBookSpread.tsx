@@ -53,7 +53,7 @@ export default function MiniBookSpread({
       {id === "books" && <span id="talks" aria-hidden="true" />}
       <div className={styles.sectionHead}>
         <div>
-          <span className={styles.eyebrow}>{eyebrow}</span>
+          {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
           <h2 id={`${id}-title`}>{heading}</h2>
           <DoodleRule />
           {lead && <p className={`${styles.sectionLead} lp-hand`}>{lead}</p>}
