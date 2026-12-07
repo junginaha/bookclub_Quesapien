@@ -18,7 +18,7 @@ export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
   return (
     <section className={styles.hero} id="top" aria-labelledby="community-title">
       <div className={styles.intro}>
-        <p className={styles.eyebrow}>서울 서초·강남에서 함께 읽는 북클럽</p>
+        <p className={styles.eyebrow}>서울에서 함께 읽는 북클럽</p>
         <h1 id="community-title">책 얘기만<br />하려고 <em>했는데요.</em></h1>
         <p className={styles.description}>같은 책을 읽고도 이렇게 다를 줄이야. 책 한 권과 질문 하나를 사이에 두고, 처음 만난 사람들과 두 시간쯤 이야기합니다.</p>
         <div className={styles.actions}>
