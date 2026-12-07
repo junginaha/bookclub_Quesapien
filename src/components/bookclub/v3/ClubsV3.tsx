@@ -5,7 +5,7 @@ import Link from "next/link";
 import SearchPalette from "@/components/common/SearchPalette";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BookClubSession } from "@/lib/bookclub/types";
-import { seatNotice } from "@/lib/bookclub/selectors";
+import { feeLabel, seatNotice } from "@/lib/bookclub/selectors";
 import { DoodleBook, DoodleFace } from "@/components/common/Doodle";
 import { dateKey, formatMonthDay, formatTimeOfDay, formatWeekdayFull, getStatus, seatKind, sortByStart } from "@/lib/bookclub/selectors";
 import ClubsMap from "./ClubsMap";
@@ -74,7 +74,6 @@ function Card({ s }: { s: BookClubSession }) {
       <span className="qv3-card-top">
         <span className="qv3-cover" data-title={`${s.bookTitle} · ${s.author}`}><BookCoverImage title={s.bookTitle} author={s.author} coverUrl={s.coverUrl} isbn={s.isbn} /></span>
         <span className="qv3-card-body">
-          <span className="qv3-card-no">NO. {dateKey(s.startsAt).replace(/-/g, "")}</span>
           <span className={`qv3-kicker${!past && daysUntil(s.startsAt) <= 7 ? " qv3-kicker--soon" : ""}`}>{past ? "지난 북클럽" : kicker(s)}</span>
           <span className="qv3-q">{s.leadQuestion || s.title}</span>
           <span className="qv3-book">{s.bookTitle} · {s.author}</span>
@@ -84,6 +83,7 @@ function Card({ s }: { s: BookClubSession }) {
         <span>{formatMonthDay(s.startsAt)} {formatWeekdayFull(s.startsAt).replace("요일", "")} · {formatTimeOfDay(s.startsAt)}</span>
         <span className="m2">{s.venue.name} · <DoodleFace kind={seatKind(s)} />{past ? " 기록 보기" : ` ${seatNotice(s)}`}</span>
       </span>
+      {!past && <span className="qv3-meta">{s.feeLabelOverride || feeLabel(s.fee)}</span>}
       <span className="qv3-btn">{past ? "자세히" : st === "full" ? "대기 신청" : "예약하기"}</span>
     </Link>
   );

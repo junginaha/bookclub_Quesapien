@@ -1,0 +1,84 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, BookOpen, CalendarDays, LibraryBig, MapPin, MessageCircle, UsersRound } from "lucide-react";
+import { feeLabel, formatCompactSchedule, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
+import type { BookClubSession } from "@/lib/bookclub/types";
+import styles from "./community-front.module.css";
+
+const destinations = [
+  { href: "/bookclub", icon: CalendarDays, title: "북클럽 찾기", description: "책, 일정, 장소, 참가비를 보고 신청하세요." },
+  { href: "/questions", icon: MessageCircle, title: "질문 나누기", description: "읽다가 떠오른 질문을 남기고 다른 독자의 생각을 만나세요." },
+  { href: "/archive", icon: LibraryBig, title: "모임 기록 읽기", description: "지난 모임에서 읽은 책과 독자들의 후기를 찾아보세요." },
+  { href: "/bookclub/leaders", icon: UsersRound, title: "모임 열기", description: "북클럽 리더 안내에서 모임을 여는 방법을 확인하세요." },
+];
+
+export function CommunityHero() {
+  return (
+    <section className={styles.hero} id="top" aria-labelledby="community-title">
+      <div className={styles.intro}>
+        <p className={styles.eyebrow}>질문하는 사람들 · 서초구 선정 미래혁신형 북클럽</p>
+        <h1 id="community-title">한 권의 책.<br />서로 다른 <em>생각.</em></h1>
+        <p className={styles.description}>서초·강남에서 함께 읽고 이야기하는 북클럽입니다. 읽고 싶은 책과 편한 날짜를 골라 첫 모임을 만나보세요.</p>
+        <div className={styles.actions}>
+          <a className={styles.primary} href="#upcoming">다가오는 북클럽 <ArrowDown size={17} aria-hidden="true" /></a>
+          <Link className={styles.secondary} href="/guide">처음 오시는 분께 <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      </div>
+      <figure className={styles.photo}>
+        <Image src="/images/bookclub/actual-group.webp" alt="질문하는 사람들 북클럽 모임" fill priority sizes="(max-width: 760px) 100vw, 50vw" />
+        <figcaption>질문하는 사람들 북클럽</figcaption>
+      </figure>
+    </section>
+  );
+}
+
+export function CommunityDirectory({ sessions }: { sessions: BookClubSession[] }) {
+  const upcoming = sessions.filter((session) => getStatus(session) !== "past").sort(sortByStart).slice(0, 3);
+  return (
+    <>
+      <section className={styles.directory} id="upcoming" aria-labelledby="upcoming-title">
+        <div className={styles.sectionHead}>
+          <h2 id="upcoming-title">다가오는 북클럽</h2>
+          <a className={styles.textLink} href="#calendar">달력·장소 보기 <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+        {upcoming.length ? (
+          <ul className={styles.events}>
+            {upcoming.map((session) => (
+              <li key={session.slug} className={styles.event}>
+                <div className={styles.eventMeta}>
+                  <time dateTime={session.startsAt}>{formatCompactSchedule(session.startsAt, session.endsAt)}</time>
+                  <span>{seatNotice(session)}</span>
+                </div>
+                <h3><Link href={`/bookclub/${session.slug}`}>{session.bookTitle}</Link></h3>
+                <p>{session.title}</p>
+                <div className={styles.eventDetails}><MapPin size={15} aria-hidden="true" /> {session.venue.name}</div>
+                <div className={styles.eventBottom}>
+                  <span>{session.feeLabelOverride || feeLabel(session.fee)}</span>
+                  <Link className={styles.textLink} href={`/bookclub/${session.slug}`}>모임 상세 <ArrowRight size={16} aria-hidden="true" /></Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : <p className={styles.empty}>새 일정은 북클럽 페이지에서 확인할 수 있어요. <Link href="/bookclub">북클럽 보기 →</Link></p>}
+      </section>
+      <section className={styles.directory} aria-labelledby="directory-title">
+        <div className={styles.sectionHead}><h2 id="directory-title">책을 읽고 할 수 있는 일</h2></div>
+        <div className={styles.routes}>
+          {destinations.map(({ href, icon: Icon, title, description }) => (
+            <Link className={styles.route} href={href} key={href}>
+              <Icon size={22} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <ArrowRight className={styles.routeArrow} size={17} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+        <Link className={styles.journey} href="/reading-journey/2026-2027-hitchhiker">
+          <BookOpen size={22} aria-hidden="true" />
+          <span><strong>은하수 독서여행</strong><span>2026–2027 함께 읽는 책과 참여 안내</span></span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </section>
+    </>
+  );
+}
