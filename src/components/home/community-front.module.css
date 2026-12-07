@@ -318,3 +318,38 @@
   border-block: 1px solid #cfc5b3;
 }
 .readingShelf [id] { scroll-margin-top: 110px; }
+
+.directory > .hero { width: 100%; padding-bottom: 22px; }
+.hero .invitation .actions { gap: 8px; }
+.openLineup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.openLineup li, .archiveFeature {
+  background: var(--paper);
+  padding: 15px 18px;
+  border-radius: 6px;
+}
+.openLineup li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.openLineup p, .archiveFeature p { font-size: .88rem; color: var(--muted); margin-block: 4px; }
+.sessionTitle, .archiveFeature h3 { font-family: var(--font-noto-serif-kr), Georgia, serif; font-weight: 700; }
+.archiveFeature .textLink { margin-top: 9px; }
+.programCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.programCard { height: 100%; background: #f6efdf; }
+.directory .programCard { color: var(--ink); }
+.programCard:hover { background: #eee4cf; }
+.programCards li:first-child .programCard { background: #282866; color: #fff9eb; }
+.home :global(#calendar), .home :global(#books) { scroll-margin-top: 112px; }
+@media (max-width: 630px) {
+  .openLineup, .programCards { grid-template-columns: 1fr; }
+}
