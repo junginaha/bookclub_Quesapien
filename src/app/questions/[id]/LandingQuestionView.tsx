@@ -74,14 +74,14 @@ export function LandingQuestionView({ question, answers: initialAnswers }: Props
   };
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto", padding: "clamp(16px, 3vw, 32px) clamp(16px, 4vw, 48px) clamp(40px, 6vw, 80px)" }}>
+    <div className="q-editorial-wrap" style={{ maxWidth: 760, paddingBlock: "clamp(16px, 3vw, 32px) clamp(40px, 6vw, 80px)" }}>
       <Link href="/questions" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--muted)", textDecoration: "none", marginBottom: "clamp(16px, 3vw, 32px)" }}>
         <ArrowLeft size={14} /> 질문으로 돌아가기
       </Link>
 
       {/* 질문 카드 */}
       <div style={{
-        padding: "clamp(18px, 3.5vw, 32px) clamp(16px, 3.5vw, 36px)", borderRadius: 16,
+        padding: "clamp(18px, 3.5vw, 32px) clamp(16px, 3.5vw, 36px)", borderRadius: 6,
         background: "var(--ink)", color: "var(--cream-on-dark)",
         marginBottom: "clamp(20px, 3vw, 36px)", position: "relative", overflow: "hidden",
       }}>
@@ -91,8 +91,8 @@ export function LandingQuestionView({ question, answers: initialAnswers }: Props
         }} />
         {/* 헤더 행: 라벨 + 관리자 버튼 */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, position: "relative" }}>
-          <div style={{ fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)" }}>
-            Today&rsquo;s Question
+          <div style={{ fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,0.78)" }}>
+            오늘의 질문
           </div>
           {isAdmin && !isEditing && (
             <div style={{ display: "flex", gap: 6 }}>

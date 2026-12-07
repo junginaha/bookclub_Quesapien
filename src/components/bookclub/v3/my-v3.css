@@ -3,12 +3,12 @@
 .qv3-my-title { flex: 1; text-align: center; font-family: var(--qv-serif); font-size: 17px; font-weight: 600; }
 .qv3-my-main { padding-top: 20px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 28px; }
 .qv3-my-hello { display: flex; flex-direction: column; gap: 6px; }
-.qv3-my-hello h2 { font-family: var(--qv-serif); font-weight: 600; font-size: 26px; line-height: 1.35; }
-.qv3-my-hello p { font-family: var(--qv-hand); font-size: 22px; line-height: 1.45; color: #6b6253; }
+.qv3-my-hello h2 { font-family: var(--qv-serif); font-weight: 700; font-size: var(--editorial-title); line-height: 1.3; letter-spacing: -.045em; }
+.qv3-my-hello p { font-family: var(--editorial-sans); font-size: .95rem; line-height: 1.65; color: var(--editorial-muted); }
 .qv3-my-note { font-size: 13px; }
 .qv3-my-note a { text-decoration: underline; text-underline-offset: 3px; color: var(--qv-cta); }
 .qv3-my-msg { background: var(--qv-sage-soft); color: var(--qv-sage-deep); border: 1px dashed #c7d3c6; border-radius: 3px; font-family: var(--qv-hand); padding: 10px 14px; font-size: 21px; line-height: 1.4; }
-.qv3-my-list { display: flex; flex-direction: column; gap: 12px; }
+.qv3-my-list { display: flex; flex-direction: column; gap: var(--editorial-gap); }
 .qv3-my-cancel { align-self: flex-start; min-height: 40px; }
 .qv3-my-confirm { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .qv3-my-confirm > div > span { font-family: var(--qv-hand); font-size: 20px; line-height: 1.4; }
