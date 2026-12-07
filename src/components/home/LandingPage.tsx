@@ -107,7 +107,6 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
           <HomeCalendarLocationHub sessions={bookclubSessions} />
           <MiniBookSpread sessions={bookclubSessions} lead="2026~2027 북토크에서 함께 읽는 책입니다." />
           <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
-          <p className={front.shelfJourney}><Link href="/reading-journey/2026-2027-hitchhiker">은하수 독서여행 →</Link></p>
         </details>
         {GIANTS_ENABLED && (
         <section className={`${styles.section} ${styles.generator}`} id="final" aria-labelledby="discussion-title">
