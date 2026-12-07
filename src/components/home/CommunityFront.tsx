@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BookCoverImage from "./BookCoverImage";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, CalendarDays, LibraryBig, MapPin, MessageCircle, UsersRound } from "lucide-react";
 import { feeLabel, formatCompactSchedule, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
@@ -12,22 +12,45 @@ const destinations = [
   { href: "/bookclub/leaders", icon: UsersRound, title: "모임 열기", description: "북클럽 리더 안내에서 모임을 여는 방법을 확인하세요." },
 ];
 
-export function CommunityHero() {
+export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
+  const next = sessions.filter((session) => getStatus(session) === "open").sort(sortByStart)[0];
+
   return (
     <section className={styles.hero} id="top" aria-labelledby="community-title">
       <div className={styles.intro}>
-        <p className={styles.eyebrow}>질문하는 사람들 · 서초구 선정 미래혁신형 북클럽</p>
-        <h1 id="community-title">한 권의 책.<br />서로 다른 <em>생각.</em></h1>
-        <p className={styles.description}>서초·강남에서 함께 읽고 이야기하는 북클럽입니다. 읽고 싶은 책과 편한 날짜를 골라 첫 모임을 만나보세요.</p>
+        <p className={styles.eyebrow}>서초구 선정 미래혁신형 북클럽</p>
+        <h1 id="community-title">좋은 질문은<br /><em>좋은 사람을</em><br />데려옵니다.</h1>
+        <p className={styles.description}>책 한 권을 사이에 두고, 오래 이야기하고 싶은 사람을 만나요. 서초·강남에서 함께 읽는 북클럽.</p>
         <div className={styles.actions}>
-          <a className={styles.primary} href="#upcoming">다가오는 북클럽 <ArrowDown size={17} aria-hidden="true" /></a>
-          <Link className={styles.secondary} href="/guide">처음 오시는 분께 <ArrowRight size={16} aria-hidden="true" /></Link>
+          <a className={styles.primary} href="#upcoming">모임 둘러보기 <ArrowDown size={16} aria-hidden="true" /></a>
+          <Link className={styles.secondary} href="/guide">처음이라면 <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       </div>
-      <figure className={styles.photo}>
-        <Image src="/images/bookclub/actual-group.webp" alt="질문하는 사람들 북클럽 모임" fill priority sizes="(max-width: 760px) 100vw, 50vw" />
-        <figcaption>질문하는 사람들 북클럽</figcaption>
-      </figure>
+      {next && (
+        <article className={styles.invitation} aria-labelledby="featured-book">
+          <div className={styles.invitationHead}>
+            <span>다음 모집 모임</span>
+            <span>{seatNotice(next)}</span>
+          </div>
+          <div className={styles.invitationBody}>
+            <div className={styles.cover}>
+              <BookCoverImage title={next.bookTitle} author={next.author} coverUrl={next.coverUrl} isbn={next.isbn} priority />
+            </div>
+            <div className={styles.invitationText}>
+              <p>{next.author}</p>
+              <h2 id="featured-book">{next.bookTitle}</h2>
+              {next.leadQuestion && <p className={styles.question}>{next.leadQuestion}</p>}
+            </div>
+          </div>
+          <div className={styles.invitationFoot}>
+            <div>
+              <time dateTime={next.startsAt}>{formatCompactSchedule(next.startsAt, next.endsAt)}</time>
+              <p>{next.venue.name} · {next.feeLabelOverride ?? feeLabel(next.fee)}</p>
+            </div>
+            <Link className={styles.primary} href={`/bookclub/${next.slug}#apply`}>모임 안내·예약 <ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
+        </article>
+      )}
     </section>
   );
 }
