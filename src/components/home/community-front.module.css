@@ -279,45 +279,38 @@
 }
 .reviewExcerpt:hover { text-decoration: underline; }
 
-.programIntro {
-  max-width: 43rem;
-  color: var(--muted);
-  line-height: 1.8;
-  word-break: keep-all;
-}
-
-.editorialLinks, .programDetails ul {
+.programCards {
+  display: grid;
+  gap: 10px;
   list-style: none;
-  margin: 20px 0 0;
+  margin: 0;
   padding: 0;
 }
 
-.editorialLinks li {
-  border-top: 1px solid #cfc5b3;
-  scroll-margin-top: 118px;
-}
-
-.editorialLinks a {
-  min-height: 50px;
-  display: flex;
+.programCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--font-noto-serif-kr), Georgia, serif;
-  font-weight: 700;
+  gap: clamp(10px, 2.5vw, 19px);
+  min-height: 78px;
+  padding: 15px clamp(13px, 3vw, 25px);
+  background: #282866;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
 }
 
-.editorialLinks a:hover { text-decoration: underline; }
-.programDetails { border-block: 1px solid #cfc5b3; }
-.programDetails summary, .readingShelf > summary {
-  padding-block: 14px;
-  cursor: pointer;
-  font-weight: 650;
-}
-.programDetails ul { margin: 0; padding-bottom: 18px; }
-.programDetails li + li { margin-top: 12px; }
-.programDetails h3 { font-weight: 700; }
-.programDetails p { color: var(--muted); }
+.directory .programCard { color: #fff9eb; }
+.programCard:hover { background: #3b3b7a; }
+.programCard:focus-visible { outline: 2px solid #654caa; outline-offset: 3px; }
+.programCard::-webkit-details-marker { display: none; }
+.programCard > span { display: grid; gap: 3px; min-width: 0; }
+.programCard strong { font-size: clamp(1.02rem, 2.25vw, 1.35rem); }
+.programCard > span > span { font-size: .87rem; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.programPreview[open] .programArrow { transform: rotate(90deg); }
+.programPreview p { padding: 11px 16px 5px; color: var(--muted); line-height: 1.65; }
+.archiveLink { margin-top: 16px; scroll-margin-top: 112px; }
+.archiveLink a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
 
 .readingShelf {
   margin: 0 auto 45px;
@@ -325,4 +318,3 @@
   border-block: 1px solid #cfc5b3;
 }
 .readingShelf [id] { scroll-margin-top: 110px; }
-.shelfJourney { padding: 12px 0 20px; }

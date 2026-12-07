@@ -1,6 +1,6 @@
 import BookCoverImage from "./BookCoverImage";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, Cpu, Sparkles, Telescope, UserRound } from "lucide-react";
 import { feeLabel, formatCompactSchedule, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import styles from "./community-front.module.css";
@@ -48,30 +48,47 @@ export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
   );
 }
 
-const programs = [
-  { title: "설렘 연구소", text: "AI, 향기, 철학, 관계. 스마트폰만 업데이트하라는 법은 없으니까요." },
-  { title: "미래를 읽는 사람들", text: "기술·경제·역사 신간과 고전을 짝지어, 뉴스의 다음 문장을 생각합니다." },
-  { title: "울고 싶을 때는 책을 읽어요", text: "소설 속 사정을 이야기하다가 우리 사정도 조금 꺼내 놓습니다." },
+const programLinks = [
+  { title: "은하수 독서여행", text: "함께 읽는 책과 참여 안내", href: "/reading-journey/2026-2027-hitchhiker", icon: BookOpen },
+  { title: "싱귤러", text: "브런치에 곁들인 책, 1인칭으로 나누는 이야기", href: "/bookclub/singler-lightness", icon: UserRound },
+  { title: "AI 핫독서", text: "AI는 직접 써보고, 한 권 깊게 읽습니다", href: "/bookclub/notebooklm-workshop", icon: Cpu },
+];
+
+const programPreviews = [
+  { title: "설렘랩", text: "AI·향기·철학·관계로 호기심을 깨우는 모임", detail: "스마트폰만 업데이트하라는 법은 없으니까요. 신간과 고전을 나란히 읽고, 책에서 발견한 아이디어를 일상에서 실험합니다.", icon: Sparkles },
+  { title: "미래를 읽는 사람들", text: "기술·경제·역사를 읽고 다음 뉴스를 생각합니다", detail: "신간 한 권에서 출발해 기술이 경제를 바꾸는 방식과 과거의 비슷한 장면을 함께 짚어봅니다.", icon: Telescope },
 ];
 
 export function CommunityPrograms({ reviewOpen }: { reviewOpen: boolean }) {
   return (
     <section className={styles.directory} id="upcoming" aria-labelledby="programs-title">
       <div className={styles.sectionHead}><h2 id="programs-title">책 한 권에서 시작했습니다</h2></div>
-      <p className={styles.programIntro}>같은 책을 읽고도 다른 이야기가 나왔어요. 그 재미로 정기 북토크를 이어 왔고, 브런치에서 1인칭으로 말하는 싱글러와 새 기술을 직접 써보는 IT 모임도 열었습니다.</p>
-      <ul className={styles.editorialLinks}>
-        <li><Link href="/bookclub/singler-lightness">싱글러 북클럽 <ArrowRight size={16} aria-hidden="true" /></Link></li>
-        <li><Link href="/bookclub/notebooklm-workshop">IT 최신 트렌드 <ArrowRight size={16} aria-hidden="true" /></Link></li>
-        <li id={reviewOpen ? undefined : "testify"}><Link href="/archive">아카이빙 <ArrowRight size={16} aria-hidden="true" /></Link></li>
+      <ul className={styles.programCards}>
+        {programLinks.map(({ title, text, href, icon: Icon }) => (
+          <li key={title}>
+            <Link href={href} className={styles.programCard}>
+              <Icon size={24} aria-hidden="true" />
+              <span><strong>{title}</strong><span>{text}</span></span>
+              <ArrowRight className={styles.programArrow} size={20} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+        {programPreviews.map(({ title, text, detail, icon: Icon }) => (
+          <li key={title}>
+            <details className={styles.programPreview}>
+              <summary className={styles.programCard}>
+                <Icon size={24} aria-hidden="true" />
+                <span><strong>{title}</strong><span>{text}</span></span>
+                <ArrowRight className={styles.programArrow} size={20} aria-hidden="true" />
+              </summary>
+              <p>{detail}</p>
+            </details>
+          </li>
+        ))}
       </ul>
-      <details className={styles.programDetails}>
-        <summary>2027 북클럽 기획</summary>
-        <ul>
-          {programs.map(({ title, text }) => (
-            <li key={title}><h3>{title}</h3><p>{text}</p></li>
-          ))}
-        </ul>
-      </details>
+      <div id={reviewOpen ? undefined : "testify"} className={styles.archiveLink}>
+        <Link href="/archive">아카이빙 <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
     </section>
   );
 }
