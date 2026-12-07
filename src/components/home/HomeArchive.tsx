@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, Film } from "lucide-react";
+import { Camera, Film, Link2, X } from "lucide-react";
 import { reviewAttachmentLimits, reviewPhotoTypes, reviewVideoTypes } from "@/lib/archive/attachments";
 import { getReviewVideoEmbed } from "@/lib/archive/video";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./home-tools.module.css";
 import VoiceDictation from "@/components/common/VoiceDictation";
@@ -34,11 +34,23 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
   const [photo, setPhoto] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
   const [videoLink, setVideoLink] = useState("");
+  const [showVideoLink, setShowVideoLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
   const sending = useRef(false);
   const uploaded = useRef<Partial<Record<Attachment, { file: File; url: string }>>>({});
+  const composer = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function openFromHash() {
+      if (window.location.hash === "#testify" && composer.current) composer.current.open = true;
+    }
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
   const photoInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
 
@@ -88,7 +100,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
       });
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error(result.error || "저장하지 못했습니다. 다시 시도해 주세요.");
-      setSaved(true); setMessage("기록을 저장했습니다."); setContent(""); setPhoto(null); setVideo(null); setVideoLink("");
+      setSaved(true); setMessage("기록을 저장했습니다."); setContent(""); setPhoto(null); setVideo(null); setVideoLink(""); setShowVideoLink(false);
       uploaded.current = {};
       if (photoInput.current) photoInput.current.value = "";
       if (videoInput.current) videoInput.current.value = "";
@@ -97,8 +109,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
   }
 
   return <section className={`${styles.section} ${front.archive}`} id="testify" aria-labelledby="archive-title">
-    <div className={styles.sectionHead}><h2 id="archive-title">아카이빙</h2><Link className={styles.secondary} href="/archive">기록 모두 보기</Link></div>
-    <p className={front.archiveIntro}>모임은 끝나도 밑줄은 남습니다. 그날의 한 문장, 뜻밖의 반론, 집에 가는 길에야 떠오른 말을 기록해요.</p>
+    <h2 id="archive-title" className="sr-only">북클럽 후기 쓰기</h2>
     {reviews.length > 0 && (
       <ul className={front.events} aria-label="최근 공개 후기">
         {reviews.map((review) => (
@@ -109,27 +120,39 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
         ))}
       </ul>
     )}
-    <details className={styles.disclosure} open={reviewSlug ? true : undefined}>
-      <summary>북클럽 후기 남기기</summary>
+    <details ref={composer} className={front.reviewComposer} open={reviewSlug ? true : undefined}>
+      <summary>북클럽 후기 쓰기</summary>
       <form className={styles.form} onSubmit={submit}>
         <fieldset disabled={busy}>
           <label>다녀온 모임<select value={selectedSlug} onChange={event => setSelectedSlug(event.target.value)}>
             <option value="">모임 선택 안 함</option>
             {past.map(session => <option value={session.slug} key={session.slug}>{session.title} · {session.startsAt.slice(0, 10)}</option>)}
           </select></label>
-          <label>공개 범위<select value={String(isPublic)} onChange={event => setIsPublic(event.target.value === "true")}><option value="true">공개</option><option value="false" disabled={Boolean(photo || video || videoLink.trim())}>나만 보기 · 로그인 필요</option></select></label>
-          <label>이름<input value={name} onChange={event => setName(event.target.value)} maxLength={50} placeholder="미입력 시 익명" autoComplete="nickname" /></label>
-          <label>내용<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={4} /></label>
-          <VoiceDictation onText={text => setContent(prev => (prev ? `${prev} ${text}` : text).slice(0, maxLength))} />
-          {isPublic && <div className={front.reviewAttachments}>
-            <label><span><Camera size={16} aria-hidden="true" /> 사진 첨부 · 10MB 이하</span><input className={front.reviewFileInput} ref={photoInput} type="file" accept={PHOTO_TYPES.join(",")} onChange={event => { setPhoto(event.target.files?.[0] ?? null); delete uploaded.current.photo; }} /><span className={front.reviewFileBadge}>파일 선택</span>{photo && <span className={front.reviewFileName}>{photo.name}</span>}</label>
-            {photo && <button type="button" className={front.textLink} onClick={() => { setPhoto(null); delete uploaded.current.photo; if (photoInput.current) photoInput.current.value = ""; }}>사진 지우기</button>}
-            <label><span><Film size={16} aria-hidden="true" /> 영상 첨부 · 50MB 이하</span><input className={front.reviewFileInput} ref={videoInput} type="file" accept={VIDEO_TYPES.join(",")} onChange={event => { setVideo(event.target.files?.[0] ?? null); delete uploaded.current.video; }} /><span className={front.reviewFileBadge}>파일 선택</span>{video && <span className={front.reviewFileName}>{video.name}</span>}</label>
-            {video && <button type="button" className={front.textLink} onClick={() => { setVideo(null); delete uploaded.current.video; if (videoInput.current) videoInput.current.value = ""; }}>영상 파일 지우기</button>}
-            {!video && <label>YouTube·Vimeo 링크<input type="url" value={videoLink} onChange={event => setVideoLink(event.target.value)} placeholder="https://youtu.be/…" /></label>}
-            <p className={styles.hint}>파일 첨부는 로그인이 필요하며, 공개 후기에 저장됩니다.</p>
+          <label>후기<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={5} placeholder="모임에서 기억에 남은 이야기를 적어주세요." /></label>
+          {isPublic && <div className={front.reviewMedia}>
+            <div className={front.reviewToolbar} role="group" aria-label="후기에 첨부">
+              <button type="button" onClick={() => photoInput.current?.click()}><Camera size={16} aria-hidden="true" /> 사진</button>
+              <button type="button" onClick={() => videoInput.current?.click()}><Film size={16} aria-hidden="true" /> 영상</button>
+              <button type="button" aria-expanded={showVideoLink && !video} onClick={() => { if (videoInput.current) videoInput.current.value = ""; setVideo(null); delete uploaded.current.video; if (showVideoLink && !video) setVideoLink(""); setShowVideoLink(video ? true : !showVideoLink); }}><Link2 size={16} aria-hidden="true" /> YouTube 링크</button>
+            </div>
+            <input hidden ref={photoInput} type="file" accept={PHOTO_TYPES.join(",")} onChange={event => { setPhoto(event.target.files?.[0] ?? null); delete uploaded.current.photo; }} />
+            <input hidden ref={videoInput} type="file" accept={VIDEO_TYPES.join(",")} onChange={event => { setVideo(event.target.files?.[0] ?? null); delete uploaded.current.video; }} />
+            {(photo || video) && <ul className={front.reviewFiles} aria-label="선택한 첨부 파일">
+              {photo && <li><span>{photo.name}</span><button type="button" aria-label="사진 지우기" onClick={() => { setPhoto(null); delete uploaded.current.photo; if (photoInput.current) photoInput.current.value = ""; }}><X size={16} aria-hidden="true" /></button></li>}
+              {video && <li><span>{video.name}</span><button type="button" aria-label="영상 파일 지우기" onClick={() => { setVideo(null); delete uploaded.current.video; if (videoInput.current) videoInput.current.value = ""; }}><X size={16} aria-hidden="true" /></button></li>}
+            </ul>}
+            {showVideoLink && !video && <label>영상 주소<input type="url" value={videoLink} onChange={event => setVideoLink(event.target.value)} placeholder="https://youtu.be/…" /></label>}
+            <p className={front.reviewHint}>파일 첨부는 로그인 후 가능해요. 사진 10MB · 영상 50MB까지.</p>
           </div>}
-          <div className={styles.actions}><button className={styles.primary} type="submit" disabled={busy || !content.trim() || content.trim().length > maxLength}>{busy ? "저장 중…" : "기록 저장"}</button></div>
+          <details className={front.reviewOptions}>
+            <summary>작성 옵션</summary>
+            <div className={styles.formRow}>
+              <label>이름<input value={name} onChange={event => setName(event.target.value)} maxLength={50} placeholder="미입력 시 익명" autoComplete="nickname" /></label>
+              <label>공개 범위<select value={String(isPublic)} onChange={event => setIsPublic(event.target.value === "true")}><option value="true">공개</option><option value="false" disabled={Boolean(photo || video || videoLink.trim())}>나만 보기 · 로그인 필요</option></select></label>
+            </div>
+            <VoiceDictation onText={text => setContent(prev => (prev ? `${prev} ${text}` : text).slice(0, maxLength))} />
+          </details>
+          <div className={styles.actions}><button className="q-editorial-cta" type="submit" disabled={busy || !content.trim() || content.trim().length > maxLength}>{busy ? "저장 중…" : "후기 저장"}</button></div>
         </fieldset>
         {message && <p role={saved ? "status" : "alert"} className={styles.notice}>{message} {saved && <Link href={isPublic ? "/archive" : "/archive?mine=true"}>저장된 기록 보기</Link>}</p>}
       </form>

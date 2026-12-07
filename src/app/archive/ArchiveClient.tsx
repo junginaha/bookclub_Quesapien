@@ -2,7 +2,7 @@
 
 import { getReviewVideoEmbed } from "@/lib/archive/video";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { BookOpen, MessageSquare, FileText, Calendar, Heart } from "lucide-react
 import { formatDate } from "@/lib/utils";
 import AISummaryBlock from "@/components/seo/AISummaryBlock";
 import AIReviewSummary from "@/components/archive/AIReviewSummary";
+import styles from "@/components/home/community-front.module.css";
 import { GIANTS_ENABLED } from "@/lib/features";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -71,7 +72,7 @@ const LEADER_CASES = [
   },
 ];
 
-export default function ArchiveClient({ initialReviews }: { initialReviews: Review[] }) {
+export default function ArchiveClient({ initialReviews, composer }: { initialReviews: Review[]; composer: ReactNode }) {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as TabType | null) ?? (searchParams.get("mine") === "true" ? "mine" : "reviews");
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
@@ -135,7 +136,6 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
     }
   };
 
-  const totalLikes = initialReviews.reduce((a: number, r: Review) => a + (r.likes ?? 0), 0);
   const filtered = photoFilter === "all" ? initialReviews : initialReviews.filter((r: Review) => photoFilter === "photo" ? Boolean(r.photo_url) : photoFilter === "video" ? Boolean(r.video_url) : !r.photo_url && !r.video_url);
 
   const TABS = [
@@ -150,57 +150,21 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
   return (
     <div style={{ background: "var(--bg)" }}>
 
-      {/* ── Hero ── */}
-      <section className="q-editorial-heading">
+      <section className={styles.archiveMasthead}>
         <div className="q-editorial-wrap">
           <h1 className="q-editorial-title">질문과 독서의 기록</h1>
-          <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.75, maxWidth: 480, marginBottom: 40 }}>
-            그날의 질문과 발제문, 그리고 집에 돌아가는 길에야 떠오른 한마디.
-          </p>
-
-          <a href="#testify" className="q-editorial-cta" style={{ marginBottom: 24 }}>북클럽 후기 남기기 →</a>
-          <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
-            {/* `${n}+`로 쓰면 0일 때 "0+"가 된다 — 0개 이상이라는 뜻이 되어
-                없는 것을 있는 것처럼 보이게 한다. 센 숫자를 그대로 적는다. */}
-            {[
-              { value: String(initialReviews.length), label: "후기" },
-              { value: String(STATIC_QUESTIONS.length), label: "아카이브 질문" },
-              { value: String(totalLikes), label: "공감 수" },
-            ].map((s) => (
-              <div key={s.label}>
-                <div style={{ fontFamily: "var(--font-noto-serif-kr), Georgia, serif", fontSize: 28, fontWeight: 400, color: "var(--ink)" }}>
-                  {s.value}
-                </div>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{s.label}</div>
-              </div>
-            ))}
-          </div>
+          <p>그날의 질문과 발제문, 집에 돌아가는 길에야 떠오른 한마디.</p>
+          <a href="#testify" className="q-editorial-cta">후기 쓰기</a>
         </div>
       </section>
-
-      {/* ── Tab Navigation ── */}
-      <div style={{ borderBottom: "1px solid var(--line-soft)", background: "var(--bg)", overflowX: "auto" }}>
-        <div className="q-editorial-wrap" style={{ display: "flex" }}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              style={{
-                display: "flex", alignItems: "center", gap: 6,
-                padding: "14px 18px", fontSize: 14,
-                fontWeight: activeTab === tab.key ? 500 : 400,
-                color: activeTab === tab.key ? "var(--ink)" : "var(--muted)",
-                background: "none", border: "none", cursor: "pointer",
-                borderBottom: activeTab === tab.key ? "2px solid var(--accent)" : "2px solid transparent",
-                marginBottom: -1, transition: "color 0.2s", whiteSpace: "nowrap",
-              }}
-            >
-              {tab.icon} {tab.label}
-              <span style={{ fontSize: 11, color: "var(--muted-2)", marginLeft: 2 }}>({tab.count})</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      {composer}
+      <nav className={`q-editorial-wrap ${styles.archiveNav}`} aria-label="아카이빙 메뉴">
+        {TABS.map((tab) => (
+          <button type="button" key={tab.key} aria-pressed={activeTab === tab.key} onClick={() => setActiveTab(tab.key)}>
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
       {/* ── Tab Content ── */}
       <div className="q-editorial-wrap q-editorial-body">
@@ -208,26 +172,17 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
         {/* ─ 후기 아카이브 ─ */}
         {activeTab === "reviews" && (
           <>
-            {/* AI Review Summary */}
-            <AIReviewSummary
-              reviews={filtered.map((r: any) => ({ content: r.content ?? "", quote: r.quote ?? undefined }))}
-              context="질문하는 사람들 북클럽 후기"
-            />
-
-            <div style={{ display: "flex", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
-              {(["all", "text", "photo", "video"] as const).map((f) => (
-                <button key={f} onClick={() => setPhotoFilter(f)} style={{
-                  padding: "7px 18px", borderRadius: 9999, fontSize: 13.5,
-                  fontWeight: photoFilter === f ? 500 : 400,
-                  background: photoFilter === f ? "var(--ink)" : "transparent",
-                  color: photoFilter === f ? "var(--cream-on-dark)" : "var(--ink-soft)",
-                  border: photoFilter === f ? "1px solid var(--ink)" : "1px solid var(--line)",
-                  cursor: "pointer", transition: "all 0.2s",
-                }}>
-                  {{ all: "전체", text: "텍스트", photo: "사진", video: "영상" }[f as "all" | "text" | "photo" | "video"]}
+            <div className={styles.archiveFilters} role="group" aria-label="후기 첨부 유형">
+              {(["all", "text", "photo", "video"] as const).map((filter) => (
+                <button type="button" key={filter} aria-pressed={photoFilter === filter} onClick={() => setPhotoFilter(filter)}>
+                  {{ all: "전체", text: "글만", photo: "사진 포함", video: "영상 포함" }[filter]}
                 </button>
               ))}
             </div>
+            <details className={styles.archiveSummary}>
+              <summary>후기 요약</summary>
+              <AIReviewSummary reviews={filtered.map((r: Review) => ({ content: r.content ?? "", quote: r.quote ?? undefined }))} context="질문하는 사람들 북클럽 후기" />
+            </details>
 
             {filtered.length === 0 ? (
               <div style={{ textAlign: "center", padding: "80px 0", color: "var(--muted)", fontFamily: "var(--font-noto-serif-kr), Georgia, serif", lineHeight: 1.75 }}>

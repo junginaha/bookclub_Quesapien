@@ -45,8 +45,9 @@ export default async function ArchivePage() {
       />
 
       <main style={{ flex: 1 }}>
-        <Suspense fallback={null}><ArchiveClient initialReviews={reviews} /></Suspense>
-        <HomeArchive reviews={[]} sessions={BOOKCLUB_SESSIONS} />
+        <Suspense fallback={null}>
+          <ArchiveClient initialReviews={reviews} composer={<HomeArchive reviews={[]} sessions={BOOKCLUB_SESSIONS} />} />
+        </Suspense>
       </main>
       <Footer />
     </div>
