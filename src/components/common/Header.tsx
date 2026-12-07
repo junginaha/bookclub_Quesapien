@@ -17,7 +17,7 @@ const allNavItems = [
     sub: [
       { href: "/clubs", label: "내 근처 북클럽" },
       { href: "/bookclub", label: "북토크 일정" },
-      { href: "/bookclub/leaders", label: "모임 열기" },
+      { href: "/#recommend", label: "함께 읽을 책 제안" },
       { href: "/guide", label: "처음 오시는 분께" },
     ],
   },
