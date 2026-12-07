@@ -18,7 +18,7 @@ export function CommunityHero({ sessions, signedIn }: { sessions: BookClubSessio
       <div className={styles.intro}>
         <p className={styles.eyebrow}>서울 독서 커뮤니티</p>
         <h1 id="community-title">책 이야기만<br />하려고 <em>했는데요.</em></h1>
-        <p className={styles.description}>같은 책을 읽고도 이렇게 다를 줄이야. 책 한 권과 질문 하나를 사이에 두고, 처음 만난 사람들과 두 시간쯤 이야기합니다.</p>
+        <p className={styles.description}>같은 책을 읽고도 이렇게 다를 줄이야.<br />책 한 권과 질문 하나를 사이에 두고,<br />두 시간쯤 이야기합니다.</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href="/bookclub">전체 북클럽 <ArrowRight size={16} aria-hidden="true" /></Link>
           <Link className={styles.secondary} href="#calendar">독서 달력</Link>
