@@ -329,20 +329,34 @@
   margin: 0;
   padding: 0;
 }
-.openLineup li, .archiveFeature {
-  background: var(--paper);
-  padding: 15px 18px;
-  border-radius: 6px;
-}
+.archiveFeature { background: var(--paper); padding: 15px 18px; border-radius: 6px; }
+.archiveFeature p { font-size: .88rem; color: var(--muted); margin-block: 4px; }
+.sessionTitle, .archiveFeature h3 { font-family: var(--editorial-serif); font-weight: 700; }
 .openLineup li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 13px;
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 21px);
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
-.openLineup p, .archiveFeature p { font-size: .88rem; color: var(--muted); margin-block: 4px; }
-.sessionTitle, .archiveFeature h3 { font-family: var(--font-noto-serif-kr), Georgia, serif; font-weight: 700; }
+.openLineup li:nth-child(even) { background: #f5ebdf; }
+.lineupBody { display: grid; grid-template-columns: clamp(56px, 9vw, 84px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lineupCover { display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; background: #e6dcc8; }
+.lineupCover img { width: 100%; height: 100%; object-fit: contain; }
+.lineupCopy { min-width: 0; }
+.lineupStatus { color: var(--editorial-red); font-size: .72rem; font-weight: 700; }
+.lineupCopy h3 { margin: 3px 0 5px; font-size: clamp(1rem, 2.4vw, 1.45rem); line-height: 1.35; }
+.lineupQuestion { color: var(--muted); font-size: .86rem; line-height: 1.6; }
+.lineupFoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.lineupFoot p { color: var(--muted); font-size: .77rem; line-height: 1.6; }
+.lineup .lineupApply, .lineup .lineupMore { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 44px; font-size: .84rem; font-weight: 700; }
+.lineup .lineupApply { background: var(--editorial-navy); color: #fff9eb; border-radius: 5px; padding-inline: 11px; white-space: nowrap; }
+.lineup .lineupApply:hover { background: var(--editorial-navy-hover); }
+.lineup .lineupMore { display: flex; width: fit-content; margin: 9px auto 0; padding-inline: 14px; }
+.lineup .lineupMore:hover { text-decoration: underline; }
 .archiveFeature .textLink { margin-top: 9px; }
 .programCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .programCard { height: 100%; background: #f6efdf; }

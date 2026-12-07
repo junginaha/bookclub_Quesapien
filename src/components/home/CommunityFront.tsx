@@ -55,17 +55,29 @@ export function CommunityHero({ sessions, signedIn }: { sessions: BookClubSessio
       )}
       </div>
       {following.length > 0 && (
-        <ul className={styles.openLineup} aria-label="다른 모집 중인 모임">
-          {following.slice(0, 2).map((session) => (
-            <li key={session.slug}>
-              <div>
-                <Link className={styles.sessionTitle} href={`/bookclub/${session.slug}`}>{session.bookTitle}</Link>
-                <p><time dateTime={session.startsAt}>{formatCompactSchedule(session.startsAt, session.endsAt)}</time> · {session.venue.name}</p>
-              </div>
-              <Link className={styles.secondary} href={reserve(session.slug)} aria-label={`${session.bookTitle} 참여 신청`}>참여 신청</Link>
-            </li>
-          ))}
-        </ul>
+        <div className={styles.lineup}>
+          <ul className={styles.openLineup} aria-label="다른 모집 중인 모임">
+            {following.slice(0, 2).map((session) => (
+              <li key={session.slug}>
+                <div className={styles.lineupBody}>
+                  <Link className={styles.lineupCover} href={`/bookclub/${session.slug}`} aria-label={`${session.bookTitle} 모임 소개`}>
+                    <BookCoverImage title={session.bookTitle} author={session.author} coverUrl={session.coverUrl} isbn={session.isbn} />
+                  </Link>
+                  <div className={styles.lineupCopy}>
+                    <span className={styles.lineupStatus}>{seatNotice(session)}</span>
+                    <h3><Link className={styles.sessionTitle} href={`/bookclub/${session.slug}`}>{session.bookTitle}</Link></h3>
+                    {session.leadQuestion && <p className={styles.lineupQuestion}>{session.leadQuestion}</p>}
+                  </div>
+                </div>
+                <div className={styles.lineupFoot}>
+                  <p><time dateTime={session.startsAt}>{formatCompactSchedule(session.startsAt, session.endsAt)}</time><br />{session.venue.name}</p>
+                  <Link className={styles.lineupApply} href={reserve(session.slug)} aria-label={`${session.bookTitle} 참여 신청`}>참여 신청 <ArrowRight size={14} aria-hidden="true" /></Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link className={styles.lineupMore} href="/bookclub"><span aria-hidden="true">…</span> 더보기</Link>
+        </div>
       )}
     </section>
   );
