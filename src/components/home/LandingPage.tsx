@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SearchPalette from "@/components/common/SearchPalette";
 import { DoodleMenu } from "@/components/common/Doodle";
 import BusinessInfo from "@/components/common/BusinessInfo";
-import { CommunityDirectory, CommunityHero, CommunityPrograms } from "./CommunityFront";
+import { CommunityHero, CommunityPrograms } from "./CommunityFront";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
 import HomeCalendarLocationHub from "./HomeCalendarLocationHub";
 import MiniBookSpread from "./MiniBookSpread";
 import ReunionReads from "./ReunionReads";
 import { GIANTS_ENABLED } from "@/lib/features";
-import HomeArchive, { type ArchivePreview } from "./HomeArchive";
+import HomeArchive from "./HomeArchive";
 import "./landing.css";
 import styles from "./home-tools.module.css";
 import front from "./community-front.module.css";
@@ -26,8 +26,21 @@ export interface LandingQuestion {
   answers_count: number;
 }
 
-export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false, reviews = [], reviewSlug }: { bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean; reviews?: ArchivePreview[]; reviewSlug?: string }) {
+export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false, reviewSlug }: { bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean; reviewSlug?: string }) {
   const [navOpen, setNavOpen] = useState(false);
+  const readingShelf = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function revealTarget() {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!target || !readingShelf.current?.contains(target)) return;
+      readingShelf.current.open = true;
+      target.scrollIntoView();
+    }
+    revealTarget();
+    window.addEventListener("hashchange", revealTarget);
+    return () => window.removeEventListener("hashchange", revealTarget);
+  }, []);
 
   useEffect(() => {
     if (!navOpen) return;
@@ -87,16 +100,15 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
       </header>
       <main>
         <CommunityHero sessions={bookclubSessions} />
-        <HomeArchive reviews={reviews} sessions={bookclubSessions} reviewSlug={reviewSlug} />
-        <CommunityPrograms />
-        <CommunityDirectory sessions={bookclubSessions} />
-        <HomeCalendarLocationHub sessions={bookclubSessions} />
-        {/* 확정된 2026~2027 북토크도 여기서 함께 보여준다 — 따로 떼어 두면 이 칸이 비어 보였다(2026-11-09). */}
-        <MiniBookSpread
-          sessions={bookclubSessions}
-          lead="2026~2027 북토크는 매월 셋째 토요일 오전 10시, 강남에서 열립니다. 달마다 읽는 책이 바뀝니다."
-        />
-        <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
+        {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
+        <CommunityPrograms reviewOpen={Boolean(reviewSlug)} />
+        <details ref={readingShelf} className={front.readingShelf}>
+          <summary>독서 달력 · 앵콜 · 책 추천</summary>
+          <HomeCalendarLocationHub sessions={bookclubSessions} />
+          <MiniBookSpread sessions={bookclubSessions} lead="2026~2027 북토크에서 함께 읽는 책입니다." />
+          <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
+          <p className={front.shelfJourney}><Link href="/reading-journey/2026-2027-hitchhiker">은하수 독서여행 →</Link></p>
+        </details>
         {GIANTS_ENABLED && (
         <section className={`${styles.section} ${styles.generator}`} id="final" aria-labelledby="discussion-title">
           <div className={styles.sectionHead}><h2 id="discussion-title">발제 · 거인의 어깨</h2><a className={styles.secondary} href="/giants">전체 발제 도구</a></div>

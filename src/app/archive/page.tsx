@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
+import HomeArchive from "@/components/home/HomeArchive";
+import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
 import ArchiveClient from "./ArchiveClient";
 import DefinitionBlock from "@/components/seo/DefinitionBlock";
 import { getArchiveReviews } from "@/lib/supabase/queries";
@@ -44,6 +46,7 @@ export default async function ArchivePage() {
 
       <main style={{ flex: 1 }}>
         <Suspense fallback={null}><ArchiveClient initialReviews={reviews} /></Suspense>
+        <HomeArchive reviews={[]} sessions={BOOKCLUB_SESSIONS} />
       </main>
       <Footer />
     </div>

@@ -278,3 +278,51 @@
   white-space: pre-line;
 }
 .reviewExcerpt:hover { text-decoration: underline; }
+
+.programIntro {
+  max-width: 43rem;
+  color: var(--muted);
+  line-height: 1.8;
+  word-break: keep-all;
+}
+
+.editorialLinks, .programDetails ul {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.editorialLinks li {
+  border-top: 1px solid #cfc5b3;
+  scroll-margin-top: 118px;
+}
+
+.editorialLinks a {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-noto-serif-kr), Georgia, serif;
+  font-weight: 700;
+}
+
+.editorialLinks a:hover { text-decoration: underline; }
+.programDetails { border-block: 1px solid #cfc5b3; }
+.programDetails summary, .readingShelf > summary {
+  padding-block: 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.programDetails ul { margin: 0; padding-bottom: 18px; }
+.programDetails li + li { margin-top: 12px; }
+.programDetails h3 { font-weight: 700; }
+.programDetails p { color: var(--muted); }
+
+.readingShelf {
+  margin: 0 auto 45px;
+  width: min(100% - 32px, 1160px);
+  border-block: 1px solid #cfc5b3;
+}
+.readingShelf [id] { scroll-margin-top: 110px; }
+.shelfJourney { padding: 12px 0 20px; }

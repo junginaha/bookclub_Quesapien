@@ -171,7 +171,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
             그날의 질문과 발제문, 그리고 집에 돌아가는 길에야 떠오른 한마디.
           </p>
 
-          <a href="/#testify" className="btn-pill-neu" style={{ display: "inline-flex", marginBottom: 24 }}>북클럽 후기 남기기 →</a>
+          <a href="#testify" className="btn-pill-neu" style={{ display: "inline-flex", marginBottom: 24 }}>북클럽 후기 남기기 →</a>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {/* `${n}+`로 쓰면 0일 때 "0+"가 된다 — 0개 이상이라는 뜻이 되어
                 없는 것을 있는 것처럼 보이게 한다. 센 숫자를 그대로 적는다. */}
@@ -309,7 +309,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
             ) : myReviews.length === 0 ? (
               <div style={{ textAlign: "center", padding: "80px 0", color: "var(--muted)", lineHeight: 1.75, fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
                 아직 내 기록이 없어요.<br />
-                <a href="/#testify" style={{ color: "var(--accent)", fontSize: 13.5, textDecoration: "none", marginTop: 8, display: "inline-block" }}>
+                <a href="#testify" style={{ color: "var(--accent)", fontSize: 13.5, textDecoration: "none", marginTop: 8, display: "inline-block" }}>
                   첫 기록 남기기 →
                 </a>
               </div>
