@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Camera, Film } from "lucide-react";
+import { reviewAttachmentLimits, reviewPhotoTypes, reviewVideoTypes } from "@/lib/archive/attachments";
 import { getReviewVideoEmbed } from "@/lib/archive/video";
 import { useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -14,9 +15,8 @@ import front from "./community-front.module.css";
 export type ArchivePreview = { id: string; content: string; author_name: string };
 
 type Attachment = "photo" | "video";
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"];
-const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-const MEDIA_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+const PHOTO_TYPES = Object.keys(reviewPhotoTypes);
+const VIDEO_TYPES = Object.keys(reviewVideoTypes);
 
 export default function HomeArchive({ reviews, sessions, reviewSlug }: {
   reviews: ArchivePreview[];
@@ -48,12 +48,18 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
     const allowed = kind === "photo" ? PHOTO_TYPES : VIDEO_TYPES;
     const maxMb = kind === "photo" ? 10 : 50;
     const label = kind === "photo" ? "사진" : "영상";
-    if (!allowed.includes(file.type) || file.size > maxMb * 1024 * 1024) {
+    if (!allowed.includes(file.type) || file.size < 1 || file.size > reviewAttachmentLimits[kind]) {
       throw new Error(`지원되는 ${label} 파일을 ${maxMb}MB 이하로 선택해 주세요.`);
     }
     const bucket = createClient().storage.from("reviews");
-    const path = `reviews/${crypto.randomUUID()}.${MEDIA_EXT[file.type]}`;
-    const { data, error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+    const response = await fetch("/api/archive/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, mime: file.type, size: file.size }),
+    });
+    const ticket = await response.json();
+    if (!response.ok) throw new Error(ticket.error || "첨부를 준비하지 못했어요.");
+    const { data, error } = await bucket.uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
     if (error) throw new Error(kind === "video"
       ? "영상 업로드에 실패했어요. 영상 파일을 지우고 YouTube 링크로 남길 수 있어요."
       : "사진 업로드에 실패했어요. 사진을 다시 선택해 주세요.");
@@ -116,12 +122,12 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
           <label>내용<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={4} /></label>
           <VoiceDictation onText={text => setContent(prev => (prev ? `${prev} ${text}` : text).slice(0, maxLength))} />
           {isPublic && <div className={front.reviewAttachments}>
-            <label><span><Camera size={16} aria-hidden="true" /> 사진 첨부 · 10MB 이하</span><input ref={photoInput} type="file" accept={PHOTO_TYPES.join(",")} onChange={event => { setPhoto(event.target.files?.[0] ?? null); delete uploaded.current.photo; }} /></label>
+            <label><span><Camera size={16} aria-hidden="true" /> 사진 첨부 · 10MB 이하</span><input className={front.reviewFileInput} ref={photoInput} type="file" accept={PHOTO_TYPES.join(",")} onChange={event => { setPhoto(event.target.files?.[0] ?? null); delete uploaded.current.photo; }} /><span className={front.reviewFileBadge}>파일 선택</span>{photo && <span className={front.reviewFileName}>{photo.name}</span>}</label>
             {photo && <button type="button" className={front.textLink} onClick={() => { setPhoto(null); delete uploaded.current.photo; if (photoInput.current) photoInput.current.value = ""; }}>사진 지우기</button>}
-            <label><span><Film size={16} aria-hidden="true" /> 영상 첨부 · 50MB 이하</span><input ref={videoInput} type="file" accept={VIDEO_TYPES.join(",")} onChange={event => { setVideo(event.target.files?.[0] ?? null); delete uploaded.current.video; }} /></label>
+            <label><span><Film size={16} aria-hidden="true" /> 영상 첨부 · 50MB 이하</span><input className={front.reviewFileInput} ref={videoInput} type="file" accept={VIDEO_TYPES.join(",")} onChange={event => { setVideo(event.target.files?.[0] ?? null); delete uploaded.current.video; }} /><span className={front.reviewFileBadge}>파일 선택</span>{video && <span className={front.reviewFileName}>{video.name}</span>}</label>
             {video && <button type="button" className={front.textLink} onClick={() => { setVideo(null); delete uploaded.current.video; if (videoInput.current) videoInput.current.value = ""; }}>영상 파일 지우기</button>}
             {!video && <label>YouTube·Vimeo 링크<input type="url" value={videoLink} onChange={event => setVideoLink(event.target.value)} placeholder="https://youtu.be/…" /></label>}
-            <p className={styles.hint}>첨부 파일은 공개 링크로 저장됩니다.</p>
+            <p className={styles.hint}>파일 첨부는 로그인이 필요하며, 공개 후기에 저장됩니다.</p>
           </div>}
           <div className={styles.actions}><button className={styles.primary} type="submit" disabled={busy || !content.trim() || content.trim().length > maxLength}>{busy ? "저장 중…" : "기록 저장"}</button></div>
         </fieldset>
