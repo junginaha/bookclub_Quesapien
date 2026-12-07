@@ -12,4 +12,6 @@ export const reviewVideoTypes = {
   "video/quicktime": "mov",
 } as const;
 
-export const reviewAttachmentLimits = { photo: 10 * 1024 * 1024, video: 50 * 1024 * 1024 };
+export const reviewDocumentTypes = { "application/pdf": "pdf" } as const;
+
+export const reviewAttachmentLimits = { photo: 10 * 1024 * 1024, video: 50 * 1024 * 1024, document: 10 * 1024 * 1024 };

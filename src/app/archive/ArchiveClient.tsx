@@ -1,5 +1,6 @@
 "use client";
 
+import { getReviewLink } from "@/lib/archive/links";
 import { getReviewVideoEmbed } from "@/lib/archive/video";
 
 import { useState, useEffect, type ReactNode } from "react";
@@ -206,6 +207,7 @@ export default function ArchiveClient({ initialReviews, composer }: { initialRev
                       </div>
                     )}
                     {review.video_url && <ReviewVideo url={review.video_url} />}
+                    <ReviewLinks external={review.external_url} attachment={review.attachment_url} />
                     <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "white" }}>
@@ -256,6 +258,7 @@ export default function ArchiveClient({ initialReviews, composer }: { initialRev
                       </div>
                     )}
                     {review.video_url && <ReviewVideo url={review.video_url} />}
+                    <ReviewLinks external={review.external_url} attachment={review.attachment_url} />
                     <div style={{ padding: "20px 24px" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -580,4 +583,14 @@ function ReviewVideo({ url }: { url: string }) {
       <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", padding: "8px 16px", fontSize: 13 }}>영상 원본 보기 ↗</a>
     </div>
   );
+}
+
+function ReviewLinks({ external, attachment }: { external?: string | null; attachment?: string | null }) {
+  const link = external ? getReviewLink(external) : null;
+  const file = attachment ? getReviewLink(attachment) : null;
+  if (!link && !file) return null;
+  return <div className={styles.reviewToolbar} style={{ padding: "10px 16px" }}>
+    {file && <a href={file} target="_blank" rel="noopener noreferrer">첨부 PDF 열기 ↗</a>}
+    {link && <a href={link} target="_blank" rel="noopener noreferrer">링크 열기 ↗</a>}
+  </div>;
 }

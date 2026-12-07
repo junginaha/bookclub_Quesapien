@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getReviewLink } from "@/lib/archive/links";
 import { getReviewVideoEmbed } from "@/lib/archive/video";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,7 +9,7 @@ export async function GET() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (supabase as any)
       .from("archive_reviews")
-      .select("id, type, content, author_name, photo_url, video_url, likes, created_at")
+      .select("id, type, content, author_name, photo_url, video_url, external_url, attachment_url, likes, created_at")
       .eq("is_approved", true)
       .order("created_at", { ascending: false })
       .limit(60);
@@ -18,7 +19,7 @@ export async function GET() {
   }
 }
 
-function isAllowedMediaUrl(url: string, kind: "photo" | "video"): boolean {
+function isAllowedMediaUrl(url: string, kind: "photo" | "video" | "document"): boolean {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -32,7 +33,7 @@ function isAllowedMediaUrl(url: string, kind: "photo" | "video"): boolean {
     try {
       const supabaseHost = new URL(supabaseUrl).host;
       if (parsed.host === supabaseHost && parsed.pathname.startsWith("/storage/v1/object/public/reviews/")) {
-        return true;
+        return kind !== "document" || parsed.pathname.endsWith(".pdf");
       }
     } catch {
       // ignore malformed env url
@@ -77,8 +78,15 @@ export async function POST(req: NextRequest) {
       videoUrl = candidate;
     }
 
+    const rawLink = typeof body.external_url === "string" ? body.external_url.trim() : "";
+    const externalUrl = rawLink ? getReviewLink(rawLink) : null;
+    const attachmentUrl = typeof body.attachment_url === "string" ? body.attachment_url.trim() || null : null;
+    if ((rawLink && !externalUrl) || (attachmentUrl && !isAllowedMediaUrl(attachmentUrl, "document"))) {
+      return NextResponse.json({ error: "웹 주소나 첨부 파일을 확인해 주세요." }, { status: 400 });
+    }
+
     const isPublic = body.is_public !== false;
-    if (!isPublic && (photoUrl || videoUrl)) {
+    if (!isPublic && (photoUrl || videoUrl || attachmentUrl)) {
       return NextResponse.json({ error: "사진·영상은 공개 기록에서만 첨부할 수 있습니다." }, { status: 400 });
     }
     const type = photoUrl ? "photo" : videoUrl ? "video" : "text";
@@ -94,6 +102,8 @@ export async function POST(req: NextRequest) {
       author_id: user?.id ?? null,
       photo_url: photoUrl,
       video_url: videoUrl,
+      external_url: externalUrl,
+      attachment_url: attachmentUrl,
       is_approved: isPublic,
       created_at: new Date().toISOString(),
     });

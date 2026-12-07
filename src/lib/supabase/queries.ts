@@ -159,13 +159,13 @@ export async function getArchiveReviews(limit = 60) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data } = await (supabase as any)
     .from("archive_reviews")
-    .select("id, type, content, author_name, photo_url, video_url, likes, created_at")
+    .select("id, type, content, author_name, photo_url, video_url, external_url, attachment_url, likes, created_at")
     .eq("is_approved", true)
     .order("created_at", { ascending: false })
     .limit(limit);
   return (data ?? []) as {
     id: string; type: string; content: string; author_name: string;
-    photo_url: string | null; video_url: string | null; likes: number; created_at: string;
+    photo_url: string | null; video_url: string | null; external_url: string | null; attachment_url: string | null; likes: number; created_at: string;
   }[];
 }
 

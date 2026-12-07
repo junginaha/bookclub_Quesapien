@@ -10,7 +10,7 @@ export async function GET() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (supabase as any)
       .from("archive_reviews")
-      .select("id, type, content, author_name, photo_url, video_url, likes, is_approved, created_at")
+      .select("id, type, content, author_name, photo_url, video_url, external_url, attachment_url, likes, is_approved, created_at")
       .eq("author_id", user.id)
       .order("created_at", { ascending: false });
 
