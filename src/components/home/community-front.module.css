@@ -258,3 +258,23 @@
 @media (prefers-reduced-motion: reduce) {
   .masthead :global(.wm-q), .masthead :global(.wm-bang) { animation: none; }
 }
+
+.archive {
+  scroll-margin-top: 112px;
+}
+
+.archiveIntro {
+  margin-block: 0 16px;
+  max-width: 42rem;
+  word-break: keep-all;
+}
+
+.archive .events { margin-bottom: 16px; }
+.reviewExcerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.reviewExcerpt:hover { text-decoration: underline; }

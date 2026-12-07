@@ -82,8 +82,6 @@ export default function ReunionReads({
 
   return (
     <section ref={sectionRef} className={styles.section} id="encore" aria-labelledby="encore-title">
-      {/* 공지·llms.txt에 나간 #upcoming 링크를 살리기 위한 앵커 */}
-      <span id="upcoming" aria-hidden="true" />
       <div className={styles.sectionHead}>
         <div>
           <span className={styles.eyebrow}>ENCORE</span>

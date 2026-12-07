@@ -4,6 +4,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { getInterestCounts, getSessionsWithReserved } from "@/lib/bookclub/server";
 import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
 import { isPast } from "@/lib/bookclub/types";
+import { getArchiveReviews } from "@/lib/supabase/queries";
 import { getViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,11 @@ export const metadata: Metadata = buildMetadata({
   type: "website",
 });
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ review?: string }> }) {
   const pastSlugs = BOOKCLUB_SESSIONS.filter(isPast).map((s) => s.slug);
-  const [sessions, interestCounts, viewer] = await Promise.all([getSessionsWithReserved(), getInterestCounts(pastSlugs), getViewer()]);
-  return <LandingPage bookclubSessions={sessions} interestCounts={interestCounts} signedIn={Boolean(viewer)} />;
+  const [sessions, interestCounts, viewer, reviews, params] = await Promise.all([
+    getSessionsWithReserved(), getInterestCounts(pastSlugs), getViewer(),
+    getArchiveReviews(3).catch(() => []), searchParams,
+  ]);
+  return <LandingPage bookclubSessions={sessions} interestCounts={interestCounts} signedIn={Boolean(viewer)} reviews={reviews.map(({ id, content, author_name }) => ({ id, content: content.slice(0, 220), author_name }))} reviewSlug={pastSlugs.includes(params.review ?? "") ? params.review : undefined} />;
 }
