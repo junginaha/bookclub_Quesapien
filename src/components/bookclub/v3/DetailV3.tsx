@@ -190,7 +190,7 @@ export default function DetailV3({
         )}
       </main>
 
-      <div className="qv3-detail-cta">
+      <div className="qv3-detail-cta" id="apply">
         <div className="qv3-wrap">
           {past ? (
             <Link href="/#encore" className="qv3-cta qv3-cta--block">이 책, 다시 열고 싶어요</Link>

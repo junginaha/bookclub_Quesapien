@@ -47,7 +47,7 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
           <span className="wm-mark" aria-hidden="true">
             <span className="wm-q">?</span><span className="wm-bang">!</span>
           </span>
-          <span>Qsapiens</span>
+          <span className={front.brand}><strong>질문하는 사람들</strong><small>Qsapiens</small></span>
         </a>
         <div className="lp-nav-links">
           <a href="/bookclub">북클럽</a>
@@ -55,21 +55,22 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
           <a href="/archive">아카이빙</a>
           {GIANTS_ENABLED && <a href="/giants">거인의 어깨</a>}
         </div>
-        {/* 검색 — .lp-nav-links 안에 두면 760px 아래에서 같이 숨는다(landing.css). 밖에 둔다. */}
-        <SearchPalette variant="icon" triggerClassName="lp-nav-search" size={21} />
-        <button
-          type="button"
-          className="lp-nav-menu"
-          aria-label={navOpen ? "메뉴 닫기" : "메뉴 열기"}
-          aria-expanded={navOpen}
-          aria-controls="lp-nav-panel"
-          onClick={() => setNavOpen((v) => !v)}
-        >
-          <span style={{ width: 22, height: 22, display: "inline-flex" }}><DoodleMenu open={navOpen} /></span>
-        </button>
-        <Link href={signedIn ? "/mypage" : "/login"} className="btn-pill-neu">
-          {signedIn ? "내 북클럽" : "로그인"}
-        </Link>
+        <div className={front.navActions}>
+          <SearchPalette variant="icon" triggerClassName="lp-nav-search" size={20} />
+          <Link href={signedIn ? "/mypage" : "/login"} className={front.account}>
+            {signedIn ? "내 북클럽" : "로그인"}
+          </Link>
+          <button
+            type="button"
+            className="lp-nav-menu"
+            aria-label={navOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={navOpen}
+            aria-controls="lp-nav-panel"
+            onClick={() => setNavOpen((v) => !v)}
+          >
+            <span style={{ width: 22, height: 22, display: "inline-flex" }}><DoodleMenu open={navOpen} /></span>
+          </button>
+        </div>
         <div id="lp-nav-panel" className="lp-nav-panel" hidden={!navOpen}>
           <a href="/bookclub" onClick={() => setNavOpen(false)}>북클럽</a>
           <a href="/questions" onClick={() => setNavOpen(false)}>질문</a>
@@ -79,7 +80,7 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
         </div>
       </nav>
       <main>
-        <CommunityHero />
+        <CommunityHero sessions={bookclubSessions} />
         <CommunityDirectory sessions={bookclubSessions} />
         <HomeCalendarLocationHub sessions={bookclubSessions} />
         {/* 확정된 2026~2027 북토크도 여기서 함께 보여준다 — 따로 떼어 두면 이 칸이 비어 보였다(2026-11-09). */}
