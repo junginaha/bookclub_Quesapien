@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Camera, Film } from "lucide-react";
+import { getReviewVideoEmbed } from "@/lib/archive/video";
 import { useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./home-tools.module.css";
@@ -11,7 +13,7 @@ import front from "./community-front.module.css";
 
 export type ArchivePreview = { id: string; content: string; author_name: string };
 
-type MediaKind = "text" | "photo" | "video";
+type Attachment = "photo" | "video";
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 const MEDIA_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
@@ -26,22 +28,38 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
   const selected = past.find((session) => session.slug === selectedSlug);
   const prefix = selected ? `[${selected.title} · ${selected.startsAt.slice(0, 10)}]\n\n` : "";
   const maxLength = 4000 - prefix.length;
-  const [kind, setKind] = useState<MediaKind>("text");
   const [content, setContent] = useState("");
   const [name, setName] = useState("");
   const [isPublic, setIsPublic] = useState(true);
-  const [file, setFile] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [video, setVideo] = useState<File | null>(null);
   const [videoLink, setVideoLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
   const sending = useRef(false);
-  const uploaded = useRef<{ file: File; url: string } | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const uploaded = useRef<Partial<Record<Attachment, { file: File; url: string }>>>({});
+  const photoInput = useRef<HTMLInputElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
 
-  function changeKind(value: MediaKind) {
-    setKind(value); setFile(null); setVideoLink(""); setMessage("");
-    uploaded.current = null;
+  async function upload(file: File, kind: Attachment) {
+    const previous = uploaded.current[kind];
+    if (previous?.file === file) return previous.url;
+    const allowed = kind === "photo" ? PHOTO_TYPES : VIDEO_TYPES;
+    const maxMb = kind === "photo" ? 10 : 50;
+    const label = kind === "photo" ? "사진" : "영상";
+    if (!allowed.includes(file.type) || file.size > maxMb * 1024 * 1024) {
+      throw new Error(`지원되는 ${label} 파일을 ${maxMb}MB 이하로 선택해 주세요.`);
+    }
+    const bucket = createClient().storage.from("reviews");
+    const path = `reviews/${crypto.randomUUID()}.${MEDIA_EXT[file.type]}`;
+    const { data, error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw new Error(kind === "video"
+      ? "영상 업로드에 실패했어요. 영상 파일을 지우고 YouTube 링크로 남길 수 있어요."
+      : "사진 업로드에 실패했어요. 사진을 다시 선택해 주세요.");
+    const url = bucket.getPublicUrl(data.path).data.publicUrl;
+    uploaded.current[kind] = { file, url };
+    return url;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -53,34 +71,21 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
       if (!isPublic) {
         const { data, error } = await client.auth.getUser();
         if (error || !data.user) throw new Error("나만 보기 기록은 로그인 후 저장할 수 있습니다.");
-        if (kind !== "text") throw new Error("사진·영상은 공개 기록에서만 첨부할 수 있습니다.");
       }
-      if (kind !== "text" && !file && !(kind === "video" && videoLink.trim())) throw new Error("첨부할 파일이나 영상 링크를 선택해 주세요.");
-      let mediaUrl: string | null = kind === "video" ? videoLink.trim() || null : null;
-      if (file) {
-        const allowed = kind === "photo" ? PHOTO_TYPES : VIDEO_TYPES;
-        const maxMb = kind === "photo" ? 10 : 50;
-        if (!allowed.includes(file.type) || file.size > maxMb * 1024 * 1024) throw new Error(`지원되는 ${kind === "photo" ? "사진" : "영상"} 파일을 ${maxMb}MB 이하로 선택해 주세요.`);
-        if (uploaded.current?.file === file) mediaUrl = uploaded.current.url;
-        else {
-          // Upload directly to the existing reviews bucket, avoiding the server request-size limit.
-          const extension = MEDIA_EXT[file.type];
-          const path = `reviews/${crypto.randomUUID()}.${extension ?? "bin"}`;
-          const { data, error } = await client.storage.from("reviews").upload(path, file, { contentType: file.type, upsert: false });
-          if (error) throw new Error("파일 업로드에 실패했습니다. 다시 시도해 주세요.");
-          mediaUrl = client.storage.from("reviews").getPublicUrl(data.path).data.publicUrl;
-          uploaded.current = { file, url: mediaUrl };
-        }
-      }
+      const link = isPublic ? videoLink.trim() : "";
+      if (link && !video && !getReviewVideoEmbed(link)) throw new Error("YouTube 또는 Vimeo의 영상 링크를 입력해 주세요.");
+      const photoUrl = isPublic && photo ? await upload(photo, "photo") : null;
+      const videoUrl = isPublic && video ? await upload(video, "video") : link || null;
       const response = await fetch("/api/archive/review", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: kind, content: prefix + content.trim(), author_name: name.trim() || "익명", photo_url: kind === "photo" ? mediaUrl : null, video_url: kind === "video" ? mediaUrl : null, is_public: isPublic }),
+        body: JSON.stringify({ type: photoUrl ? "photo" : videoUrl ? "video" : "text", content: prefix + content.trim(), author_name: name.trim() || "익명", photo_url: photoUrl, video_url: videoUrl, is_public: isPublic }),
       });
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error(result.error || "저장하지 못했습니다. 다시 시도해 주세요.");
-      setSaved(true); setMessage("기록을 저장했습니다."); setContent(""); setFile(null); setVideoLink("");
-      uploaded.current = null;
-      if (inputRef.current) inputRef.current.value = "";
+      setSaved(true); setMessage("기록을 저장했습니다."); setContent(""); setPhoto(null); setVideo(null); setVideoLink("");
+      uploaded.current = {};
+      if (photoInput.current) photoInput.current.value = "";
+      if (videoInput.current) videoInput.current.value = "";
     } catch (error) { setMessage(error instanceof Error ? error.message : "저장 중 오류가 발생했습니다."); }
     finally { sending.current = false; setBusy(false); }
   }
@@ -106,16 +111,18 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
             <option value="">모임 선택 안 함</option>
             {past.map(session => <option value={session.slug} key={session.slug}>{session.title} · {session.startsAt.slice(0, 10)}</option>)}
           </select></label>
-          <div className={styles.formRow}>
-            <label>형식<select value={kind} onChange={event => changeKind(event.target.value as MediaKind)}><option value="text">글</option><option value="photo" disabled={!isPublic}>사진</option><option value="video" disabled={!isPublic}>영상</option></select></label>
-            <label>공개 범위<select value={String(isPublic)} onChange={event => setIsPublic(event.target.value === "true")}><option value="true">공개</option><option value="false" disabled={kind !== "text"}>나만 보기 · 로그인 필요</option></select></label>
-          </div>
+          <label>공개 범위<select value={String(isPublic)} onChange={event => setIsPublic(event.target.value === "true")}><option value="true">공개</option><option value="false" disabled={Boolean(photo || video || videoLink.trim())}>나만 보기 · 로그인 필요</option></select></label>
           <label>이름<input value={name} onChange={event => setName(event.target.value)} maxLength={50} placeholder="미입력 시 익명" autoComplete="nickname" /></label>
           <label>내용<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={4} /></label>
           <VoiceDictation onText={text => setContent(prev => (prev ? `${prev} ${text}` : text).slice(0, maxLength))} />
-          {kind !== "text" && <label>파일 · {kind === "photo" ? "사진 10MB" : "영상 50MB"} 이하<input key={kind} ref={inputRef} type="file" accept={(kind === "photo" ? PHOTO_TYPES : VIDEO_TYPES).join(",")} onChange={event => { setFile(event.target.files?.[0] ?? null); uploaded.current = null; }} /></label>}
-          {kind === "video" && !file && <label>또는 YouTube·Vimeo 링크<input type="url" value={videoLink} onChange={event => setVideoLink(event.target.value)} placeholder="https://" /></label>}
-          {kind !== "text" && <p className={styles.hint}>첨부 파일은 공개 링크로 저장됩니다.</p>}
+          {isPublic && <div className={front.reviewAttachments}>
+            <label><span><Camera size={16} aria-hidden="true" /> 사진 첨부 · 10MB 이하</span><input ref={photoInput} type="file" accept={PHOTO_TYPES.join(",")} onChange={event => { setPhoto(event.target.files?.[0] ?? null); delete uploaded.current.photo; }} /></label>
+            {photo && <button type="button" className={front.textLink} onClick={() => { setPhoto(null); delete uploaded.current.photo; if (photoInput.current) photoInput.current.value = ""; }}>사진 지우기</button>}
+            <label><span><Film size={16} aria-hidden="true" /> 영상 첨부 · 50MB 이하</span><input ref={videoInput} type="file" accept={VIDEO_TYPES.join(",")} onChange={event => { setVideo(event.target.files?.[0] ?? null); delete uploaded.current.video; }} /></label>
+            {video && <button type="button" className={front.textLink} onClick={() => { setVideo(null); delete uploaded.current.video; if (videoInput.current) videoInput.current.value = ""; }}>영상 파일 지우기</button>}
+            {!video && <label>YouTube·Vimeo 링크<input type="url" value={videoLink} onChange={event => setVideoLink(event.target.value)} placeholder="https://youtu.be/…" /></label>}
+            <p className={styles.hint}>첨부 파일은 공개 링크로 저장됩니다.</p>
+          </div>}
           <div className={styles.actions}><button className={styles.primary} type="submit" disabled={busy || !content.trim() || content.trim().length > maxLength}>{busy ? "저장 중…" : "기록 저장"}</button></div>
         </fieldset>
         {message && <p role={saved ? "status" : "alert"} className={styles.notice}>{message} {saved && <Link href={isPublic ? "/archive" : "/archive?mine=true"}>저장된 기록 보기</Link>}</p>}

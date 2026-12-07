@@ -367,3 +367,23 @@
 @media (max-width: 630px) {
   .openLineup, .programCards { grid-template-columns: 1fr; }
 }
+
+.reviewAttachments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  background: var(--editorial-card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.reviewAttachments label { min-width: 0; }
+.reviewAttachments label span { display: flex; align-items: center; gap: 7px; }
+.reviewAttachments label:has(input[type="url"]), .reviewAttachments p { grid-column: 1 / -1; }
+.reviewAttachments input { width: 100%; min-width: 0; }
+.openLineup li { border-top: 2px solid var(--editorial-navy); }
+.lineupQuestion { border-left: 2px solid #bd806b; padding-left: 9px; }
+.lineupCover { box-shadow: 3px 4px 9px #33261d29; }
+@media (max-width: 480px) {
+  .reviewAttachments { grid-template-columns: minmax(0, 1fr); }
+}

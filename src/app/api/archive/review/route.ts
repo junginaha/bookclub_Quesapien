@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getReviewVideoEmbed } from "@/lib/archive/video";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -16,12 +17,6 @@ export async function GET() {
     return NextResponse.json({ reviews: [] });
   }
 }
-
-const REVIEW_TYPES = new Set(["text", "photo", "video"]);
-const VIDEO_EMBED_HOSTS = new Set([
-  "youtube.com", "www.youtube.com", "youtu.be", "m.youtube.com",
-  "vimeo.com", "player.vimeo.com",
-]);
 
 function isAllowedMediaUrl(url: string, kind: "photo" | "video"): boolean {
   let parsed: URL;
@@ -45,7 +40,7 @@ function isAllowedMediaUrl(url: string, kind: "photo" | "video"): boolean {
   }
 
   // 영상은 업로드 파일 외에 YouTube/Vimeo 링크도 허용 (UI가 임베드로 지원)
-  if (kind === "video" && VIDEO_EMBED_HOSTS.has(parsed.host)) return true;
+  if (kind === "video" && getReviewVideoEmbed(url)) return true;
 
   return false;
 }
@@ -57,9 +52,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "잘못된 요청" }, { status: 400 });
     }
 
-    const rawType = typeof body.type === "string" ? body.type : "text";
-    const type = REVIEW_TYPES.has(rawType) ? rawType : "text";
-
     const content = typeof body.content === "string" ? body.content.trim() : "";
     if (content.length < 1 || content.length > 4000) {
       return NextResponse.json({ error: "내용을 1~4000자 사이로 입력해주세요." }, { status: 400 });
@@ -68,7 +60,7 @@ export async function POST(req: NextRequest) {
     const authorName = (typeof body.author_name === "string" ? body.author_name.trim() : "").slice(0, 50) || "익명";
 
     let photoUrl: string | null = null;
-    if (type === "photo" && typeof body.photo_url === "string" && body.photo_url.trim()) {
+    if (typeof body.photo_url === "string" && body.photo_url.trim()) {
       const candidate = body.photo_url.trim();
       if (!isAllowedMediaUrl(candidate, "photo")) {
         return NextResponse.json({ error: "허용되지 않은 사진 링크입니다." }, { status: 400 });
@@ -77,7 +69,7 @@ export async function POST(req: NextRequest) {
     }
 
     let videoUrl: string | null = null;
-    if (type === "video" && typeof body.video_url === "string" && body.video_url.trim()) {
+    if (typeof body.video_url === "string" && body.video_url.trim()) {
       const candidate = body.video_url.trim();
       if (!isAllowedMediaUrl(candidate, "video")) {
         return NextResponse.json({ error: "허용되지 않은 영상 링크입니다." }, { status: 400 });
@@ -86,6 +78,10 @@ export async function POST(req: NextRequest) {
     }
 
     const isPublic = body.is_public !== false;
+    if (!isPublic && (photoUrl || videoUrl)) {
+      return NextResponse.json({ error: "사진·영상은 공개 기록에서만 첨부할 수 있습니다." }, { status: 400 });
+    }
+    const type = photoUrl ? "photo" : videoUrl ? "video" : "text";
 
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();

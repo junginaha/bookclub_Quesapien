@@ -1,5 +1,7 @@
 "use client";
 
+import { getReviewVideoEmbed } from "@/lib/archive/video";
+
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -134,7 +136,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
   };
 
   const totalLikes = initialReviews.reduce((a: number, r: Review) => a + (r.likes ?? 0), 0);
-  const filtered = photoFilter === "all" ? initialReviews : initialReviews.filter((r: Review) => r.type === photoFilter);
+  const filtered = photoFilter === "all" ? initialReviews : initialReviews.filter((r: Review) => photoFilter === "photo" ? Boolean(r.photo_url) : photoFilter === "video" ? Boolean(r.video_url) : !r.photo_url && !r.video_url);
 
   const TABS = [
     { key: "reviews" as const, label: "후기 아카이브", icon: <Heart size={14} />, count: initialReviews.length },
@@ -248,20 +250,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
                         <Image src={review.photo_url} alt="후기 사진" fill style={{ objectFit: "cover" }} sizes="(max-width:640px) 100vw, 33vw" />
                       </div>
                     )}
-                    {review.video_url && !review.photo_url && (
-                      <div style={{ position: "relative", overflow: "hidden", background: "#000", borderRadius: "12px 12px 0 0" }}>
-                        {review.video_url.includes("youtube.com") || review.video_url.includes("youtu.be") ? (
-                          <iframe
-                            src={review.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-                            style={{ width: "100%", height: 192, border: "none" }}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        ) : (
-                          <video src={review.video_url} controls style={{ width: "100%", maxHeight: 240 }} />
-                        )}
-                      </div>
-                    )}
+                    {review.video_url && <ReviewVideo url={review.video_url} />}
                     <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "white" }}>
@@ -311,6 +300,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
                         <Image src={review.photo_url} alt="후기 사진" fill style={{ objectFit: "cover" }} sizes="100vw" />
                       </div>
                     )}
+                    {review.video_url && <ReviewVideo url={review.video_url} />}
                     <div style={{ padding: "20px 24px" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -624,3 +614,15 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
   );
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+
+function ReviewVideo({ url }: { url: string }) {
+  const embed = getReviewVideoEmbed(url);
+  if (!embed) return <video src={url} controls playsInline preload="metadata" style={{ width: "100%", maxHeight: 240, background: "#14141d" }} />;
+  return (
+    <div>
+      <iframe src={embed} title="북클럽 후기 영상" loading="lazy" allow="encrypted-media; picture-in-picture" allowFullScreen style={{ width: "100%", aspectRatio: "16 / 9", border: 0, display: "block" }} />
+      <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", padding: "8px 16px", fontSize: 13 }}>영상 원본 보기 ↗</a>
+    </div>
+  );
+}
