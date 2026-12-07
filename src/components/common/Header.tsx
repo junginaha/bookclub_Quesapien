@@ -11,21 +11,23 @@ import { GIANTS_ENABLED } from "@/lib/features";
 
 const allNavItems = [
   {
-    href: "/questions",
-    label: "질문",
-    desc: "오늘의 질문과 인기 질문을 발견하세요",
-    sub: [
-      { href: "/questions", label: "질문 탐색" },
-      { href: "/questions/create", label: "질문 작성" },
-    ],
-  },
-  {
     href: "/bookclub",
     label: "북클럽",
     desc: "리더와 함께하는 오프라인 북토크",
     sub: [
       { href: "/clubs", label: "내 근처 북클럽" },
       { href: "/bookclub", label: "북토크 일정" },
+      { href: "/bookclub/leaders", label: "모임 열기" },
+      { href: "/guide", label: "처음 오시는 분께" },
+    ],
+  },
+  {
+    href: "/questions",
+    label: "질문",
+    desc: "오늘의 질문과 인기 질문을 발견하세요",
+    sub: [
+      { href: "/questions", label: "질문 탐색" },
+      { href: "/questions/create", label: "질문 작성" },
     ],
   },
   {
@@ -59,26 +61,11 @@ export default function Header() {
   const [hovered, setHovered] = useState(false);
   const [activeNav, setActiveNav] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [authBtnIdx, setAuthBtnIdx] = useState(0); // 0=로그인, 1=회원가입
-  const [authBtnFading, setAuthBtnFading] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
   const currentUser = useAppStore((s) => s.currentUser);
   const logout = useAppStore((s) => s.logout);
   const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // 로그인/회원가입 버튼 순환 (비로그인 시)
-  useEffect(() => {
-    if (currentUser) return;
-    const interval = setInterval(() => {
-      setAuthBtnFading(true);
-      setTimeout(() => {
-        setAuthBtnIdx((i) => (i + 1) % 2);
-        setAuthBtnFading(false);
-      }, 300);
-    }, 2800);
-    return () => clearInterval(interval);
-  }, [currentUser]);
 
   const isLanding = pathname === "/";
 
@@ -196,7 +183,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav ref={navRef} style={{ display: "none", alignItems: "center", gap: 0 }} className="md:flex">
+          <nav ref={navRef} style={{ alignItems: "center", gap: 0 }} className="hidden md:flex">
             {navItems.map((item, idx) => (
               <div
                 key={item.href}
@@ -357,53 +344,19 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              /* 비로그인 — 순환 애니메이션 버튼 */
-              <div className="hidden md:flex" style={{ alignItems: "center" }}>
-                <div style={{ position: "relative", height: 36, width: 110, overflow: "visible" }}>
-                  {/* 로그인 버튼 */}
-                  <Link
-                    href="/login"
-                    className="btn-pill-neu"
-                    style={{
-                      position: "absolute", inset: 0,
-                      display: "flex",
-                      transition: "opacity .3s ease, transform .3s ease, box-shadow .18s ease",
-                      opacity: authBtnIdx === 0 && !authBtnFading ? 1 : 0,
-                      transform: authBtnIdx === 0 && !authBtnFading
-                        ? "translateY(0)"
-                        : authBtnIdx === 0 ? "translateY(-6px)" : "translateY(6px)",
-                      pointerEvents: authBtnIdx === 0 ? "auto" : "none",
-                    }}
-                  >
-                    <span>로그인</span>
-                  </Link>
-                  {/* 함께 읽기 버튼 */}
-                  <Link
-                    href="/signup"
-                    className="btn-pill-neu btn-pill-neu-accent"
-                    style={{
-                      position: "absolute", inset: 0,
-                      display: "flex",
-                      transition: "opacity .3s ease, transform .3s ease, box-shadow .18s ease",
-                      opacity: authBtnIdx === 1 && !authBtnFading ? 1 : 0,
-                      transform: authBtnIdx === 1 && !authBtnFading
-                        ? "translateY(0)"
-                        : authBtnIdx === 1 ? "translateY(-6px)" : "translateY(6px)",
-                      pointerEvents: authBtnIdx === 1 ? "auto" : "none",
-                    }}
-                  >
-                    <span>함께 읽기</span>
-                  </Link>
-                </div>
+              <div className="hidden md:flex" style={{ alignItems: "center", gap: 8 }}>
+                <Link href="/login" className="btn-pill-neu">로그인</Link>
+                <Link href="/signup" className="btn-pill-neu btn-pill-neu-accent">가입하기</Link>
               </div>
             )}
 
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="메뉴"
-              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ink)", padding: 4, display: "flex", alignItems: "center" }}
-              className="md:hidden"
+              aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
+              aria-expanded={mobileOpen}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ink)", padding: 4, alignItems: "center" }}
+              className="flex md:hidden"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
