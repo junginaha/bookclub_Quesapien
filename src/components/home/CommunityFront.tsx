@@ -55,7 +55,7 @@ const programLinks = [
 ];
 
 const programPreviews = [
-  { title: "설렘랩", text: "AI·향기·철학·관계로 호기심을 깨우는 모임", detail: "스마트폰만 업데이트하라는 법은 없으니까요. 신간과 고전을 나란히 읽고, 책에서 발견한 아이디어를 일상에서 실험합니다.", icon: Sparkles },
+  { title: "설렘랩", text: "AI·향기·철학·관계로 호기심을 깨우는 모임", detail: "스마트폰만 업데이트하라는 법은 없으니까요. 신간과 고전을 나란히 읽고, 책에서 발견한 아이디어를 일상에서 실험합니다.", icon: Sparkles, hasDiscussion: true },
   { title: "미래를 읽는 사람들", text: "기술·경제·역사를 읽고 다음 뉴스를 생각합니다", detail: "신간 한 권에서 출발해 기술이 경제를 바꾸는 방식과 과거의 비슷한 장면을 함께 짚어봅니다.", icon: Telescope },
 ];
 
@@ -73,7 +73,7 @@ export function CommunityPrograms({ reviewOpen }: { reviewOpen: boolean }) {
             </Link>
           </li>
         ))}
-        {programPreviews.map(({ title, text, detail, icon: Icon }) => (
+        {programPreviews.map(({ title, text, detail, icon: Icon, hasDiscussion }) => (
           <li key={title}>
             <details className={styles.programPreview}>
               <summary className={styles.programCard}>
@@ -82,6 +82,13 @@ export function CommunityPrograms({ reviewOpen }: { reviewOpen: boolean }) {
                 <ArrowRight className={styles.programArrow} size={20} aria-hidden="true" />
               </summary>
               <p>{detail}</p>
+              {hasDiscussion && <div>
+                <p><strong>이번 난제 · AI 시대의 학교, 무엇부터 바꿀까요?</strong></p>
+                <p>한 학교에 새 수업을 만들 예산이 생겼습니다. 한 가지에만 쓸 수 있다면 무엇을 고르겠어요?</p>
+                <p>① 누구나 쓸 수 있는 AI 튜터 ② 현실 문제를 푸는 팀 프로젝트 ③ 학생이 스스로 질문을 정하는 탐구 시간</p>
+                <p>선택의 이유를 말한 뒤, 내 선택과 다른 안을 골라 가장 설득력 있게 변호해 봅니다. 마지막에 다시 선택해 보세요.</p>
+                <p><a className="underline underline-offset-4" href="https://www.youtube.com/shorts/EjzZlHp0p4U" target="_blank" rel="noopener noreferrer">토론을 여는 영상 보기 ↗</a></p>
+              </div>}
             </details>
           </li>
         ))}
