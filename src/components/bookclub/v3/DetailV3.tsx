@@ -193,7 +193,10 @@ export default function DetailV3({
       <div className="qv3-detail-cta" id="apply">
         <div className="qv3-wrap">
           {past ? (
-            <Link href="/#encore" className="qv3-cta qv3-cta--block">이 책, 다시 열고 싶어요</Link>
+            <>
+              <Link href={`/?review=${encodeURIComponent(session.slug)}#testify`} className="qv3-cta qv3-cta--block">이 모임 후기 남기기</Link>
+              <Link href={`/#${session.slug}`} className="qv3-cta qv3-cta--block qv3-cta--ink">이 책, 다시 열고 싶어요</Link>
+            </>
           ) : closed ? (
             <Link href="/bookclub" className="qv3-cta qv3-cta--block qv3-cta--ink">다른 북클럽 보기</Link>
           ) : !viewer ? (

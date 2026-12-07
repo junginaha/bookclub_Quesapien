@@ -5,14 +5,14 @@ import Link from "next/link";
 import SearchPalette from "@/components/common/SearchPalette";
 import { DoodleMenu } from "@/components/common/Doodle";
 import BusinessInfo from "@/components/common/BusinessInfo";
-import { CommunityDirectory, CommunityHero } from "./CommunityFront";
+import { CommunityDirectory, CommunityHero, CommunityPrograms } from "./CommunityFront";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
 import HomeCalendarLocationHub from "./HomeCalendarLocationHub";
 import MiniBookSpread from "./MiniBookSpread";
 import ReunionReads from "./ReunionReads";
 import { GIANTS_ENABLED } from "@/lib/features";
-import HomeArchive from "./HomeArchive";
+import HomeArchive, { type ArchivePreview } from "./HomeArchive";
 import "./landing.css";
 import styles from "./home-tools.module.css";
 import front from "./community-front.module.css";
@@ -26,7 +26,7 @@ export interface LandingQuestion {
   answers_count: number;
 }
 
-export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false }: { bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean }) {
+export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false, reviews = [], reviewSlug }: { bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean; reviews?: ArchivePreview[]; reviewSlug?: string }) {
   const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
@@ -87,6 +87,8 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
       </header>
       <main>
         <CommunityHero sessions={bookclubSessions} />
+        <HomeArchive reviews={reviews} sessions={bookclubSessions} reviewSlug={reviewSlug} />
+        <CommunityPrograms />
         <CommunityDirectory sessions={bookclubSessions} />
         <HomeCalendarLocationHub sessions={bookclubSessions} />
         {/* 확정된 2026~2027 북토크도 여기서 함께 보여준다 — 따로 떼어 두면 이 칸이 비어 보였다(2026-11-09). */}
@@ -95,7 +97,6 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
           lead="2026~2027 북토크는 매월 셋째 토요일 오전 10시, 강남에서 열립니다. 달마다 읽는 책이 바뀝니다."
         />
         <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
-        <HomeArchive />
         {GIANTS_ENABLED && (
         <section className={`${styles.section} ${styles.generator}`} id="final" aria-labelledby="discussion-title">
           <div className={styles.sectionHead}><h2 id="discussion-title">발제 · 거인의 어깨</h2><a className={styles.secondary} href="/giants">전체 발제 도구</a></div>

@@ -168,10 +168,10 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
             <span style={{ color: "var(--accent)", fontWeight: 600 }}>기록</span>.
           </h1>
           <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.75, maxWidth: 480, marginBottom: 40 }}>
-            지나간 시즌의 질문들, 후기들, 발제문들, 그리고 북토크의 기록.
-            우리가 함께 쌓아온 지적 자산.
+            그날의 질문과 발제문, 그리고 집에 돌아가는 길에야 떠오른 한마디.
           </p>
 
+          <a href="/#testify" className="btn-pill-neu" style={{ display: "inline-flex", marginBottom: 24 }}>북클럽 후기 남기기 →</a>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {/* `${n}+`로 쓰면 0일 때 "0+"가 된다 — 0개 이상이라는 뜻이 되어
                 없는 것을 있는 것처럼 보이게 한다. 센 숫자를 그대로 적는다. */}
@@ -251,7 +251,8 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
             ) : (
               <div style={{ columns: "1 auto", columnWidth: 300, gap: 16 }}>
                 {filtered.map((review: Review) => (
-                  <div key={review.id} style={{
+                  <div key={review.id} id={`review-${review.id}`} style={{
+                    scrollMarginTop: 120,
                     breakInside: "avoid", marginBottom: 16,
                     borderRadius: 12, overflow: "hidden",
                     border: "1px solid var(--line-soft)",
