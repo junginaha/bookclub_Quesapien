@@ -9,7 +9,7 @@ const destinations = [
   { href: "/bookclub", icon: CalendarDays, title: "북클럽 찾기", description: "책, 일정, 장소, 참가비를 보고 신청하세요." },
   { href: "/questions", icon: MessageCircle, title: "질문 나누기", description: "읽다가 떠오른 질문을 남기고 다른 독자의 생각을 만나세요." },
   { href: "/archive", icon: LibraryBig, title: "모임 기록 읽기", description: "지난 모임에서 읽은 책과 독자들의 후기를 찾아보세요." },
-  { href: "/bookclub/leaders", icon: UsersRound, title: "모임 열기", description: "북클럽 리더 안내에서 모임을 여는 방법을 확인하세요." },
+  { href: "/#recommend", icon: UsersRound, title: "함께 읽을 책 제안", description: "읽고 싶은 책을 제안하고 같은 책을 고른 독자를 만나세요." },
 ];
 
 export function CommunityHero({ sessions }: { sessions: BookClubSession[] }) {
