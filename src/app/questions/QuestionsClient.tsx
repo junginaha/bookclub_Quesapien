@@ -219,31 +219,15 @@ export default function QuestionsClient({
     <div style={{ background: "var(--bg)", overflowX: "hidden" }}>
 
       {/* ── Page Header ── */}
-      <section style={{
-        padding: "clamp(72px, 10vw, 80px) 0 clamp(16px, 2.5vw, 32px)",
-        borderBottom: "1px solid var(--line-soft)",
-        background: "linear-gradient(to bottom, var(--bg-soft) 0%, var(--bg) 100%)",
-      }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)" }}>
-          <div style={{ fontSize: 11.5, letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--muted)", fontFamily: '"EB Garamond", Georgia, serif', fontStyle: "italic", marginBottom: 18 }}>
-            Questions — 질문
-          </div>
-          <h1 style={{
-            fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-            fontSize: "clamp(22px, 4vw, 44px)",
-            fontWeight: 400, lineHeight: 1.25, letterSpacing: "-0.02em", color: "var(--ink)",
-            marginBottom: "clamp(14px, 2.5vw, 28px)",
-          }}>
-            좋은 질문은{" "}
-            <em style={{ fontStyle: "normal", fontWeight: 600, color: "var(--accent)", background: "linear-gradient(90deg, var(--accent), #B08A4A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>좋은 사람</em>을 데려옵니다.
-          </h1>
-
+      <section className="q-editorial-heading">
+        <div className="q-editorial-wrap">
+          <h1 className="q-editorial-title">질문으로 읽는 책</h1>
           {/* 검색 + 질문 작성 버튼 통합 */}
           <div className="q-search-row" style={{ display: "flex", gap: 10, alignItems: "center", maxWidth: 640 }}>
             <div style={{
               flex: 1, display: "flex", alignItems: "center", gap: 10,
               background: "rgba(255,255,255,0.7)", border: "1px solid var(--line)",
-              borderRadius: 12, padding: "12px 18px",
+              borderRadius: 6, padding: "12px 14px",
             }}>
               <Search size={15} style={{ color: "var(--muted)", flexShrink: 0 }} />
               <input
@@ -261,23 +245,14 @@ export default function QuestionsClient({
                 </button>
               )}
             </div>
-            <Link
-              href="/questions/create"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 7,
-                padding: "12px 20px", borderRadius: 12, flexShrink: 0,
-                background: "var(--ink)", color: "var(--cream-on-dark)",
-                fontSize: 13.5, fontWeight: 500, textDecoration: "none",
-                letterSpacing: "0.01em", whiteSpace: "nowrap",
-              }}
-            >
+            <Link href="/questions/create" className="q-editorial-cta">
               <PenLine size={13} /> 질문 작성
             </Link>
           </div>
         </div>
       </section>
 
-      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(20px, 3.5vw, 48px) clamp(16px, 4vw, 48px) clamp(48px, 8vw, 100px)" }}>
+      <div className="q-editorial-wrap q-editorial-body">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 48 }} className="grid-responsive">
 
           {/* ── Left Column ── */}

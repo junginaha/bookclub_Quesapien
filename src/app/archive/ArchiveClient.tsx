@@ -149,29 +149,14 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
     <div style={{ background: "var(--bg)" }}>
 
       {/* ── Hero ── */}
-      <section style={{
-        padding: "72px 0 56px",
-        borderBottom: "1px solid var(--line-soft)",
-        background: "linear-gradient(to bottom, var(--bg-soft), var(--bg))",
-      }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)" }}>
-          <div style={{ fontSize: 11.5, letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--muted)", fontFamily: '"EB Garamond", Georgia, serif', fontStyle: "normal", marginBottom: 20 }}>
-            Archiving — 아카이빙
-          </div>
-          <h1 style={{
-            fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-            fontSize: "clamp(28px, 5vw, 52px)",
-            fontWeight: 400, lineHeight: 1.2, letterSpacing: "-0.02em",
-            color: "var(--ink)", marginBottom: 16,
-          }}>
-            질문과 독서의<br />
-            <span style={{ color: "var(--accent)", fontWeight: 600 }}>기록</span>.
-          </h1>
+      <section className="q-editorial-heading">
+        <div className="q-editorial-wrap">
+          <h1 className="q-editorial-title">질문과 독서의 기록</h1>
           <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.75, maxWidth: 480, marginBottom: 40 }}>
             그날의 질문과 발제문, 그리고 집에 돌아가는 길에야 떠오른 한마디.
           </p>
 
-          <a href="#testify" className="btn-pill-neu" style={{ display: "inline-flex", marginBottom: 24 }}>북클럽 후기 남기기 →</a>
+          <a href="#testify" className="q-editorial-cta" style={{ marginBottom: 24 }}>북클럽 후기 남기기 →</a>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {/* `${n}+`로 쓰면 0일 때 "0+"가 된다 — 0개 이상이라는 뜻이 되어
                 없는 것을 있는 것처럼 보이게 한다. 센 숫자를 그대로 적는다. */}
@@ -193,7 +178,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
 
       {/* ── Tab Navigation ── */}
       <div style={{ borderBottom: "1px solid var(--line-soft)", background: "var(--bg)", overflowX: "auto" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex" }}>
+        <div className="q-editorial-wrap" style={{ display: "flex" }}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -216,7 +201,7 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
       </div>
 
       {/* ── Tab Content ── */}
-      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "48px clamp(20px, 4vw, 48px) 120px" }}>
+      <div className="q-editorial-wrap q-editorial-body">
 
         {/* ─ 후기 아카이브 ─ */}
         {activeTab === "reviews" && (
@@ -249,11 +234,11 @@ export default function ArchiveClient({ initialReviews }: { initialReviews: Revi
                   : "이 유형의 기록은 아직 없어요."}
               </div>
             ) : (
-              <div style={{ columns: "1 auto", columnWidth: 300, gap: 16 }}>
+              <div className="q-editorial-grid">
                 {filtered.map((review: Review) => (
                   <div key={review.id} id={`review-${review.id}`} style={{
                     scrollMarginTop: 120,
-                    breakInside: "avoid", marginBottom: 16,
+                    minWidth: 0,
                     borderRadius: 12, overflow: "hidden",
                     border: "1px solid var(--line-soft)",
                     background: "rgba(255,255,255,0.5)",

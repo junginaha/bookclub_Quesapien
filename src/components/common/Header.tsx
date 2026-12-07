@@ -146,7 +146,7 @@ export default function Header() {
         borderBottom: headerBorder,
       }}
     >
-      <div className="q-hdr-inner" style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)" }}>
+      <div className="q-hdr-inner q-editorial-wrap">
         <div style={{ display: "flex", height: 64, alignItems: "center", justifyContent: "space-between" }}>
 
           {/* Logo — ?! 질문하는 사람들 */}
@@ -374,7 +374,7 @@ export default function Header() {
           maxHeight: "85vh",
           overflowY: "auto",
         }}>
-          <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)" }}>
+          <div className="q-editorial-wrap">
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {navItems.map((item) => (
                 <div key={item.href}>

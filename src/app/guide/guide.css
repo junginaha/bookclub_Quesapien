@@ -19,7 +19,8 @@
   max-width: 740px;
   margin: 0 auto;
   /* 머리글이 position:fixed · height 64px라 그만큼 비워야 제목이 가려지지 않는다 */
-  padding: 100px 20px 72px;
+  padding: clamp(92px, 11vw, 124px) 0 72px;
+  width: min(calc(100% - 2 * var(--editorial-gutter)), 740px);
   color: var(--qv-ink);
   word-break: keep-all;
 }
@@ -34,7 +35,8 @@
 }
 .qv3-guide h1 {
   margin: 0 0 18px;
-  font: 500 clamp(25px, 5.4vw, 34px)/1.35 var(--font-noto-serif-kr), serif;
+  font: 700 var(--editorial-title)/1.25 var(--editorial-serif);
+  letter-spacing: -.055em;
   color: var(--qv-ink);
   text-wrap: balance;
 }
