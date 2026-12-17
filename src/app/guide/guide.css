@@ -215,3 +215,5 @@
 /* 화살표는 블록으로 바뀌면 제 줄로 떨어진다 — 첫 줄 오른쪽에 고정한다. */
 .qv3-guide-list--rows a { position: relative; padding-right: 26px; }
 .qv3-guide-list--rows a::after { position: absolute; right: 2px; top: 13px; margin-left: 0; }
+
+.qv3-guide-list + .qv3-guide-cta { margin-top: 22px; }

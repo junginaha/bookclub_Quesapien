@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { registerInterest } from "@/lib/actions/bookclub";
 import { interestCopy, INTEREST_THRESHOLD } from "@/lib/bookclub/interest";
-import InterestFields, { EMPTY_INTEREST, interestValid, type InterestValues } from "./InterestFields";
+import InterestFields, { EMPTY_INTEREST, interestError, type InterestValues } from "./InterestFields";
 import "./interest-form.css";
 
 /** "읽고 싶어요" 신청서 — 모달. 제목은 책 이름(협업 문구 없음). */
@@ -36,7 +36,9 @@ export default function InterestDialog({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!interestValid(values) || submitting) return;
+    if (submitting) return;
+    const problem = interestError(values);
+    if (problem) { setError(problem); return; }
     setSubmitting(true);
     setError(null);
     try {
@@ -47,13 +49,15 @@ export default function InterestDialog({
       }
       setDone({ kind: res.kind, count: res.count });
       onDone?.(res.count);
+    } catch {
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <dialog ref={ref} className="qif-dialog" onClose={onClose} aria-labelledby={`qif-title-${clubSlug}`}>
+    <dialog ref={ref} className="qif-dialog" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} aria-labelledby={`qif-title-${clubSlug}`}>
       <div className="qif-inner">
         <div className="qif-head">
           <h2 className="qif-title" id={`qif-title-${clubSlug}`}>『{bookTitle}』</h2>
@@ -71,7 +75,7 @@ export default function InterestDialog({
         ) : (
           <>
             <p className="qif-lead">같은 책을 고른 분이 {INTEREST_THRESHOLD}명 이상 모이면 북토크를 열어드려요.<br />책친구들이 모이면 알려드릴게요. 같이 읽어요.</p>
-            <form className="qif-form" onSubmit={submit}>
+            <form className="qif-form" onSubmit={submit} noValidate>
               <InterestFields values={values} onChange={setValues} />
               <input
                 type="text"
@@ -82,7 +86,7 @@ export default function InterestDialog({
                 aria-hidden="true"
                 style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
               />
-              <button type="submit" className="qif-submit" disabled={!interestValid(values) || submitting}>
+              <button type="submit" className="qif-submit" disabled={submitting}>
                 {submitting ? "보내는 중…" : "신청하기"}
               </button>
               {error && <p className="qif-error" role="alert">{error}</p>}

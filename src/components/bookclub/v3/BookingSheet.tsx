@@ -6,6 +6,8 @@ import Link from "next/link";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import { seatsLeft } from "@/lib/bookclub/types";
 import { dateKey, feeLabel, formatMonthDay, formatTimeOfDay, formatWeekdayFull, seatNotice, seatKind } from "@/lib/bookclub/selectors";
+import { formatPhone } from "@/lib/phone";
+import InviteButton from "@/components/actions/InviteButton";
 import { applyToBookClub } from "@/lib/actions/bookclub";
 import { consentRecord } from "@/lib/bookclub/terms";
 import { PAYAPP_SCRIPT, startPayment } from "@/lib/bookclub/pay";
@@ -17,6 +19,10 @@ import { DoodleFace } from "@/components/common/Doodle";
  * 이름·전화는 프로필에서 가져와 미리 채운다. 비어 있으면 그때만 묻는다.
  * 완료 화면은 풀스크린 테라코타 — "다정함"의 핵심 장면.
  */
+
+function invited() {
+  try { return sessionStorage.getItem("qs_invited") === "1"; } catch { return false; }
+}
 
 type Done = { kind: "confirmed" | "just_filled_waitlisted" | "duplicate" };
 
@@ -65,16 +71,16 @@ export default function BookingSheet({
    */
   const [due, setDue] = useState("");
   const [name, setName] = useState(viewer.name);
-  const [phone, setPhone] = useState(viewer.phone);
+  const [phone, setPhone] = useState(formatPhone(viewer.phone));
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [payNote, setPayNote] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
 
   const fee = session.fee;
   const feeText = session.feeLabelOverride ?? feeLabel(fee);
-  const valid = name.trim().length > 0 && phone.replace(/\D/g, "").length >= 9 && consent;
   const left = seatsLeft(session);
 
   useEffect(() => {
@@ -86,21 +92,35 @@ export default function BookingSheet({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!valid || submitting) return;
+    if (submitting) return;
+    const problem = !name.trim()
+      ? { id: nameId, text: "이름을 적어 주세요." }
+      : phone.replace(/\D/g, "").length < 9
+        ? { id: phoneId, text: "휴대전화 번호를 확인해 주세요." }
+        : !consent
+          ? { id: consentId, text: "개인정보 수집·이용에 동의해 주세요." }
+          : null;
+    if (problem) {
+      setError(problem.text);
+      document.getElementById(problem.id)?.focus();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
-      const res = await applyToBookClub({ clubSlug: session.slug, name, phone, email: viewer.email, note: consentRecord({ fee }), website });
+      const res = await applyToBookClub({ clubSlug: session.slug, name, phone, email: viewer.email, note: consentRecord({ fee }) + (invited() ? " · 친구 초대" : ""), website });
       if (!res.ok) { setError(res.error); return; }
       setDone({ kind: res.kind });
       onBooked?.();
+    } catch {
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
     } finally {
       setSubmitting(false);
     }
   }
 
   function pay() {
-    startPayment(session, phone);
+    setPayNote(startPayment(session, phone) ? null : "결제창을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.");
   }
 
   const when = `${formatMonthDay(session.startsAt)} ${formatWeekdayFull(session.startsAt)}`;
@@ -114,7 +134,7 @@ export default function BookingSheet({
   const place = session.venue.nearestStation || session.venue.address || session.venue.detail || "자세한 위치는 모임 전에 안내드려요";
 
   return (
-    <dialog ref={ref} className={`qv3 qv3-sheet${done ? " is-done" : ""}`} onClose={onClose} aria-labelledby="qv3-sheet-title">
+    <dialog ref={ref} className={`qv3 qv3-sheet${done ? " is-done" : ""}`} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} aria-labelledby="qv3-sheet-title">
       {done ? (
         <div className="qv3-done">
           <button type="button" className="qv3-done-close" aria-label="닫기" onClick={onClose}>
@@ -176,6 +196,7 @@ export default function BookingSheet({
               <>
                 <Script src={PAYAPP_SCRIPT} strategy="afterInteractive" />
                 <button type="button" className="qv3-done-primary" onClick={pay}>참여비 {fee.toLocaleString("ko-KR")}원 결제하기</button>
+                {payNote && <small className="qv3-done-note" role="status">{payNote}</small>}
                 <small className="qv3-done-note">카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체 · 결제 전까지 자리는 임시로 잡아둬요</small>
               </>
             )}
@@ -184,6 +205,7 @@ export default function BookingSheet({
             ) : (
               <a className="qv3-done-secondary" href={icsFor(session)} download={`${session.slug}.ics`}>캘린더에 추가</a>
             )}
+            <InviteButton session={session} className="qv3-done-link">친구 초대하기</InviteButton>
             <Link href="/guide" className="qv3-done-link">처음 오시나요? 안내 보기</Link>
             {done.kind !== "just_filled_waitlisted" && (
               <Link href="/mypage" className="qv3-done-link qv3-done-cancel lp-hand">
@@ -193,7 +215,7 @@ export default function BookingSheet({
           </div>
         </div>
       ) : (
-        <form className="qv3-sheet-form" onSubmit={submit} aria-label="예약하기">
+        <form className="qv3-sheet-form" onSubmit={submit} noValidate aria-label="예약하기">
           <span className="qv3-sheet-handle" aria-hidden="true" />
           <div className="qv3-sheet-head">
             <h2 id="qv3-sheet-title">{when} · {formatTimeOfDay(session.startsAt)}</h2>
@@ -210,8 +232,8 @@ export default function BookingSheet({
           <div className="qv3-field">
             <label htmlFor={phoneId}>휴대전화 <small>모임 안내용</small></label>
             <div className="qv3-input-row">
-              <input id={phoneId} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" placeholder="010-0000-0000" required />
-              {viewer.phone && phone === viewer.phone && <span className="qv3-chip">저장된 정보</span>}
+              <input id={phoneId} value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} autoComplete="tel" inputMode="tel" placeholder="010-0000-0000" required />
+              {viewer.phone && phone === formatPhone(viewer.phone) && <span className="qv3-chip">저장된 정보</span>}
             </div>
           </div>
           <label className="qv3-consent" htmlFor={consentId}>
@@ -229,7 +251,7 @@ export default function BookingSheet({
                (Martin 외, J R Soc Med 2012). 0이면 아무 말도 하지 않는다. */
             <p className="qv3-sheet-norm lp-hand">지난 북클럽에는 {attendedBefore}분이 오셨어요.</p>
           )}
-          <button type="submit" className="qv3-cta" disabled={!valid || submitting}>
+          <button type="submit" className="qv3-cta" disabled={submitting}>
             {submitting ? "확인 중…" : left > 0 ? "예약 완료" : "대기 신청"}
           </button>
           {error && <p className="qv3-error" role="alert">{error}</p>}

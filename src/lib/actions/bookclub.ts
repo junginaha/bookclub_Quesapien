@@ -4,7 +4,6 @@
 // supabase/migrations/021_bookclub_applications.sql)에서 어드바이저리 락으로
 // 원자적으로 처리한다 — 여기서는 입력 검증·요청 빈도 제한·club 존재 확인만 한다.
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/bookclub/data";
@@ -12,30 +11,7 @@ import { getUpcomingBook } from "@/lib/bookclub/upcoming";
 import { isPast } from "@/lib/bookclub/selectors";
 import { buildRecSlug, titleKey } from "@/lib/bookclub/interest";
 import { getViewer } from "@/lib/viewer";
-
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT = 8;
-const attempts = new Map<string, { count: number; resetAt: number }>();
-
-async function clientKey(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
-
-async function isRateLimited(): Promise<boolean> {
-  const now = Date.now();
-  const key = await clientKey();
-  const current = attempts.get(key);
-  if (!current || current.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return false;
-  }
-  current.count += 1;
-  if (attempts.size > 500) {
-    for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
-  }
-  return current.count > RATE_LIMIT;
-}
+import { isRateLimited } from "@/lib/rate-limit";
 
 function normalizePhone(input: string): string {
   return input.replace(/\D/g, "");

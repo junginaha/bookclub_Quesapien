@@ -5,7 +5,7 @@ import Link from "next/link";
 import SearchPalette from "@/components/common/SearchPalette";
 import { DoodleMenu } from "@/components/common/Doodle";
 import BusinessInfo from "@/components/common/BusinessInfo";
-import { CommunityArchive, CommunityHero, CommunityPrograms } from "./CommunityFront";
+import { CommunityActions, CommunityArchive, CommunityGuides, CommunityHero, CommunityPrograms } from "./CommunityFront";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
 import HomeCalendarLocationHub from "./HomeCalendarLocationHub";
@@ -68,9 +68,9 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
             <span className={front.brand}><strong>질문하는 사람들</strong><small>Qsapiens</small></span>
           </a>
           <div className="lp-nav-links">
-            <a href="/bookclub">북클럽</a>
-            <a href="/questions">질문</a>
-            <a href="/archive">아카이빙</a>
+            <Link href="/bookclub">북클럽</Link>
+            <Link href="/questions">질문</Link>
+            <Link href="/archive">아카이빙</Link>
             {GIANTS_ENABLED && <a href="/giants">거인의 어깨</a>}
           </div>
           <div className={front.navActions}>
@@ -90,16 +90,21 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
             </button>
           </div>
           <div id="lp-nav-panel" className="lp-nav-panel" hidden={!navOpen}>
-            <a href="/bookclub" onClick={() => setNavOpen(false)}>북클럽</a>
-            <a href="/questions" onClick={() => setNavOpen(false)}>질문</a>
-            <a href="/archive" onClick={() => setNavOpen(false)}>아카이빙</a>
-            <a href="/guide" onClick={() => setNavOpen(false)}>처음 오시는 분께</a>
-            <a href={signedIn ? "/mypage" : "/signup"} onClick={() => setNavOpen(false)}>{signedIn ? "내 북클럽" : "회원가입"}</a>
+            <Link href="/find" onClick={() => setNavOpen(false)}>내게 맞는 북클럽 찾기</Link>
+            <Link href="/bookclub" onClick={() => setNavOpen(false)}>북클럽</Link>
+            <Link href="/questions" onClick={() => setNavOpen(false)}>질문</Link>
+            <Link href="/archive" onClick={() => setNavOpen(false)}>아카이빙</Link>
+            <Link href="/guide" onClick={() => setNavOpen(false)}>처음 오시는 분께</Link>
+            <Link href="/host" onClick={() => setNavOpen(false)}>모임장 지원하기</Link>
+            <Link href="/open" onClick={() => setNavOpen(false)}>북클럽 개설 신청하기</Link>
+            <Link href="/reading" onClick={() => setNavOpen(false)}>나의 독서 기록</Link>
+            <Link href={signedIn ? "/mypage" : "/signup"} onClick={() => setNavOpen(false)}>{signedIn ? "내 북클럽" : "회원가입"}</Link>
           </div>
         </nav>
       </header>
       <main>
         <CommunityHero sessions={bookclubSessions} signedIn={signedIn} />
+        <CommunityActions sessions={bookclubSessions} signedIn={signedIn} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
         <HomeCalendarLocationHub sessions={bookclubSessions} showNearby={false} />
         <MiniBookSpread sessions={bookclubSessions} eyebrow="" />
@@ -109,6 +114,7 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
           <summary>앵콜 모임 · 책 추천</summary>
           <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
         </details>
+        <CommunityGuides />
         {GIANTS_ENABLED && (
         <section className={`${styles.section} ${styles.generator}`} id="final" aria-labelledby="discussion-title">
           <div className={styles.sectionHead}><h2 id="discussion-title">발제 · 거인의 어깨</h2><a className={styles.secondary} href="/giants">전체 발제 도구</a></div>

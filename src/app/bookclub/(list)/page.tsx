@@ -8,10 +8,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { getSessionsWithReserved } from "@/lib/bookclub/server";
 
 export const metadata: Metadata = buildMetadata({
-  title: "북클럽 찾기 — 리스트·지도·달력",
-  description: "서초·강남에서 열리는 북클럽을 리스트, 지도, 달력으로 찾고 바로 예약하세요. 질문 하나로 시작하는 북클럽, 질문하는 사람들.",
+  title: "서울 북클럽 일정 — 지금 신청할 수 있는 독서모임",
+  description: "서울 강남·서초에서 열리는 북클럽 일정입니다. 함께 읽을 책, 날짜, 장소, 참여비를 목록·지도·달력으로 보고 바로 신청하세요.",
   path: "/bookclub",
   type: "website",
+  keywords: ["서울 북클럽", "서울 독서모임", "강남 북클럽", "주말 독서모임"],
 });
 export const dynamic = "force-dynamic";
 

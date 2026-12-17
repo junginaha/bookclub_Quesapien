@@ -1,6 +1,7 @@
 import BookCoverImage from "./BookCoverImage";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Cpu, Sparkles, Telescope, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, Cpu, Mic2, NotebookPen, Plus, Search, Send, Sparkles, Telescope, UserRound } from "lucide-react";
+import InviteButton from "@/components/actions/InviteButton";
 import { feeLabel, formatCompactSchedule, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import styles from "./community-front.module.css";
@@ -79,6 +80,56 @@ export function CommunityHero({ sessions, signedIn }: { sessions: BookClubSessio
           <Link className={styles.lineupMore} href="/bookclub"><span aria-hidden="true">…</span> 더보기</Link>
         </div>
       )}
+    </section>
+  );
+}
+
+/** 이 사이트에서 할 수 있는 일 — 설명 없이 이름만으로 고른다. */
+export function CommunityActions({ sessions, signedIn }: { sessions: BookClubSession[]; signedIn: boolean }) {
+  const next = sessions.filter((session) => getStatus(session) === "open").sort(sortByStart)[0];
+  const apply = next ? `/bookclub/${next.slug}?book=1` : "/bookclub";
+  const links = [
+    { title: "내게 맞는 북클럽 찾기", href: "/find", icon: Search },
+    { title: "첫 참여 신청하기", href: !next || signedIn ? apply : `/login?next=${encodeURIComponent(apply)}`, icon: CalendarCheck },
+    { title: "친구 초대하기", href: "", icon: Send },
+    { title: "모임장 지원하기", href: "/host", icon: Mic2 },
+    { title: "새로운 북클럽 개설 신청하기", href: "/open", icon: Plus },
+    { title: "나의 독서 기록 관리하기", href: "/reading", icon: NotebookPen },
+  ];
+  return (
+    <section className={styles.directory} aria-label="바로 하기">
+      <ul className={styles.actionGrid}>
+        {links.filter((l) => l.href || next).map(({ title, href, icon: Icon }) => {
+          const body = <><Icon size={22} strokeWidth={1.7} aria-hidden="true" /><span>{title}</span></>;
+          return (
+            <li key={title}>
+              {href
+                ? <Link href={href} className={styles.actionTile}>{body}</Link>
+                : <InviteButton session={next} className={styles.actionTile}>{body}</InviteButton>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+const guideLinks = [
+  { title: "서울 북클럽", href: "/bookclub" },
+  { title: "50대 독서모임", href: "/guide/seoul-bookclub-40s-50s" },
+  { title: "혼자 가기 좋은 북클럽", href: "/guide/going-alone-bookclub" },
+  { title: "강남 인문학 모임", href: "/guide/gangnam-humanities" },
+  { title: "내향적인 사람들의 독서모임", href: "/guide/introvert-bookclub" },
+  { title: "은퇴 후 취미와 독서모임", href: "/guide/bookclub-for-second-act" },
+];
+
+export function CommunityGuides() {
+  return (
+    <section className={styles.directory} aria-labelledby="guides-title">
+      <div className={styles.sectionHead}><h2 id="guides-title">어떤 모임을 찾으세요?</h2></div>
+      <ul className={styles.guideLinks}>
+        {guideLinks.map((g) => <li key={g.title}><Link href={g.href}>{g.title}</Link></li>)}
+      </ul>
     </section>
   );
 }
