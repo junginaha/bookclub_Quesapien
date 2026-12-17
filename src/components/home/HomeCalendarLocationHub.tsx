@@ -144,7 +144,7 @@ export default function HomeCalendarLocationHub({ sessions, headingLevel = 2, sh
       <div className={styles.layout}>
         <div className={styles.fabric}>
           <div className={styles.masthead}>
-            <Heading id="calendar-title" className={styles.script}>독서 달력</Heading>
+            <Heading id="calendar-title" className={styles.script}>책 읽는 날</Heading>
             <span className={styles.year}>{year}</span>
           </div>
           <div className={styles.toolbar}>
