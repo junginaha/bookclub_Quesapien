@@ -22,7 +22,7 @@ export function CommunityHero({ sessions, signedIn }: { sessions: BookClubSessio
         <p className={styles.description}>같은 책을 읽고도 이렇게 다를 줄이야.<br />책 한 권과 질문 하나를 사이에 두고,<br />두 시간쯤 이야기합니다.</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href="/bookclub">전체 북클럽 <ArrowRight size={16} aria-hidden="true" /></Link>
-          <Link className={styles.secondary} href="#calendar">독서 달력</Link>
+          <Link className={styles.secondary} href="#calendar">책 읽는 날</Link>
           <Link className={styles.textLink} href="/guide">첫 모임 안내 <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       </div>
