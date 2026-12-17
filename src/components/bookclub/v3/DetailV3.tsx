@@ -11,6 +11,7 @@ import type { Viewer } from "@/lib/viewer";
 import BookCoverImage from "@/components/home/BookCoverImage";
 import { DoodleFace, DoodleRule } from "@/components/common/Doodle";
 import NotifyForm from "@/components/bookclub/NotifyForm";
+import InviteButton from "@/components/actions/InviteButton";
 import BookingSheet from "./BookingSheet";
 import "@/components/home/v3/home-v3.css";
 import "./detail-v3.css";
@@ -56,6 +57,11 @@ export default function DetailV3({
     }
   }, [params, viewer, past, closed, router, bookPath]);
 
+  // 초대 링크로 들어온 방문을 이 탭에 적어 둔다 — 신청할 때 함께 남는다.
+  useEffect(() => {
+    if (params.get("invite") === "1") { try { sessionStorage.setItem("qs_invited", "1"); } catch { /* 저장이 막힌 브라우저 */ } }
+  }, [params]);
+
   async function share() {
     const url = `${window.location.origin}${bookPath}`;
     const text = session.leadQuestion || session.title;
@@ -73,7 +79,7 @@ export default function DetailV3({
   return (
     <div className="qv3 qv3-detail">
       <header className="qv3-detail-top">
-        <Link href="/" aria-label="홈으로" className="qv3-icon-btn qv3-icon-btn--ghost">
+        <Link href="/bookclub" aria-label="북클럽 목록으로" className="qv3-icon-btn qv3-icon-btn--ghost">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
         </Link>
         <SearchPalette variant="icon" triggerClassName="qv3-icon-btn qv3-icon-btn--ghost" />
@@ -84,6 +90,7 @@ export default function DetailV3({
       </header>
 
       <main className="qv3-wrap qv3-detail-main">
+        {params.get("invite") === "1" && !past && <p className="qa-invited">친구가 이 북클럽에 초대했어요. 같이 읽어요.</p>}
         <section className="qv3-detail-hero">
           <span className={`qv3-kicker${past ? "" : " qv3-kicker--soon"}`}>
             <DoodleFace kind={seatKind(session)} />{past ? " 지난 북클럽" : closed ? " 정원·대기 모두 마감" : full ? " 자리는 다 찼지만, 대기는 받아요" : soon ? " 마감 임박" : " 모집 중"}
@@ -163,6 +170,17 @@ export default function DetailV3({
           )}
           {session.summary && <p className="qv3-detail-summary">{session.summary}</p>}
         </section>
+
+        {!past && (
+          <section className="qv3-detail-section" aria-labelledby="invite-title">
+            <h2 id="invite-title">같이 올 친구가 있나요?</h2>
+            <DoodleRule />
+            <div className="qa-invite">
+              <p>날짜와 장소가 적힌 초대 글을 보내 드려요.</p>
+              <InviteButton session={session} className="qv3-btn">친구 초대하기</InviteButton>
+            </div>
+          </section>
+        )}
 
         {past && (
           <section className="qv3-detail-section" aria-labelledby="rec-title">

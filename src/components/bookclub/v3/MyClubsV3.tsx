@@ -11,8 +11,11 @@ import { cancelMyReservation, type MyReservation } from "@/lib/actions/my-bookcl
 import { logoutAction } from "@/lib/actions/auth";
 import { PAYAPP_SCRIPT, startPayment } from "@/lib/bookclub/pay";
 import { DoodleBook } from "@/components/common/Doodle";
+import InviteButton from "@/components/actions/InviteButton";
+import { parseProposal } from "@/lib/bookclub/proposal";
 import "@/components/home/v3/home-v3.css";
 import "./clubs-v3.css";
+import "./detail-v3.css";
 import "./my-v3.css";
 
 /**
@@ -42,6 +45,8 @@ export default function MyClubsV3({
   const upcoming = rows.filter(({ r, s }) => !isPast(s) && r.kind !== "interest").sort((a, b) => Date.parse(a.s.startsAt) - Date.parse(b.s.startsAt));
   const waiting = rows.filter(({ r }) => r.kind === "interest");
   const past = rows.filter(({ r, s }) => isPast(s) && r.kind === "confirmed").sort((a, b) => Date.parse(b.s.startsAt) - Date.parse(a.s.startsAt));
+
+  const proposals = reservations.flatMap((r) => { const p = parseProposal(r.slug); return p ? [{ slug: r.slug, p }] : []; });
 
   // 참여비가 남은 예약 — 유료 모임인데 결제 기록이 없는 경우.
   // paid === undefined는 "모른다"(026 미적용)이므로 결제할 수 있게 두되 문구로 밝힌다.
@@ -119,6 +124,7 @@ export default function MyClubsV3({
                   {r.kind === "confirmed" && (s.fee ?? 0) > 0 && r.paid === true && (
                     <p className="qv3-my-pay-note">참여비 결제가 확인됐어요.</p>
                   )}
+                  {r.kind === "confirmed" && <InviteButton session={s} className="qv3-btn">친구 초대하기</InviteButton>}
                   {r.kind === "confirmed" && (
                     confirmSlug === s.slug ? (
                       <div className="qv3-my-confirm">
@@ -162,6 +168,20 @@ export default function MyClubsV3({
           </section>
         )}
 
+        {proposals.length > 0 && (
+          <section className="qv3-detail-section" aria-labelledby="my-open">
+            <h2 id="my-open">보내주신 신청</h2>
+            <div className="qv3-my-list">
+              {proposals.map(({ slug, p }) => (
+                <Link key={slug} href={p.kind === "host" ? "/host" : "/open"} className="qv3-next-item">
+                  <span className="qv3-next-q">{p.kind === "host" ? "모임장 지원" : `『${p.title}』 북클럽 개설`}</span>
+                  <span className="qv3-next-meta">접수됐어요. 읽어 보고 연락드릴게요.</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {past.length > 0 && (
           <section className="qv3-detail-section" aria-labelledby="my-past">
             <h2 id="my-past">함께 읽었던 책</h2>
@@ -177,6 +197,7 @@ export default function MyClubsV3({
         )}
 
         <section className="qv3-my-account" aria-label="계정">
+          <Link href="/reading" className="qv3-my-row">나의 독서 기록 <span>읽은 책 · 남은 질문</span></Link>
           <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`} className="qv3-my-row">프로필 수정 <span>이름 · 휴대전화 · 관심 지역</span></Link>
           <form action={logoutAction}><button type="submit" className="qv3-my-row qv3-my-row--btn">로그아웃</button></form>
           <Link href="/mypage/legacy" className="qv3-my-row qv3-my-row--quiet">질문 DNA · 후기 · 탈퇴</Link>

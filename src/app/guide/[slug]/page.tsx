@@ -4,12 +4,17 @@ import { activeGuides } from "@/content/ai-guides";
 import { CLUB } from "@/content/club-facts";
 import { guideJsonLd } from "@/lib/jsonld";
 import { breadcrumbSchema } from "@/lib/schema";
+import Link from "next/link";
+import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { formatCompactSchedule, isPast, sortByStart } from "@/lib/bookclub/selectors";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import "@/components/home/v3/home-v3.css";
 import "../guide.css";
 
 export const dynamicParams = false;
+// 다가오는 모임 목록이 지난 날짜로 굳지 않도록 한 시간마다 새로 만든다.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return activeGuides().map((g) => ({ slug: g.slug }));
@@ -38,6 +43,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const g = activeGuides().find((x) => x.slug === slug);
   if (!g) notFound();
   const others = activeGuides().filter((x) => x.slug !== g.slug);
+
+  const upcoming = BOOKCLUB_SESSIONS.filter((s) => !isPast(s)).sort(sortByStart).slice(0, 3);
 
   return (
     <div className="qv3">
@@ -83,9 +90,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           )}
 
           <div className="qv3-guide-next">
-            <h2>바로 보기</h2>
-            <p>일정과 장소를 확인하고 예약할 수 있습니다.</p>
-            <a className="qv3-guide-cta" href="/bookclub">열리는 북클럽 보기</a>
+            <h2>다가오는 북클럽</h2>
+            {upcoming.length > 0 && (
+              <ul className="qv3-guide-list qv3-guide-list--rows">
+                {upcoming.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/bookclub/${s.slug}`}><strong>『{s.bookTitle}』</strong><span>{formatCompactSchedule(s.startsAt, s.endsAt)} · {s.venue.name}</span></Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link className="qv3-guide-cta" href="/find">내게 맞는 북클럽 찾기</Link>
           </div>
 
           <p className="qv3-guide-verified">정보 확인일: {CLUB.lastVerified}</p>
@@ -97,7 +112,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <ul className="qv3-guide-list">
               {others.map((o) => (
                 <li key={o.slug}>
-                  <a href={`/guide/${o.slug}`}>{o.title}</a>
+                  <Link href={`/guide/${o.slug}`}>{o.title}</Link>
                 </li>
               ))}
             </ul>

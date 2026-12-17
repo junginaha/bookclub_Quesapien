@@ -1,3 +1,4 @@
+import NavProgress from "@/components/common/NavProgress";
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR, Noto_Serif_KR, EB_Garamond } from "next/font/google";
 import localFont from "next/font/local";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <JsonLd data={orgSchema()} />
       <JsonLd data={websiteSchema()} />
       <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}` }} />
+      <NavProgress />
       <KeycapSound />
       <AuthProvider>{children}</AuthProvider>
       <Toaster position="bottom-center" toastOptions={{ style: { background: "#1C1F26", color: "#ECE3CF", border: "none", borderRadius: "12px", fontFamily: "var(--font-noto-sans-kr)" } }} />

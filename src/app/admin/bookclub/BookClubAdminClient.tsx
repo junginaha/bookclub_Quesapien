@@ -4,6 +4,7 @@ import { useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { markAttendance, type AttendanceMark } from "@/lib/actions/attendance";
 import { INTEREST_THRESHOLD, interestKey, parseRecSlug } from "@/lib/bookclub/interest";
+import { parseProposal } from "@/lib/bookclub/proposal";
 import { getUpcomingBook } from "@/lib/bookclub/upcoming";
 
 export interface ApplicationRow {
@@ -136,6 +137,12 @@ export default function BookClubAdminClient({
     .map(([key, g]) => ({ key, label: g.label, rows: g.rows, people: new Set(g.rows.map((r) => r.phone)).size }))
     .sort((a, b) => b.people - a.people);
 
+  const proposals = waitlist.flatMap((w) => {
+    const p = w.club_slug ? parseProposal(w.club_slug) : null;
+    if (!p) return [];
+    return [{ w, label: p.kind === "host" ? "모임장 지원" : `개설 신청 · 『${p.title}』${p.author ? ` ${p.author}` : ""}` }];
+  });
+
   // 지난 회차 집계. 027이 없으면(=기록할 칸이 없으면) 아예 보여주지 않는다.
   const pastSlugs = new Set(clubs.filter((c) => Date.parse(c.startsAt) < Date.now()).map((c) => c.slug));
   const summary = (() => {
@@ -181,7 +188,26 @@ export default function BookClubAdminClient({
           </p>
         </section>
       )}
+      {(() => {
+        const n = applications.filter((a) => a.status === "confirmed" && a.note?.includes("친구 초대")).length;
+        return n > 0 ? <p style={{ fontSize: 14, color: "var(--ink)", marginBottom: 16 }}>친구 초대로 들어온 신청 <b>{n}건</b></p> : null;
+      })()}
       {attMsg && <p role="status" style={{ fontSize: 13, color: "var(--ink)", background: "#fff6e6", border: "1px solid #e8d9b8", borderRadius: 8, padding: "8px 12px", marginBottom: 16 }}>{attMsg}</p>}
+
+      <section style={{ marginBottom: 40, border: "1px solid var(--line)", borderRadius: 14, padding: 20, background: "#fff" }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", marginBottom: 12 }}>
+          모임장 지원 · 북클럽 개설 신청 <span style={{ color: "var(--muted)", fontWeight: 400, fontSize: 13 }}>· {proposals.length}건</span>
+        </h2>
+        {proposals.length === 0 ? (
+          <p style={{ fontSize: 13, color: "var(--muted)" }}>아직 없어요.</p>
+        ) : proposals.map(({ w, label }) => (
+          <div key={w.id} style={{ borderTop: "1px solid var(--line)", padding: "12px 0", fontSize: 14, lineHeight: 1.7, color: "var(--ink)" }}>
+            <strong>{label}</strong><br />
+            {w.name} · <a href={`tel:${w.phone}`}>{w.phone}</a> · {METHOD_LABEL[w.contact_method ?? ""] ?? ""} · {new Date(w.created_at).toLocaleDateString("ko-KR")}
+            {w.memo && <p style={{ whiteSpace: "pre-line", marginTop: 4 }}>{w.memo}</p>}
+          </div>
+        ))}
+      </section>
 
       {clubs.map((club) => {
         const apps = applications.filter((a) => a.club_slug === club.slug && a.status === "confirmed");
@@ -227,6 +253,7 @@ export default function BookClubAdminClient({
                         <td style={cellStyle}>{a.name}</td>
                         <td style={cellStyle}>{a.phone}</td>
                         <td style={cellStyle}>{a.email ?? ""}</td>
+                        <td style={cellStyle}>{payLabel(a)}</td>
                         <td style={cellStyle}>
                           {attendanceOf(a) === "unavailable" ? (
                             ""

@@ -100,6 +100,10 @@ function guideDocs(): SearchDoc[] {
 }
 
 const PAGE_DOCS: SearchDoc[] = [
+  { kind: "page", title: "내게 맞는 북클럽 찾기", sub: "책 취향 · 날짜", href: "/find", strong: "내게 맞는 북클럽 찾기 추천", body: "취향 처음 혼자" },
+  { kind: "page", title: "모임장 지원하기", sub: "지원서", href: "/host", strong: "모임장 지원하기 리더", body: "모임 이끌기" },
+  { kind: "page", title: "새로운 북클럽 개설 신청하기", sub: "신청서", href: "/open", strong: "북클럽 개설 신청 만들기 열기", body: "새 모임 열기" },
+  { kind: "page", title: "나의 독서 기록", sub: "읽은 책 · 남은 질문", href: "/reading", strong: "나의 독서 기록 책장", body: "읽은 책 메모" },
   { kind: "page", title: "북클럽 찾기", sub: "목록 · 지도 · 달력", href: "/bookclub", strong: "북클럽 찾기 모임 일정 지도 달력", body: "서초 강남 독서모임 일정" },
   { kind: "page", title: "우리 다시 만나요", sub: "5명이 모이면 다시 여는 책", href: "/#encore", strong: "우리 다시 만나요 앵콜 다시 읽기", body: "지난 북클럽 다시 열기 오픈 예정" },
   { kind: "page", title: "처음 오시는 분께", sub: "참여 안내", href: "/guide", strong: "처음 오시는 분께 안내 가이드", body: "혼자 가도 되나요 처음 참여" },

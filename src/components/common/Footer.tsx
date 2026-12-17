@@ -20,6 +20,10 @@ const SECTIONS = [
   {
     title: "참여",
     links: [
+      { href: "/find", label: "내게 맞는 북클럽 찾기" },
+      { href: "/invite", label: "친구 초대" },
+      { href: "/host", label: "모임장 지원" },
+      { href: "/open", label: "북클럽 개설 신청" },
       { href: "/questions/create", label: "질문 작성" },
       { href: "/bookclub", label: "북토크 신청" },
       // 참여 안내(/guide) — 롱테일 검색으로 들어오는 글들인데 사이트 어디에서도
@@ -27,6 +31,7 @@ const SECTIONS = [
       { href: "/guide", label: "처음 오시는 분께" },
       { href: "/gangnam-bookclub", label: "강남 북클럽" },
       { href: "/onboarding", label: "프로필 만들기" },
+      { href: "/reading", label: "나의 독서 기록" },
       { href: "/mypage", label: "마이페이지" },
     ],
   },

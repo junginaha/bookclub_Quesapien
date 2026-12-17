@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           개인정보처리방침
         </h1>
         <p style={{ fontSize: 13.5, color: "var(--muted)", marginBottom: 40 }}>
-          시행일: 2026년 10월 17일
+          시행일: 2026년 12월 18일
         </p>
 
         {/* 문장을 줄이고 목록으로 — 읽는 사람이 자기 항목을 바로 찾게 한다.
@@ -35,6 +35,8 @@ export default function PrivacyPage() {
             <h2 style={h2}>1. 수집 항목</h2>
             <ul>
               <li style={li}>모임 신청 — 이름, 휴대전화 (선택: 이메일, 남기는 말)</li>
+              <li style={li}>모임장 지원·북클럽 개설 신청 — 이름, 휴대전화, 답변 방법 (선택: 관심 분야, 편한 시간과 동네, 남기는 말)</li>
+              <li style={li}>독서 기록 — 책 제목, 읽은 상태 (선택: 저자, 읽은 날, 메모). 로그인하지 않으면 이용 중인 기기에만 저장</li>
               <li style={li}>회원가입 — 이메일, 닉네임, 프로필 이미지 (선택: 휴대전화, 관심 지역)</li>
               <li style={li}>이용 기록 — 접속 기록, 오류 기록</li>
             </ul>
@@ -42,7 +44,7 @@ export default function PrivacyPage() {
           </div>
           <div>
             <h2 style={h2}>2. 이용 목적</h2>
-            <p>참여 확정·대기 안내, 일정·장소 변경 연락, 결제·환불 확인, 회원 식별, 문의 응대, 오류 개선.</p>
+            <p>참여 확정·대기 안내, 모임장 지원·개설 신청 확인과 연락, 독서 기록 보관, 일정·장소 변경 연락, 결제·환불 확인, 회원 식별, 문의 응대, 오류 개선.</p>
             <p style={{ marginTop: 8 }}>별도 동의 없이 광고성 정보를 보내지 않습니다.</p>
           </div>
           <div>

@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { recommendBook } from "@/lib/actions/bookclub";
 import { interestCopy } from "@/lib/bookclub/interest";
-import InterestFields, { EMPTY_INTEREST, interestValid, type InterestValues } from "./InterestFields";
+import InterestFields, { EMPTY_INTEREST, interestError, type InterestValues } from "./InterestFields";
 import "./interest-form.css";
 
 /** 함께 읽고 싶은 책 추천하기 — 책 제목·저자 + "읽고 싶어요"와 같은 신청서 형식 */
@@ -18,11 +18,11 @@ export default function RecommendBookForm() {
   const [done, setDone] = useState<{ kind: string; count?: number; title: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const valid = title.trim().length > 0 && interestValid(values);
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!valid || submitting) return;
+    if (submitting) return;
+    const problem = title.trim() ? interestError(values) : "책 제목을 적어 주세요.";
+    if (problem) { setError(problem); return; }
     setSubmitting(true);
     setError(null);
     try {
@@ -32,6 +32,8 @@ export default function RecommendBookForm() {
         return;
       }
       setDone({ kind: res.kind, count: res.count, title: title.trim() });
+    } catch {
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
     } finally {
       setSubmitting(false);
     }
@@ -62,7 +64,7 @@ export default function RecommendBookForm() {
   }
 
   return (
-    <form className="qif-inline qif-form" onSubmit={handleSubmit} aria-label="함께 읽고 싶은 책 추천하기">
+    <form className="qif-inline qif-form" onSubmit={handleSubmit} noValidate aria-label="함께 읽고 싶은 책 추천하기">
       <div className="qif-field">
         <label htmlFor={titleId}>책 제목</label>
         <input id={titleId} className="qif-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required />
@@ -81,7 +83,7 @@ export default function RecommendBookForm() {
         aria-hidden="true"
         style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
       />
-      <button type="submit" className="qif-submit" disabled={!valid || submitting}>
+      <button type="submit" className="qif-submit" disabled={submitting}>
         {submitting ? "보내는 중…" : "이 책 추천하기"}
       </button>
       {error && <p className="qif-error" role="alert">{error}</p>}

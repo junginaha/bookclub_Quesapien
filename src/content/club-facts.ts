@@ -30,7 +30,7 @@ export const CLUB: ClubFacts = {
   brandAlt: ["큐사피엔스", "Qsapiens", "잼잼북클럽"],
   siteUrl: "https://www.qsapiens.com",
   city: "서울",
-  areas: null, // 예: ["강남", "서초"]
+  areas: ["강남", "서초"], // 열리는 회차의 실제 장소 기준
   ageFocus: "40대 이상",
   memberCount: null, // 예: 120
   memberCountNote: null, // 예: "오이 모임 기준"
@@ -45,5 +45,5 @@ export const CLUB: ClubFacts = {
   sameAs: [
     // 공식 채널 URL만. 예: 오이 모임, 네이버 밴드, 인스타그램
   ],
-  lastVerified: "2026-10-05",
+  lastVerified: "2026-12-18",
 };

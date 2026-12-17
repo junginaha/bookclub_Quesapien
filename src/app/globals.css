@@ -723,3 +723,8 @@
   outline: 2px solid var(--editorial-red);
   outline-offset: 3px;
 }
+
+/* 화면을 옮기는 동안 위쪽에 뜨는 가는 선(NavProgress) */
+.q-nav-progress { position: fixed; inset: 0 0 auto; z-index: 400; height: 3px; background: var(--editorial-red); transform-origin: left; animation: q-nav-progress 6s cubic-bezier(.1, .7, .2, 1) both; pointer-events: none; }
+@keyframes q-nav-progress { from { transform: scaleX(.08); } to { transform: scaleX(.94); } }
+@media (prefers-reduced-motion: reduce) { .q-nav-progress { animation: none; } }
