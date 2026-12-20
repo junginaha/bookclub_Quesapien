@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
-import { CommunityActions, CommunityArchive, CommunityGuides, CommunityHero, CommunityPrograms } from "./CommunityFront";
+import HomeFront, { HomeLinks, HomePrograms } from "./HomeFront";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
-import HomeCalendarLocationHub from "./HomeCalendarLocationHub";
-import MiniBookSpread from "./MiniBookSpread";
 import ReunionReads from "./ReunionReads";
 import { GIANTS_ENABLED } from "@/lib/features";
 import HomeArchive from "./HomeArchive";
 import "./landing.css";
 import styles from "./home-tools.module.css";
+import homeFront from "./home-front.module.css";
 import front from "./community-front.module.css";
 
 export interface LandingQuestion {
@@ -49,18 +48,14 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
         <span>서초구 커뮤니티 지원사업</span>
       </div>
       <main>
-        <CommunityHero sessions={bookclubSessions} signedIn={signedIn} />
-        <CommunityActions sessions={bookclubSessions} signedIn={signedIn} />
+        <HomeFront sessions={bookclubSessions} signedIn={signedIn} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
-        <HomeCalendarLocationHub sessions={bookclubSessions} showNearby={false} />
-        <MiniBookSpread sessions={bookclubSessions} eyebrow="" />
-        <CommunityPrograms />
-        <CommunityArchive sessions={bookclubSessions} reviewOpen={Boolean(reviewSlug)} />
-        <details ref={readingShelf} className={front.readingShelf}>
+        <HomePrograms />
+        <details ref={readingShelf} className={`${homeFront.block} ${homeFront.encore}`}>
           <summary>앵콜 모임 · 책 추천</summary>
           <ReunionReads sessions={bookclubSessions} counts={interestCounts} />
         </details>
-        <CommunityGuides />
+        <HomeLinks sessions={bookclubSessions} reviewOpen={Boolean(reviewSlug)} />
         {GIANTS_ENABLED && (
         <section className={`${styles.section} ${styles.generator}`} id="final" aria-labelledby="discussion-title">
           <div className={styles.sectionHead}><h2 id="discussion-title">발제 · 거인의 어깨</h2><a className={styles.secondary} href="/giants">전체 발제 도구</a></div>

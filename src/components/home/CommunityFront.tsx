@@ -114,7 +114,7 @@ export function CommunityActions({ sessions, signedIn }: { sessions: BookClubSes
   );
 }
 
-const guideLinks = [
+export const guideLinks = [
   { title: "서울 북클럽", href: "/bookclub" },
   { title: "50대 독서모임", href: "/guide/seoul-bookclub-40s-50s" },
   { title: "혼자 가기 좋은 북클럽", href: "/guide/going-alone-bookclub" },
@@ -134,13 +134,13 @@ export function CommunityGuides() {
   );
 }
 
-const programLinks = [
+export const programLinks = [
   { title: "은하수 독서여행", text: "함께 읽는 책과 참여 안내", href: "/reading-journey/2026-2027-hitchhiker", icon: BookOpen },
   { title: "싱귤러", text: "브런치에 곁들인 책, 1인칭으로 나누는 이야기", href: "/bookclub/singler-lightness", icon: UserRound },
   { title: "AI 핫독서", text: "AI는 직접 써보고, 한 권 깊게 읽습니다", href: "/bookclub/notebooklm-workshop", icon: Cpu },
 ];
 
-const programPreviews = [
+export const programPreviews = [
   { title: "설렘랩", text: "AI·향기·철학·관계로 호기심을 깨우는 모임", detail: "스마트폰만 업데이트하라는 법은 없으니까요. 신간과 고전을 나란히 읽고, 책에서 발견한 아이디어를 일상에서 실험합니다.", icon: Sparkles, hasDiscussion: true },
   { title: "미래를 읽는 사람들", text: "기술·경제·역사를 읽고 다음 뉴스를 생각합니다", detail: "신간 한 권에서 출발해 기술이 경제를 바꾸는 방식과 과거의 비슷한 장면을 함께 짚어봅니다.", icon: Telescope },
 ];
