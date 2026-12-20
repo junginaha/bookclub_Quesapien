@@ -44,7 +44,8 @@ export default function ReunionReads({
     const key = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     if (!key) return;
     const el = document.getElementById(key);
-    if (!el || !sectionRef.current?.contains(el)) return;
+    // 섹션 자체(#encore)는 브라우저가 맞춘다 — 가운데로 맞추면 긴 목록 한복판에 떨어진다.
+    if (!el || el === sectionRef.current || !sectionRef.current?.contains(el)) return;
     setFilter("전체"); // 장르 필터가 걸려 있으면 그 카드가 숨어 있다
     setSpot(key);
     // 위쪽 표지들이 늦게 로드되면 높이가 바뀌어 카드를 지나친다(실측 591px).
