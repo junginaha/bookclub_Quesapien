@@ -748,3 +748,7 @@ RLS 펜테스트)을 먼저 통과시키는 것을 권장한다.
 - **알림**: `src/lib/notify.ts` — `RESEND_API_KEY`가 있으면 새 예약·취소·신청·질문을 운영자 메일로. 회원에게는 보내지 않는다(문구 승인 전).
 - **DB**: `033_member_privacy_and_signup.sql` — 이메일 없는 카카오 가입 실패 수정 + 회원 정보 열람 차단 + 설문 응답 차단. **앱 배포 뒤에** 적용한다. 로컬 Postgres 16에서 수정 전 재현·수정 후 통과·2회 실행 확인.
 - 검증: tsc·`next build` 통과, 모의 Supabase + 헤드리스 크롬 390px에서 39개 항목 통과, 320·390·1280px 23개 화면 가로 넘침·머리글 겹침 없음.
+
+### 2026-12-21 (2) — 홈 새 시안 (design/home-v4, 운영자 확인 전까지 병합 금지)
+- `HomeFront.tsx` + `home-front.module.css`. 원칙: 책은 홈에서 한 번씩만, 채운 버튼은 '참여 신청' 하나, 글꼴은 명조·고딕 둘. 달력의 모임 날짜를 누르면 그 모임으로 바로 간다.
+- 옛 `CommunityHero`·`CommunityActions`·`MiniBookSpread` 등은 파일만 남기고 홈에서 뺐다. 앵커 `#calendar #books #talks #upcoming #testify #encore #recommend` 유지.
