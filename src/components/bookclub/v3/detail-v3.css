@@ -1,10 +1,10 @@
 /* 북클럽 상세 v3 + 예약 시트 (home-v3.css의 .qv3 토큰 위에 얹는다) */
 
 .qv3-detail { display: flex; flex-direction: column; min-height: 100vh; }
-.qv3-detail-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(244, 239, 229, 0.92); backdrop-filter: blur(10px); }
-.qv3-icon-btn--ghost { border-color: transparent; background: transparent; }
-.qv3-icon-btn--ghost:hover { background: #fff; border-color: var(--qv-line); }
-.qv3-toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%) rotate(-1deg); background: var(--qv-leather); color: #fff9ef; font-family: var(--qv-garamond); font-style: italic; font-size: 14px; padding: 8px 14px; border-radius: 2px; white-space: nowrap; }
+.qv3-detail-bar { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; }
+.qv3 .qv3-bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-size: 14.5px; color: var(--qv-muted); }
+.qv3 .qv3-bar-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.qv3-toast { position: fixed; z-index: 60; left: 50%; top: 78px; transform: translateX(-50%); background: var(--qv-leather); color: #fff9ef; font-size: 14px; padding: 10px 16px; border-radius: 6px; white-space: nowrap; }
 
 .qv3-detail-main { padding-bottom: 120px; display: flex; flex-direction: column; gap: 28px; }
 .qv3-detail-hero { padding-top: 12px; display: flex; flex-direction: column; gap: 16px; }
@@ -105,8 +105,8 @@
 .qv3-libcard-place { padding-right: 104px; }
 @media (prefers-reduced-motion: reduce) { .qv3-stamp { animation: none; } }
 .qv3-done-actions { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; width: 100%; }
-.qv3-done-primary { height: 56px; border-radius: 999px; background: linear-gradient(180deg, #e3c27a, #b08a4a); color: #2b1c0c; box-shadow: 0 3px 0 #6d5126, 0 8px 14px -6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,248,225,0.7); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; border: 0; }
-.qv3-done-secondary { height: 52px; border-radius: 999px; border: 1.5px solid rgba(255, 249, 239, 0.55); color: #fff9ef; display: flex; align-items: center; justify-content: center; font-weight: 500; background: transparent; }
+.qv3 .qv3-done-primary { min-height: 52px; border: 0; border-radius: 6px; background: #f6ead0; color: var(--qv-navy); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+.qv3-done-secondary { height: 52px; border-radius: 6px; border: 1.5px solid rgba(255, 249, 239, 0.55); color: #fff9ef; display: flex; align-items: center; justify-content: center; font-weight: 500; background: transparent; }
 .qv3-done-note { text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
 .qv3-done-link { align-self: center; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--qv-garamond); font-style: italic; font-size: 15px; color: #fff9ef; text-decoration: underline; text-underline-offset: 4px; }
 

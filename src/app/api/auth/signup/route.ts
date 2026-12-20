@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { isAdminEmail } from "@/lib/admin";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,6 +13,11 @@ export async function POST(req: NextRequest) {
     }
     if (password.length < 8) {
       return NextResponse.json({ error: "비밀번호는 8자 이상이어야 해요." }, { status: 400 });
+    }
+
+    // 이 가입은 메일 주소의 주인인지 확인하지 않는다 — 운영자 주소로는 만들 수 없게 막는다.
+    if (isAdminEmail(email)) {
+      return NextResponse.json({ error: "이 이메일은 카카오나 구글로 로그인해 주세요." }, { status: 400 });
     }
 
     // service role → email_confirm: true 로 즉시 확인 처리 (이메일 링크 불필요)

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getReviewLink } from "@/lib/archive/links";
 import { getReviewVideoEmbed } from "@/lib/archive/video";
 import { createClient } from "@/lib/supabase/server";
+import { withoutSampleReviews } from "@/lib/samples";
 
 export async function GET() {
   try {
@@ -13,7 +14,7 @@ export async function GET() {
       .eq("is_approved", true)
       .order("created_at", { ascending: false })
       .limit(60);
-    return NextResponse.json({ reviews: data ?? [] });
+    return NextResponse.json({ reviews: withoutSampleReviews(data) });
   } catch {
     return NextResponse.json({ reviews: [] });
   }

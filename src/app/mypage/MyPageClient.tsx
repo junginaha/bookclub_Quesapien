@@ -19,25 +19,6 @@ const DNA_TYPES = [
   { key: "practical", label: "실용", color: "#5C6B3A", defaultPct: 15 },
 ];
 
-const MEMBERSHIP_TIERS = [
-  {
-    id: "qreader",
-    name: "QReader",
-    subtitle: "독자를 위한 멤버십",
-    price: "월 9,900원",
-    color: "#1B2536",
-    benefits: ["독서 기록 무제한", "질문 저장 및 컬렉션", "전체 아카이브 열람", "AI 요약 기능", "북토크 후기 열람"],
-  },
-  {
-    id: "qleader",
-    name: "QLeader",
-    subtitle: "리더를 위한 멤버십",
-    price: "월 29,900원",
-    color: "#553C2A",
-    benefits: ["QReader 모든 혜택", "북토크 개설 권한", "참가자 관리 대시보드", "AI 발제문 자동 생성", "운영 통계 리포트", "전담 지원"],
-    isPopular: true,
-  },
-];
 
 interface Props {
   profile: ProfileRow;
@@ -46,7 +27,7 @@ interface Props {
   onboardingAnswers?: Record<string, string | string[]>;
 }
 
-type TabType = "overview" | "questions" | "reviews" | "bookclubs" | "membership";
+type TabType = "overview" | "reviews" | "bookclubs";
 
 export default function MyPageClient({ profile, myReviews, mySessions, onboardingAnswers }: Props) {
   const [activeTab, setActiveTab] = useState<TabType>("overview");
@@ -160,10 +141,8 @@ export default function MyPageClient({ profile, myReviews, mySessions, onboardin
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex" }}>
           {([
             { key: "overview", label: "Overview" },
-            { key: "questions", label: "질문" },
             { key: "reviews", label: "후기" },
             { key: "bookclubs", label: "북클럽" },
-            { key: "membership", label: "멤버십" },
           ] as const).map((tab) => (
             <button
               key={tab.key}
@@ -249,7 +228,7 @@ export default function MyPageClient({ profile, myReviews, mySessions, onboardin
                     { href: "/questions/create", icon: <MessageSquare size={16} />, label: "질문 작성하기", color: "var(--ink)" },
                     { href: "/bookclub", icon: <BookOpen size={16} />, label: "북클럽 참여하기", color: "var(--accent)" },
                     ...(GIANTS_ENABLED ? [{ href: "/giants", icon: "?", label: "발제 생성기", color: "var(--bg-navy)" }] : []),
-                    { href: "/onboarding", icon: <Sparkles size={16} />, label: "프로필 업데이트", color: "#5C6B3A" },
+                    { href: "/onboarding/profile?next=/mypage", icon: <Sparkles size={16} />, label: "내 정보 고치기", color: "#5C6B3A" },
                   ].map((action) => (
                     <Link key={action.href} href={action.href} style={{ textDecoration: "none" }}>
                       <div style={{
@@ -368,101 +347,6 @@ export default function MyPageClient({ profile, myReviews, mySessions, onboardin
           </div>
         )}
 
-        {/* Membership Tab */}
-        {activeTab === "membership" && (
-          <div>
-            <div style={{ marginBottom: 40 }}>
-              <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 12 }}>
-                멤버십
-              </div>
-              <h2 style={{ fontFamily: "var(--font-noto-serif-kr), Georgia, serif", fontSize: 28, fontWeight: 400, color: "var(--ink)", marginBottom: 8 }}>
-                질문하는 사람들과 함께<br />
-                <em style={{ fontStyle: "normal", fontWeight: 600, color: "var(--accent)", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>더 깊이</em> 탐구하세요.
-              </h2>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24 }}>
-              {MEMBERSHIP_TIERS.map((tier) => (
-                <div key={tier.id} style={{
-                  borderRadius: 20, overflow: "hidden",
-                  border: tier.isPopular ? `2px solid ${tier.color}` : "1px solid var(--line-soft)",
-                  background: tier.isPopular ? tier.color : "rgba(255,255,255,0.5)",
-                  position: "relative",
-                }}>
-                  {tier.isPopular && (
-                    <div style={{
-                      position: "absolute", top: 16, right: 16,
-                      padding: "4px 10px", borderRadius: 9999,
-                      background: "rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.8)",
-                      fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase",
-                    }}>
-                      추천
-                    </div>
-                  )}
-                  <div style={{ padding: 32 }}>
-                    <div style={{ marginBottom: 24 }}>
-                      <h3 style={{
-                        fontFamily: '"EB Garamond", Georgia, serif',
-                        fontSize: 28, fontStyle: "italic",
-                        color: tier.isPopular ? "white" : "var(--ink)",
-                        marginBottom: 4,
-                      }}>
-                        {tier.name}
-                      </h3>
-                      <p style={{ fontSize: 13, color: tier.isPopular ? "rgba(255,255,255,0.6)" : "var(--muted)" }}>
-                        {tier.subtitle}
-                      </p>
-                      <div style={{ marginTop: 16, fontSize: 24, fontWeight: 600, color: tier.isPopular ? "white" : "var(--ink)" }}>
-                        {tier.price}
-                      </div>
-                    </div>
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 28 }}>
-                      {tier.benefits.map((b) => (
-                        <div key={b} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: tier.isPopular ? "rgba(255,255,255,0.8)" : "var(--ink-soft)" }}>
-                          <div style={{ width: 6, height: 6, borderRadius: "50%", background: tier.isPopular ? "rgba(255,255,255,0.5)" : "var(--accent)", flexShrink: 0 }} />
-                          {b}
-                        </div>
-                      ))}
-                    </div>
-
-                    <button style={{
-                      width: "100%", padding: "13px 0", borderRadius: 10,
-                      fontSize: 14, fontWeight: 500,
-                      background: tier.isPopular ? "rgba(255,255,255,0.2)" : tier.color,
-                      color: tier.isPopular ? "white" : "white",
-                      border: tier.isPopular ? "1px solid rgba(255,255,255,0.3)" : "none",
-                      cursor: "pointer", transition: "opacity 0.2s",
-                    }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0.85"; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1"; }}
-                    >
-                      시작하기
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Questions Tab */}
-        {activeTab === "questions" && (
-          <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
-              <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--muted)" }}>
-                작성한 질문
-              </div>
-              <Link href="/questions/create" style={{ fontSize: 13, color: "var(--accent)", textDecoration: "none" }}>
-                질문 작성하기 →
-              </Link>
-            </div>
-            <div style={{ textAlign: "center", padding: "64px 0", color: "var(--muted)" }}>
-              <p>아직 작성한 질문이 없어요.</p>
-              <p style={{ fontSize: 13, marginTop: 8 }}>당신의 첫 질문을 남겨보세요.</p>
-            </div>
-          </div>
-        )}
       </div>
 
       <style>{`

@@ -34,18 +34,11 @@ const STARTERS: SearchHit[] = [
   { kind: "page", title: "내 북클럽", sub: "예약 · 대기 · 함께 읽은 책", href: "/mypage", strong: "", body: "", score: 0 },
 ];
 
-/**
- * `variant`
- *  - "header": 공통 머리글의 기본 모양(테두리 있는 단추 + ⌘K 뱃지, 모바일은 아이콘)
- *  - "icon":   돋보기 하나만. 홈·v3 머리글처럼 각자 모양이 다른 곳에서 쓴다.
- *              색은 `currentColor`를 따르므로 그 화면의 머리글 색을 그대로 입는다.
- */
+/** 사이트 전체 검색. 어느 화면이든 돋보기 하나로 연다(⌘K도 된다). */
 export default function SearchPalette({
-  variant = "header",
   triggerClassName,
   size = 20,
 }: {
-  variant?: "header" | "icon";
   triggerClassName?: string;
   size?: number;
 } = {}) {
@@ -82,56 +75,11 @@ export default function SearchPalette({
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 50); }, [open]);
   useEffect(() => { setSelectedIdx(0); }, [query]);
 
-  const triggers = (
-    <>
-      {/* 공통 머리글의 검색 단추 (데스크톱) */}
-      <button
-        onClick={openPalette}
-        aria-label="검색 (Cmd+K)"
-        style={{
-          display: "flex", alignItems: "center", gap: 8,
-          padding: "6px 12px", borderRadius: 8,
-          border: "1px solid var(--line)", background: "rgba(255,255,255,0.4)",
-          fontSize: 13, color: "var(--muted)", cursor: "pointer",
-          transition: "all 0.15s",
-        }}
-        onMouseEnter={(e) => { const el = e.currentTarget as HTMLElement; el.style.background = "rgba(255,255,255,0.8)"; el.style.borderColor = "var(--accent)"; }}
-        onMouseLeave={(e) => { const el = e.currentTarget as HTMLElement; el.style.background = "rgba(255,255,255,0.4)"; el.style.borderColor = "var(--line)"; }}
-        className="hidden md:flex"
-      >
-        <span style={{ width: 15, height: 15, display: "inline-flex", flexShrink: 0 }}><DoodleSearch /></span>
-        <span>검색</span>
-        <kbd style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "var(--bg-warm)", border: "1px solid var(--line)", color: "var(--muted-2)" }}>⌘K</kbd>
-      </button>
-
-      {/* 손가락 기기 */}
-      <button
-        onClick={openPalette}
-        aria-label="검색"
-        className="flex md:hidden"
-        style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ink)", padding: 4, display: "flex", alignItems: "center" }}
-      >
-        <span style={{ width: 20, height: 20, display: "inline-flex" }}><DoodleSearch /></span>
-      </button>
-    </>
-  );
-
   return (
     <>
-      {variant === "icon" ? (
-        /* 홈·v3 머리글 — 그 화면의 단추 모양(triggerClassName)을 그대로 입는다 */
-        <button
-          type="button"
-          onClick={openPalette}
-          aria-label="검색"
-          className={triggerClassName}
-          style={triggerClassName ? undefined : { background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 4, display: "inline-flex", alignItems: "center" }}
-        >
-          <span style={{ width: size, height: size, display: "inline-flex" }}><DoodleSearch /></span>
-        </button>
-      ) : (
-        triggers
-      )}
+      <button type="button" onClick={openPalette} aria-label="검색" className={triggerClassName}>
+        <span style={{ width: size, height: size, display: "inline-flex" }}><DoodleSearch /></span>
+      </button>
 
       {open && (
         <div

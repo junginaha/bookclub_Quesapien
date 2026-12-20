@@ -152,26 +152,8 @@
 }
 
 /* 황동 코인 — 사이트의 기본 버튼 모양 그대로 */
-.qv3-guide-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  margin: 8px 0 0;
-  padding: 14px 24px;
-  border: 1px solid var(--qv-brass-deep);
-  border-radius: 999px;
-  background: var(--qv-brass);
-  color: #2a1f0f;
-  font: 500 16px/1.2 var(--font-noto-sans-kr), sans-serif;
-  text-decoration: none;
-  box-shadow: 0 3px 0 var(--qv-brass-deep);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-.qv3-guide-cta:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--qv-brass-deep);
-}
+.qv3 .qv3-guide-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 8px 0 0; padding: 10px 20px; border: 1px solid var(--qv-navy); border-radius: 6px; background: var(--qv-navy); color: #fff9ef; font: 700 15px/1.4 var(--qv-sans); }
+.qv3 .qv3-guide-cta:hover { background: var(--editorial-navy-hover); }
 
 /* 확인일 — 사실을 언제 맞춰봤는지 적는 줄. 작지만 12px 아래로 내리지 않는다. */
 .qv3-guide-verified {

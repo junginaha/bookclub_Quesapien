@@ -8,7 +8,8 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { getSession } from "@/lib/bookclub/data";
-import { isPast } from "@/lib/bookclub/selectors";
+import { formatCompactSchedule, isPast } from "@/lib/bookclub/selectors";
+import { notifyOwner } from "@/lib/notify";
 
 export interface MyReservation {
   slug: string;
@@ -22,6 +23,14 @@ export interface MyReservation {
   paid?: boolean;
   /** PayApp pay_state 원값 — 10이면 가상계좌 입금 대기다. 해석하지 않고 그대로 넘긴다. */
   paymentState?: string;
+}
+
+/** 신청 행에 남기는 회원 표시. 번호만 같고 본인이 아닌 사람에게 예약이 보이지 않게 한다. */
+function mine(row: { note?: string | null; email?: string | null }, viewer: { id: string; email: string }): boolean {
+  const owner = row.note?.match(/회원 ([0-9a-f-]{36})/)?.[1];
+  if (owner) return owner === viewer.id;
+  // 표시가 없던 때의 신청은 신청할 때 남은 이메일로 확인한다.
+  return Boolean(row.email && viewer.email && row.email.toLowerCase() === viewer.email.toLowerCase());
 }
 
 function digits(v: string) {
@@ -45,7 +54,7 @@ export async function getMyReservations(): Promise<MyReservation[]> {
     const appsQuery = async () => {
       const withPay = await sb
         .from("bookclub_applications")
-        .select("club_slug, created_at, paid_at, payment_state")
+        .select("club_slug, created_at, note, email, paid_at, payment_state")
         .eq("phone", phone)
         .eq("status", "confirmed");
       if (!withPay.error) return { rows: withPay.data ?? [], hasPay: true };
@@ -55,7 +64,7 @@ export async function getMyReservations(): Promise<MyReservation[]> {
       }
       const plain = await sb
         .from("bookclub_applications")
-        .select("club_slug, created_at")
+        .select("club_slug, created_at, note, email")
         .eq("phone", phone)
         .eq("status", "confirmed");
       return { rows: plain.data ?? [], hasPay: false };
@@ -67,6 +76,7 @@ export async function getMyReservations(): Promise<MyReservation[]> {
     ]);
     const out: MyReservation[] = [];
     for (const r of apps.rows) {
+      if (!mine(r, viewer)) continue;
       out.push({
         slug: r.club_slug,
         createdAt: r.created_at,
@@ -98,17 +108,20 @@ export async function cancelMyReservation(slug: string): Promise<{ ok: true } | 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sb = createServiceClient() as any;
+    const { data: rows } = await sb.from("bookclub_applications").select("id, note, email").eq("club_slug", slug).eq("phone", phone).eq("status", "confirmed");
+    const ids = (rows ?? []).filter((r: { note?: string | null; email?: string | null }) => mine(r, viewer)).map((r: { id: string }) => r.id);
+    if (!ids.length) return { ok: false, error: "예약을 찾지 못했어요. 새로 고침한 뒤 다시 시도해 주세요." };
     const { error } = await sb
       .from("bookclub_applications")
       .update({ status: "canceled", canceled_at: new Date().toISOString() })
-      .eq("club_slug", slug)
-      .eq("phone", phone)
+      .in("id", ids)
       .eq("status", "confirmed");
     if (error) {
       // canceled_at 컬럼이 없는 환경(020 미적용)에서도 status만으로 취소되게 한 번 더 시도
-      const retry = await sb.from("bookclub_applications").update({ status: "canceled" }).eq("club_slug", slug).eq("phone", phone).eq("status", "confirmed");
+      const retry = await sb.from("bookclub_applications").update({ status: "canceled" }).in("id", ids).eq("status", "confirmed");
       if (retry.error) return { ok: false, error: "취소를 처리하지 못했어요. 다시 시도해 주세요." };
     }
+    notifyOwner(`예약 취소 · ${session.bookTitle}`, [`이름: ${viewer.name}`, `연락처: ${viewer.phone}`, `모임: ${session.bookTitle} (${formatCompactSchedule(session.startsAt, session.endsAt)})`]);
     revalidatePath("/mypage");
     revalidatePath(`/bookclub/${slug}`);
     return { ok: true };

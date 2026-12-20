@@ -8,10 +8,12 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/bookclub/data";
 import { getUpcomingBook } from "@/lib/bookclub/upcoming";
-import { isPast } from "@/lib/bookclub/selectors";
+import { formatCompactSchedule, isPast } from "@/lib/bookclub/selectors";
 import { buildRecSlug, titleKey } from "@/lib/bookclub/interest";
 import { getViewer } from "@/lib/viewer";
 import { isRateLimited } from "@/lib/rate-limit";
+import { notifyOwner } from "@/lib/notify";
+import { phoneTaken } from "@/lib/phone-owner";
 
 function normalizePhone(input: string): string {
   return input.replace(/\D/g, "");
@@ -41,6 +43,7 @@ async function backfillProfilePhone(phone: string): Promise<void> {
     const viewer = await getViewer();
     if (!viewer || viewer.phone.replace(/\D/g, "")) return; // 미로그인이거나 이미 번호가 있다
     const db = createServiceClient();
+    if (await phoneTaken(db, phone, viewer.id)) return; // 다른 회원의 번호
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db as any).from("profiles").update({ phone }).eq("id", viewer.id);
   } catch {
@@ -78,6 +81,10 @@ export async function applyToBookClub(input: {
   if (!name || name.length > 80) return { ok: false, error: "이름을 확인해 주세요." };
   if (phone.length < 9 || phone.length > 15) return { ok: false, error: "휴대전화 번호를 확인해 주세요." };
 
+  // 예약은 로그인한 회원만. 누구의 예약인지 서버가 직접 적는다(브라우저가 보낸 값을 믿지 않는다).
+  const viewer = await getViewer();
+  if (!viewer) return { ok: false, error: "로그인이 풀렸습니다. 다시 로그인한 뒤 신청해 주세요." };
+
   const club = getSession(input.clubSlug);
   if (!club) return { ok: false, error: "모임 정보를 찾을 수 없습니다." };
   if (isPast(club)) {
@@ -91,10 +98,13 @@ export async function applyToBookClub(input: {
       p_capacity: club.capacity,
       p_name: name,
       p_phone: phone,
-      p_email: input.email.trim() || null,
-      p_note: input.note.trim() || null,
+      p_email: viewer.email || null,
+      p_note: [input.note.replace(/회원 [0-9a-f-]{36}/g, "").trim().slice(0, 400), `회원 ${viewer.id}`].filter(Boolean).join(" · "),
     });
-    if (error) return { ok: false, error: "신청 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
+    if (error) {
+      console.error("[bookclub] apply failed", error.message);
+      return { ok: false, error: "신청 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
+    }
 
     const kind = (data as { kind?: string } | null)?.kind;
     revalidatePath("/bookclub");
@@ -103,6 +113,9 @@ export async function applyToBookClub(input: {
     if (kind === "confirmed" || kind === "just_filled_waitlisted" || kind === "duplicate") {
       await backfillProfilePhone(phone);
       revalidatePath("/mypage");
+    }
+    if (kind === "confirmed" || kind === "just_filled_waitlisted") {
+      notifyOwner(`${kind === "confirmed" ? "새 예약" : "새 대기"} · ${club.bookTitle}`, [`이름: ${name}`, `연락처: ${phone}`, `이메일: ${viewer.email || "없음"}`, `모임: ${club.bookTitle} (${formatCompactSchedule(club.startsAt, club.endsAt)})`]);
     }
     if (kind === "confirmed") return { ok: true, kind: "confirmed" };
     if (kind === "just_filled_waitlisted") return { ok: true, kind: "just_filled_waitlisted" };
@@ -230,6 +243,7 @@ export async function recommendBook(input: {
     const res = await saveInterest(db, slug, name, phone, input.method, input.memo);
     if (!res.ok) return { ok: false, error: "처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
     const kind = res.kind;
+    if (kind !== "duplicate") notifyOwner("새 책 추천", [`책: ${title}${author ? ` · ${author}` : ""}`, `이름: ${name}`, `연락처: ${phone}`]);
     revalidatePath("/");
     revalidatePath("/bookclub");
     const count = await countInterest(`rec:${titleKey(title)}`);
@@ -301,6 +315,7 @@ export async function registerInterest(input: {
     const db = createServiceClient();
     const res = await saveInterest(db, input.clubSlug, name, phone, input.method, input.memo);
     if (!res.ok) return { ok: false, error: "처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
+    if (res.kind !== "duplicate") notifyOwner("새 관심 등록", [`책: ${getUpcomingBook(input.clubSlug)?.bookTitle ?? session?.bookTitle ?? input.clubSlug}`, `이름: ${name}`, `연락처: ${phone}`, input.memo.trim() && `남긴 말: ${input.memo.trim()}`]);
     revalidatePath("/");
     revalidatePath("/bookclub");
     const count = await countInterest(input.clubSlug);

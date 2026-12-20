@@ -1,55 +1,38 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { useAppStore } from "@/lib/store";
 
-const AuthContext = createContext({});
-export function useAuth() { return useContext(AuthContext); }
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const setSupabaseUser = useAppStore((s) => s.setSupabaseUser);
+  const setCurrentUser = useAppStore((s) => s.setCurrentUser);
 
   useEffect(() => {
+    // 예전 버전이 브라우저에 남긴 회원 사본 — 로그아웃해도 이름이 남아 보이던 원인이다.
+    try { localStorage.removeItem("jilmunhaneun-store"); } catch { /* 저장이 막힌 브라우저 */ }
+
     const supabase = createClient();
+    let alive = true;
 
-    async function syncUser(userId: string, email: string, meta: Record<string, string>) {
-      // profiles 테이블에서 전체 프로필 조회
-      const { data: profile } = await (supabase as any)
-        .from("profiles")
-        .select("name, avatar_url, bio, joined_at, session_count")
-        .eq("id", userId)
-        .single();
-
-      setSupabaseUser({
-        id: userId,
-        email,
-        name: profile?.name ?? meta?.name ?? email.split("@")[0],
-        avatar_url: profile?.avatar_url ?? undefined,
-        bio: profile?.bio ?? undefined,
-        joined_at: profile?.joined_at ?? new Date().toISOString(),
-        session_count: profile?.session_count ?? 0,
-      });
+    async function show(user: User) {
+      const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
+      const fallback = meta.nickname || meta.name || meta.full_name || user.email?.split("@")[0] || "회원";
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase as any).from("profiles").select("name, nickname, avatar_url").eq("id", user.id).maybeSingle();
+      if (!alive) return;
+      setCurrentUser({ id: user.id, email: user.email ?? "", name: data?.nickname || data?.name || fallback, avatar_url: data?.avatar_url ?? undefined });
     }
 
-    // 현재 세션 확인
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        syncUser(session.user.id, session.user.email ?? "", session.user.user_metadata ?? {});
-      }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user;
+      // 이 콜백 안에서 supabase를 기다리면 인증 잠금이 풀리지 않아 다음 요청이 멈춘다 — 밖으로 미룬다.
+      if (user) setTimeout(() => { void show(user); }, 0);
+      else if (event === "SIGNED_OUT" || event === "INITIAL_SESSION") setCurrentUser(null);
     });
 
-    // 인증 상태 변경 구독
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session?.user) {
-        await syncUser(session.user.id, session.user.email ?? "", session.user.user_metadata ?? {});
-      } else if (event === "SIGNED_OUT") {
-        setSupabaseUser(null);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [setSupabaseUser]);
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, [setCurrentUser]);
 
   return <>{children}</>;
 }

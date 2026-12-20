@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isRateLimited } from "@/lib/rate-limit";
+import { isSampleQuestion } from "@/lib/samples";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,61 +24,32 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (isSampleQuestion(id)) return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
+
+  const body = await req.json().catch(() => null) as { content?: unknown; author_name?: unknown } | null;
+  const content = typeof body?.content === "string" ? body.content.trim() : "";
+  const authorName = (typeof body?.author_name === "string" ? body.author_name.trim() : "").slice(0, 20) || "익명";
+  if (content.length < 2) return NextResponse.json({ error: "답변을 두 글자 이상 적어 주세요." }, { status: 400 });
+  if (content.length > 2000) return NextResponse.json({ error: "답변은 2,000자까지 적을 수 있어요." }, { status: 400 });
+  if (await isRateLimited()) return NextResponse.json({ error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." }, { status: 429 });
+
   try {
-    const body = await req.json() as { content: string; author_name?: string; question_content?: string };
-    const { content, author_name, question_content } = body;
-    if (!content?.trim() || content.trim().length < 2) {
-      return NextResponse.json({ error: "답변을 입력해주세요." }, { status: 400 });
-    }
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = supabase as any;
-
-    // 부모 질문이 DB에 없으면 자동 생성 (정적 질문 ID 지원)
-    const { data: existingQ } = await db
-      .from("landing_questions")
-      .select("id")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (!existingQ && question_content) {
-      await db.from("landing_questions").upsert({
-        id,
-        content: question_content.trim(),
-        author_name: "편집팀",
-        author_id: null,
-        is_approved: true,
-        is_today: false,
-        is_featured: false,
-        likes: 0,
-        saves: 0,
-        answers_count: 0,
-      });
-    }
-
-    const { data, error } = await db
+    const { data, error } = await (supabase as any)
       .from("landing_question_answers")
-      .insert({
-        question_id: id,
-        content: content.trim(),
-        author_name: author_name?.trim() || "익명",
-        author_id: user?.id ?? null,
-        is_approved: true,
-      })
-      .select()
+      .insert({ question_id: id, content, author_name: authorName, author_id: user?.id ?? null, is_approved: true })
+      .select("id, content, author_name, created_at")
       .single();
-    if (error) throw error;
-
-    // answers_count 업데이트
-    await db.rpc("increment_answers_count", { q_id: id }).catch(async () => {
-      const { data: q } = await db.from("landing_questions").select("answers_count").eq("id", id).single();
-      if (q) await db.from("landing_questions").update({ answers_count: (q.answers_count ?? 0) + 1 }).eq("id", id);
-    });
-
+    if (error) throw new Error(error.message);
+    // 답변 수는 DB 트리거(003의 on_answer_insert)가 올린다. 여기서 한 번 더 올리던 코드가
+    // 저장이 끝난 뒤 오류를 내서, 성공한 답변에 실패 안내가 떴다(2026-12-21).
+    revalidatePath(`/questions/${id}`);
+    revalidatePath("/questions");
     return NextResponse.json({ answer: data }, { status: 201 });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "서버 오류";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("[questions] answer save failed", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "답변을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 500 });
   }
 }

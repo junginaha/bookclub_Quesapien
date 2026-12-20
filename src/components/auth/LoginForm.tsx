@@ -2,83 +2,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/auth-next";
 
 const inp: React.CSSProperties = {
-  width: "100%", padding: "12px 16px", borderRadius: 10, fontSize: 15,
+  width: "100%", padding: "12px 16px", borderRadius: 6, fontSize: 16,
   border: "1.5px solid var(--line-soft)", background: "rgba(255,255,255,0.7)",
   color: "var(--ink)", outline: "none", boxSizing: "border-box",
   fontFamily: "var(--font-noto-sans-kr), sans-serif", transition: "border-color .2s",
 };
-
-function GoogleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
-      <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
-      <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
-      <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
-    </svg>
-  );
-}
-
-function KakaoIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <path
-        d="M9 1.5C4.31 1.5.5 4.51.5 8.22c0 2.4 1.58 4.5 3.96 5.7-.17.63-.63 2.31-.72 2.67-.11.44.16.44.34.32.14-.09 2.25-1.53 3.16-2.15.55.08 1.13.12 1.76.12 4.69 0 8.5-3.01 8.5-6.72S13.69 1.5 9 1.5z"
-        fill="#000000"
-        fillOpacity="0.85"
-      />
-    </svg>
-  );
-}
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [kakaoLoading, setKakaoLoading] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackError = searchParams.get("error");
-  const next = searchParams.get("next") ?? "/";
-
-  const rememberNext = () => { document.cookie = `qs_next=${encodeURIComponent(next.startsWith("/") ? next : "/")}; path=/; max-age=600; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`; };
-  const handleGoogle = async () => {
-    rememberNext();
-    setGoogleLoading(true);
-    setError("");
-    const supabase = createClient();
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (oauthErr) {
-      setError("Google 로그인을 사용할 수 없어요. Supabase 대시보드에서 Google 공급자를 활성화해주세요. 이메일로 로그인해주세요.");
-      setGoogleLoading(false);
-    }
-  };
-
-  const handleKakao = async () => {
-    rememberNext();
-    setKakaoLoading(true);
-    setError("");
-    const supabase = createClient();
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: "kakao",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (oauthErr) {
-      setError("카카오 로그인을 사용할 수 없어요. Supabase 대시보드에서 카카오 공급자를 활성화해주세요.");
-      setKakaoLoading(false);
-    }
-  };
+  const next = safeNext(searchParams.get("next"));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,17 +35,17 @@ export default function LoginForm() {
         if (loginErr.message.includes("Invalid login") || loginErr.message.includes("invalid_credentials")) {
           setError("이메일 또는 비밀번호가 맞지 않아요.");
         } else if (loginErr.message.includes("Email not confirmed") || loginErr.message.includes("email_not_confirmed")) {
-          setError("이메일 인증이 필요해요. 새로 가입해주시거나 고객센터에 문의해주세요.");
+          setError("이메일 인증이 필요해요. 받은 편지함을 확인해 주세요.");
         } else if (loginErr.message.includes("Too many")) {
           setError("잠시 후 다시 시도해주세요.");
         } else {
-          setError(loginErr.message);
+          setError("로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
         }
         return;
       }
       // next 파라미터가 있으면 해당 페이지로, 없으면 홈으로
-      router.push(next.startsWith("/") ? next : "/");
-      router.refresh();
+      // 화면을 통째로 새로 연다 — 로그인 전에 받아 둔 화면이 그대로 다시 나오는 것을 막는다.
+      window.location.assign(next);
     } catch {
       setError("로그인 중 오류가 발생했어요.");
     } finally {
@@ -112,55 +55,6 @@ export default function LoginForm() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {callbackError && (
-        <div style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.2)" }}>
-          <p style={{ fontSize: 13, color: "#EF4444", margin: 0 }}>인증 링크가 만료됐거나 유효하지 않아요. 다시 로그인해주세요.</p>
-        </div>
-      )}
-
-      {/* 카카오 로그인 — Qsapiens 2.0 M0 기본 로그인 수단 */}
-      <button onClick={handleKakao} disabled={kakaoLoading}
-        style={{
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          width: "100%", padding: "12px 0", borderRadius: 10, fontSize: 15,
-          background: "#FEE500", border: "1.5px solid #FEE500",
-          cursor: kakaoLoading ? "not-allowed" : "pointer", color: "rgba(0,0,0,0.85)",
-          fontFamily: "var(--font-noto-sans-kr), sans-serif", fontWeight: 600,
-          transition: "box-shadow .2s, filter .2s",
-          boxShadow: "0 1px 4px rgba(0,0,0,.06)", opacity: kakaoLoading ? 0.7 : 1,
-        }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.filter = "brightness(0.96)"; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.filter = "none"; }}
-      >
-        <KakaoIcon />
-        {kakaoLoading ? "연결 중…" : "카카오로 계속하기"}
-      </button>
-
-      {/* 구글 로그인 */}
-      <button onClick={handleGoogle} disabled={googleLoading}
-        style={{
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          width: "100%", padding: "12px 0", borderRadius: 10, fontSize: 15,
-          background: "white", border: "1.5px solid var(--line)",
-          cursor: googleLoading ? "not-allowed" : "pointer", color: "var(--ink)",
-          fontFamily: "var(--font-noto-sans-kr), sans-serif", fontWeight: 500,
-          transition: "box-shadow .2s, border-color .2s",
-          boxShadow: "0 1px 4px rgba(0,0,0,.06)", opacity: googleLoading ? 0.7 : 1,
-        }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 8px rgba(0,0,0,.12)"; (e.currentTarget as HTMLElement).style.borderColor = "#ccc"; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 4px rgba(0,0,0,.06)"; (e.currentTarget as HTMLElement).style.borderColor = "var(--line)"; }}
-      >
-        <GoogleIcon />
-        {googleLoading ? "연결 중…" : "Google로 계속하기"}
-      </button>
-
-      {/* 구분선 */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ flex: 1, height: 1, background: "var(--line-soft)" }} />
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>또는 이메일로</span>
-        <div style={{ flex: 1, height: 1, background: "var(--line-soft)" }} />
-      </div>
-
       {/* 이메일/비밀번호 */}
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <input
@@ -200,7 +94,7 @@ export default function LoginForm() {
 
         <button type="submit" disabled={loading || !email || !password}
           style={{
-            padding: "12px 0", borderRadius: 10, fontSize: 15, fontWeight: 600,
+            padding: "12px 0", borderRadius: 6, fontSize: 15, fontWeight: 600,
             background: loading || !email || !password ? "var(--line-soft)" : "var(--ink)",
             color: loading || !email || !password ? "var(--muted)" : "var(--cream-on-dark)",
             border: "none", cursor: loading || !email || !password ? "not-allowed" : "pointer",
@@ -212,7 +106,7 @@ export default function LoginForm() {
 
       <p style={{ textAlign: "center", fontSize: 13.5, color: "var(--muted)", margin: 0, fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
         처음이신가요?{" "}
-        <Link href="/signup" style={{ color: "var(--accent)", fontWeight: 500, textDecoration: "none" }}>함께하기</Link>
+        <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--accent)", fontWeight: 500, textDecoration: "none" }}>회원가입</Link>
       </p>
     </div>
   );

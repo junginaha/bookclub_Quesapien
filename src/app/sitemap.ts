@@ -2,6 +2,7 @@ import { GIANTS_ENABLED } from "@/lib/features";
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { isSampleQuestion } from "@/lib/samples";
 import { guideSitemapEntries } from "@/lib/guide-sitemap";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.qsapiens.com";
@@ -38,11 +39,12 @@ async function fetchDynamicEntries(): Promise<MetadataRoute.Sitemap> {
   try {
     const db = createClient(url, key, { auth: { persistSession: false } });
     const [questions] = await Promise.all([
-      db.from("questions").select("id, created_at").order("created_at", { ascending: false }).limit(5000),
+      db.from("landing_questions").select("id, created_at").eq("is_approved", true).order("created_at", { ascending: false }).limit(5000),
     ]);
 
     const entries: MetadataRoute.Sitemap = [];
     for (const q of questions.data ?? []) {
+      if (isSampleQuestion(q.id)) continue;
       entries.push({
         url: `${SITE_URL}/questions/${q.id}`,
         ...(q.created_at ? { lastModified: new Date(q.created_at) } : {}),

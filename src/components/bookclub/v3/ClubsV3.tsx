@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import SearchPalette from "@/components/common/SearchPalette";
+import Header from "@/components/common/Header";
+import Footer from "@/components/common/Footer";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import { feeLabel, seatNotice } from "@/lib/bookclub/selectors";
@@ -53,7 +54,7 @@ function kicker(s: BookClubSession) {
   if (d === 1) return "내일";
   if (d <= 7) return `이번 주 ${formatWeekdayFull(s.startsAt)}`;
   if (d <= 14) return `다음 주 ${formatWeekdayFull(s.startsAt)}`;
-  return formatMonthDay(s.startsAt);
+  return ""; // 날짜는 바로 아래 줄에 있다 — 같은 말을 두 번 적지 않는다
 }
 function monthGrid(year: number, month0: number) {
   const first = new Date(Date.UTC(year, month0, 1)).getUTCDay();
@@ -74,16 +75,15 @@ function Card({ s }: { s: BookClubSession }) {
       <span className="qv3-card-top">
         <span className="qv3-cover" data-title={`${s.bookTitle} · ${s.author}`}><BookCoverImage title={s.bookTitle} author={s.author} coverUrl={s.coverUrl} isbn={s.isbn} /></span>
         <span className="qv3-card-body">
-          <span className={`qv3-kicker${!past && daysUntil(s.startsAt) <= 7 ? " qv3-kicker--soon" : ""}`}>{past ? "지난 북클럽" : kicker(s)}</span>
+          {(past || kicker(s)) && <span className={`qv3-kicker${!past && daysUntil(s.startsAt) <= 7 ? " qv3-kicker--soon" : ""}`}>{past ? "지난 북클럽" : kicker(s)}</span>}
           <span className="qv3-q">{s.leadQuestion || s.title}</span>
           <span className="qv3-book">{s.bookTitle} · {s.author}</span>
         </span>
       </span>
       <span className="qv3-meta">
         <span>{formatMonthDay(s.startsAt)} {formatWeekdayFull(s.startsAt).replace("요일", "")} · {formatTimeOfDay(s.startsAt)}</span>
-        <span className="m2">{s.venue.name} · <DoodleFace kind={seatKind(s)} />{past ? " 기록 보기" : ` ${seatNotice(s)}`}</span>
+        <span className="m2">{s.venue.name} · <DoodleFace kind={seatKind(s)} />{past ? " 기록 보기" : ` ${seatNotice(s)} · ${s.feeLabelOverride || feeLabel(s.fee)}`}</span>
       </span>
-      {!past && <span className="qv3-meta">{s.feeLabelOverride || feeLabel(s.fee)}</span>}
       <span className="qv3-btn">{past ? "자세히" : st === "full" ? "대기 신청" : "예약하기"}</span>
     </Link>
   );
@@ -146,22 +146,22 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
 
   return (
     <div className="qv3 qv3-clubs">
-      <header className="qv3-clubs-top">
-        <Link href="/" aria-label="홈으로" className="qv3-icon-btn qv3-icon-btn--ghost">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
-        </Link>
-        <div className="qv3-coins" role="tablist" aria-label="보기 방식">
-          {([["list", "목록", "☰"], ["map", "근처", "◎"], ["calendar", "달력", "▦"]] as [View, string, string][]).map(([v, label, glyph]) => (
-            <button key={v} type="button" role="tab" aria-selected={view === v} className={`qv3-coin qv3-coin--tab${view === v ? "" : " qv3-coin--off"}`} onClick={() => setView(v)}>
-              <span className="qv3-coin-glyph" aria-hidden="true">{glyph}</span>{label}
-            </button>
+      <Header />
+      <div className="qv3-wrap">
+        <div className="qv3-clubs-head">
+          <h1 className="qv3-clubs-title">지금 열리는 서울 북클럽</h1>
+          <p>함께 읽을 책과 날짜를 고르세요.</p>
+          <p className="qv3-clubs-links">
+            <Link href="/find" className="qv3-link-quiet">내게 맞는 북클럽 찾기</Link>
+            <Link href="/gangnam-bookclub" className="qv3-link-quiet">강남 북클럽만 보기</Link>
+          </p>
+        </div>
+        <div className="qv3-views" role="tablist" aria-label="보기 방식">
+          {([["list", "목록"], ["map", "지도"], ["calendar", "달력"]] as [View, string][]).map(([v, label]) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} className="qv3-view" onClick={() => setView(v)}>{label}</button>
           ))}
         </div>
-        <SearchPalette variant="icon" triggerClassName="qv3-icon-btn qv3-icon-btn--ghost" />
-        <Link href="/mypage" aria-label="내 북클럽" className="qv3-icon-btn qv3-icon-btn--ghost">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
-        </Link>
-      </header>
+      </div>
 
       {view !== "calendar" && (
         <div className="qv3-wrap qv3-filters" role="group" aria-label="필터">
@@ -173,7 +173,6 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
 
       {view === "list" && (
         <main className="qv3-wrap qv3-clubs-main">
-          <div className="qv3-clubs-head"><h1 className="qv3-clubs-title">지금 열리는 서울 북클럽</h1><p>함께 읽을 책과 날짜를 고르세요.</p><p><Link href="/find" className="qv3-link-quiet">내게 맞는 북클럽 찾기 →</Link></p><p><Link href="/gangnam-bookclub" className="qv3-link-quiet">강남에서 열리는 회차만 모아 보기 →</Link></p></div>
           {filtered.length > 0 ? (
             <div className="qv3-grid">{filtered.map((s) => <Card key={s.slug} s={s} />)}</div>
           ) : (
@@ -230,10 +229,10 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
       {view === "calendar" && (
         <main className="qv3-wrap qv3-clubs-main">
           <div className="qv3-cal">
-            <div className="qv3-cal-mast"><span className="qv3-cal-script">Date Due</span><span className="qv3-cal-year">{y}</span></div>
+            <div className="qv3-cal-mast"><span className="qv3-cal-script">책 읽는 날</span><span className="qv3-cal-year">{y}</span></div>
             <div className="qv3-cal-head">
               <button type="button" className="qv3-icon-btn" aria-label="이전 달" onClick={() => moveMonth(-1)}>←</button>
-              <h1 className="qv3-cal-month" aria-live="polite"><span aria-hidden="true">{pad(m)}</span><span className="qv3-sr">{y}년 {m}월</span></h1>
+              <div className="qv3-cal-month" aria-live="polite"><span aria-hidden="true">{pad(m)}</span><span className="qv3-sr">{y}년 {m}월</span></div>
               <button type="button" className="qv3-icon-btn" aria-label="다음 달" onClick={() => moveMonth(1)}>→</button>
             </div>
             <table className="qv3-cal-table">
@@ -270,6 +269,7 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
           )}
         </main>
       )}
+      <Footer />
     </div>
   );
 }

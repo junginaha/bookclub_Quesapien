@@ -1,71 +1,53 @@
 "use client";
 
 import { useState } from "react";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
-import QuestionForm from "@/components/questions/QuestionForm";
-import AIGeneratePanel from "@/components/questions/AIGeneratePanel";
-import { Sparkles, PenLine } from "lucide-react";
-import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import "../questions.css";
 
-type Tab = "manual" | "ai";
+const FAIL = "질문을 저장하지 못했습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.";
 
-export default function CreateQuestionPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("manual");
+export default function CreateQuestion({ defaultName }: { defaultName: string }) {
+  const router = useRouter();
+  const [content, setContent] = useState("");
+  const [name, setName] = useState(defaultName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    if (content.trim().length < 5) { setError("질문을 다섯 글자 이상 적어 주세요."); return; }
+    setBusy(true); setError("");
+    try {
+      const res = await fetch("/api/landing-questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, author_name: name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.question?.id) { setError(data.error ?? FAIL); setBusy(false); return; }
+      router.push(`/questions/${data.question.id}`);
+    } catch { setError(FAIL); setBusy(false); }
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1">
-        <div className="container-base py-12 sm:py-16 max-w-2xl">
-          <div className="mb-8">
-            <p className="text-xs font-semibold text-warm-400 uppercase tracking-widest mb-2">
-              발제 만들기
-            </p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-warm-900">
-              새로운 질문으로
-              <br />
-              모임을 시작하세요.
-            </h1>
-            <p className="text-warm-500 text-sm mt-3 leading-relaxed">
-              당신의 질문이 새로운 연결의 시작이 됩니다.
-              AI 발제 생성기로 더 쉽게 시작할 수도 있어요.
-            </p>
-          </div>
-
-          <div className="flex rounded-2xl border border-warm-100 bg-warm-50 p-1 mb-8">
-            <button
-              onClick={() => setActiveTab("manual")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                activeTab === "manual"
-                  ? "bg-white shadow-card-sm text-warm-900"
-                  : "text-warm-500 hover:text-warm-700"
-              )}
-            >
-              <PenLine className="h-4 w-4" />
-              직접 작성
-            </button>
-            <button
-              onClick={() => setActiveTab("ai")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                activeTab === "ai"
-                  ? "bg-white shadow-card-sm text-warm-900"
-                  : "text-warm-500 hover:text-warm-700"
-              )}
-            >
-              <Sparkles className="h-4 w-4" />
-              AI 자동 생성
-            </button>
-          </div>
-
-          <div className="animate-fade-in">
-            {activeTab === "manual" ? <QuestionForm /> : <AIGeneratePanel />}
-          </div>
-        </div>
-      </main>
-      <Footer />
+    <div className="q-editorial-wrap qq">
+      <div className="qq-narrow">
+        <Link href="/questions" className="qq-back">← 질문 목록</Link>
+        <h1>질문 남기기</h1>
+        <p className="qq-lead">책을 읽다 생긴 질문을 적어 주세요. 로그인하지 않아도 남길 수 있습니다.</p>
+        <form className="qq-form" style={{ marginTop: 28 }} onSubmit={submit} noValidate>
+          <label>질문
+            <textarea rows={4} maxLength={300} value={content} onChange={(e) => setContent(e.target.value)} placeholder="예) 우리는 왜 인정받고 싶어 할까요?" />
+          </label>
+          <label><span>이름 <small>적지 않으면 익명으로 올라갑니다</small></span>
+            <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
+          </label>
+          {error && <p className="qq-error" role="alert">{error}</p>}
+          <div><button type="submit" className="q-editorial-cta" disabled={busy}>{busy ? "올리는 중…" : "질문 올리기"}</button></div>
+        </form>
+      </div>
     </div>
   );
 }

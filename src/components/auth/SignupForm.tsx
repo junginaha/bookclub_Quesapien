@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { startOAuth, type Provider } from "@/lib/auth-start";
+import { safeNext } from "@/lib/auth-next";
 import PrivacyConsentGate from "./PrivacyConsentGate";
 
 const inp: React.CSSProperties = {
-  width: "100%", padding: "12px 16px", borderRadius: 10, fontSize: 15,
+  width: "100%", padding: "12px 16px", borderRadius: 6, fontSize: 16,
   border: "1.5px solid var(--line-soft)", background: "rgba(255,255,255,0.7)",
   color: "var(--ink)", outline: "none", boxSizing: "border-box",
   fontFamily: "var(--font-noto-sans-kr), sans-serif", transition: "border-color .2s",
@@ -44,47 +46,24 @@ export default function SignupForm() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [kakaoLoading, setKakaoLoading] = useState(false);
+  const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState("");
   const [consented, setConsented] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/";
+  const next = safeNext(searchParams.get("next"));
 
   const pwStrength = !password ? null
     : password.length < 6 ? "weak"
     : password.length < 8 ? "fair"
     : "strong";
 
-  const handleGoogle = async () => {
-    if (!consented) { setError("개인정보처리방침 및 이용약관에 동의해주세요."); return; }
-    setGoogleLoading(true);
+  const oauth = async (provider: Provider) => {
+    if (!consented) { setError("개인정보처리방침과 이용약관에 먼저 동의해 주세요."); return; }
+    setBusy(provider);
     setError("");
-    const supabase = createClient();
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?consent=1` },
-    });
-    if (oauthErr) {
-      setError("Google 로그인을 사용할 수 없어요. 이메일로 가입해주세요.");
-      setGoogleLoading(false);
-    }
-  };
-
-  const handleKakao = async () => {
-    if (!consented) { setError("개인정보처리방침 및 이용약관에 동의해주세요."); return; }
-    setKakaoLoading(true);
-    setError("");
-    const supabase = createClient();
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: "kakao",
-      options: { redirectTo: `${window.location.origin}/auth/callback?consent=1` },
-    });
-    if (oauthErr) {
-      setError("카카오 로그인을 사용할 수 없어요. Supabase 대시보드에서 카카오 공급자를 활성화해주세요.");
-      setKakaoLoading(false);
-    }
+    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요.");
+    if (problem) { setError(problem); setBusy(null); }
   };
 
   const handleEmailSignup = async (e: React.FormEvent) => {
@@ -110,10 +89,9 @@ export default function SignupForm() {
       const { error: loginErr } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(), password,
       });
-      if (loginErr) { setError("가입은 됐어요. 이제 로그인해주세요."); router.push("/login"); return; }
+      if (loginErr) { router.push(`/login?next=${encodeURIComponent(next)}`); return; }
       // 신규 가입은 프로필 온보딩(닉네임/전화번호/관심지역)부터 — Kakao/Google 흐름과 동일하게 맞춘다
-      router.push(`/onboarding/profile?next=${encodeURIComponent(next.startsWith("/") ? next : "/")}&nickname=${encodeURIComponent(name || email.split("@")[0])}`);
-      router.refresh();
+      window.location.assign(`/onboarding/profile?next=${encodeURIComponent(next)}&nickname=${encodeURIComponent(name || email.split("@")[0])}`);
     } catch {
       setError("가입 중 오류가 발생했어요.");
     } finally {
@@ -121,52 +99,52 @@ export default function SignupForm() {
     }
   };
 
-  const oauthDisabled = !consented;
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <PrivacyConsentGate checked={consented} onChange={setConsented} />
+      <PrivacyConsentGate checked={consented} onChange={(v) => { setConsented(v); setError(""); }} />
+
+      {error && <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 6, fontSize: 13.5, lineHeight: 1.6, color: "#a3271b", background: "rgba(163,39,27,0.07)" }}>{error}</p>}
 
       {/* 카카오 버튼 — Qsapiens 2.0 M0 기본 가입 수단 */}
       <button
-        onClick={handleKakao}
-        disabled={kakaoLoading || oauthDisabled}
+        onClick={() => oauth("kakao")}
+        disabled={busy != null}
         style={{
           display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          width: "100%", padding: "12px 0", borderRadius: 10, fontSize: 15,
+          width: "100%", padding: "12px 0", borderRadius: 6, fontSize: 15,
           background: "#FEE500", border: "1.5px solid #FEE500",
-          cursor: kakaoLoading || oauthDisabled ? "not-allowed" : "pointer",
+          cursor: busy != null ? "not-allowed" : "pointer",
           color: "rgba(0,0,0,0.85)", fontFamily: "var(--font-noto-sans-kr), sans-serif",
           fontWeight: 600, transition: "box-shadow .2s, filter .2s",
           boxShadow: "0 1px 4px rgba(0,0,0,.06)",
-          opacity: kakaoLoading || oauthDisabled ? 0.5 : 1,
+          opacity: busy != null ? 0.5 : 1,
         }}
-        onMouseEnter={(e) => { if (!oauthDisabled) (e.currentTarget as HTMLElement).style.filter = "brightness(0.96)"; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.filter = "brightness(0.96)"; }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.filter = "none"; }}
       >
         <KakaoIcon />
-        {kakaoLoading ? "연결 중…" : "카카오로 계속하기"}
+        {busy === "kakao" ? "연결 중…" : "카카오로 계속하기"}
       </button>
 
       {/* 구글 버튼 (항상 표시) */}
       <button
-        onClick={handleGoogle}
-        disabled={googleLoading || oauthDisabled}
+        onClick={() => oauth("google")}
+        disabled={busy != null}
         style={{
           display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          width: "100%", padding: "12px 0", borderRadius: 10, fontSize: 15,
+          width: "100%", padding: "12px 0", borderRadius: 6, fontSize: 15,
           background: "white", border: "1.5px solid var(--line)",
-          cursor: googleLoading || oauthDisabled ? "not-allowed" : "pointer",
+          cursor: busy != null ? "not-allowed" : "pointer",
           color: "var(--ink)", fontFamily: "var(--font-noto-sans-kr), sans-serif",
           fontWeight: 500, transition: "box-shadow .2s, border-color .2s",
           boxShadow: "0 1px 4px rgba(0,0,0,.06)",
-          opacity: googleLoading || oauthDisabled ? 0.5 : 1,
+          opacity: busy != null ? 0.5 : 1,
         }}
-        onMouseEnter={(e) => { if (!oauthDisabled) { (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 8px rgba(0,0,0,.12)"; (e.currentTarget as HTMLElement).style.borderColor = "#ccc"; } }}
+        onMouseEnter={(e) => { { (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 8px rgba(0,0,0,.12)"; (e.currentTarget as HTMLElement).style.borderColor = "#ccc"; } }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 4px rgba(0,0,0,.06)"; (e.currentTarget as HTMLElement).style.borderColor = "var(--line)"; }}
       >
         <GoogleIcon />
-        {googleLoading ? "연결 중…" : "Google로 계속하기"}
+        {busy === "google" ? "연결 중…" : "Google로 계속하기"}
       </button>
 
       {/* 구분선 */}
@@ -180,7 +158,7 @@ export default function SignupForm() {
       {tab === "google" ? (
         <button
           onClick={() => setTab("email")}
-          style={{ fontSize: 13.5, color: "var(--ink-soft)", background: "none", border: "1px solid var(--line-soft)", borderRadius: 10, padding: "10px 0", cursor: "pointer", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}
+          style={{ fontSize: 13.5, color: "var(--ink-soft)", background: "none", border: "1px solid var(--line-soft)", borderRadius: 6, padding: "10px 0", cursor: "pointer", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}
         >
           이메일로 가입하기
         </button>
@@ -227,21 +205,12 @@ export default function SignupForm() {
             </div>
           )}
 
-          {error && (
-            <div style={{ padding: "9px 12px", borderRadius: 8, background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.2)" }}>
-              <p style={{ fontSize: 13, color: "#EF4444", margin: 0 }}>{error}</p>
-              {error.includes("이미 가입") && (
-                <Link href="/login" style={{ fontSize: 12, color: "var(--accent)", textDecoration: "none", display: "block", marginTop: 4 }}>→ 로그인하러 가기</Link>
-              )}
-            </div>
-          )}
-
-          <button type="submit" disabled={loading || !email || password.length < 8 || oauthDisabled}
+          <button type="submit" disabled={loading}
             style={{
-              padding: "12px 0", borderRadius: 10, fontSize: 15, fontWeight: 600,
-              background: loading || !email || password.length < 8 || oauthDisabled ? "var(--line-soft)" : "var(--ink)",
-              color: loading || !email || password.length < 8 || oauthDisabled ? "var(--muted)" : "var(--cream-on-dark)",
-              border: "none", cursor: loading || !email || password.length < 8 || oauthDisabled ? "not-allowed" : "pointer",
+              padding: "12px 0", borderRadius: 6, fontSize: 15, fontWeight: 600,
+              background: loading ? "var(--line-soft)" : "var(--editorial-navy)",
+              color: loading ? "var(--muted)" : "var(--cream-on-dark)",
+              border: "none", cursor: loading ? "not-allowed" : "pointer",
               fontFamily: "var(--font-noto-serif-kr), Georgia, serif", transition: "all .2s",
             }}>
             {loading ? "가입 중…" : "시작하기"}
@@ -251,7 +220,7 @@ export default function SignupForm() {
 
       <p style={{ textAlign: "center", fontSize: 13.5, color: "var(--muted)", margin: 0, fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
         이미 계정이 있으신가요?{" "}
-        <Link href="/login" style={{ color: "var(--accent)", fontWeight: 500, textDecoration: "none" }}>로그인</Link>
+        <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--accent)", fontWeight: 500, textDecoration: "none" }}>로그인</Link>
       </p>
     </div>
   );
