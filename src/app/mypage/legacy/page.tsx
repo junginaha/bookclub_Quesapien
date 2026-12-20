@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import MyPageClient from "../MyPageClient";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getProfile, getMyReviews, getMySessions } from "@/lib/supabase/queries";
 import { buildMetadata } from "@/lib/metadata";
 
@@ -31,7 +31,7 @@ export default async function MyPage() {
   if (!resolvedProfile) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sb = supabase as any;
+      const sb = createServiceClient() as any;
       const { data } = await sb.from("profiles").upsert({
         id: user.id,
         email: user.email ?? "",

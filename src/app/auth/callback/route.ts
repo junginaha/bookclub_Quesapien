@@ -8,11 +8,12 @@ export async function GET(request: NextRequest) {
   // 돌아갈 곳: 쿼리(next) 우선, 없으면 로그인 직전에 심어둔 쿠키(qs_next). redirectTo에 쿼리를
   // 붙이면 Supabase 허용 목록과 어긋날 수 있어 쿠키 경로를 기본으로 쓴다(LoginV3).
   const cookieNext = request.cookies.get("qs_next")?.value;
-  const rawNext = searchParams.get("next") ?? (cookieNext ? decodeURIComponent(cookieNext) : "/");
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  let rawNext = searchParams.get("next");
+  if (!rawNext && cookieNext) { try { rawNext = decodeURIComponent(cookieNext); } catch { /* 깨진 쿠키 */ } }
+  const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/";
   const providerError = searchParams.get("error_description") ?? searchParams.get("error");
   const type = searchParams.get("type"); // 'recovery' for password reset
-  const consented = searchParams.get("consent") === "1"; // §D1.5① 가입 동의 체크박스, SignupForm에서 전달
+  const consented = searchParams.get("consent") === "1" || request.cookies.get("qs_consent")?.value === "1"; // §D1.5① 가입 동의 체크박스, SignupForm에서 전달
 
   if (code) {
     const supabase = await createClient();
@@ -87,8 +88,17 @@ export async function GET(request: NextRequest) {
       done.cookies.set("qs_next", "", { path: "/", maxAge: 0 });
       return done;
     }
+    // 같은 코드로 두 번 들어오면 두 번째는 실패한다 — 첫 번째가 성공했으면 실패로 보이지 않게 한다.
+    const { data: { user: already } } = await supabase.auth.getUser();
+    if (already) return NextResponse.redirect(`${origin}${next}`);
     console.error("[auth/callback] exchange failed", error?.message);
     return NextResponse.redirect(`${origin}/login?error=auth_callback_error&reason=${encodeURIComponent(error?.message ?? "exchange_failed")}&next=${encodeURIComponent(next)}`);
+  }
+
+  // 로그인을 마친 뒤 뒤로 가기·새로 고침으로 다시 들어온 경우 — 이미 로그인돼 있으면 그대로 보낸다.
+  if (!providerError) {
+    const { data: { user } } = await (await createClient()).auth.getUser();
+    if (user) return NextResponse.redirect(`${origin}${next}`);
   }
 
   // 코드가 없음 — 공급자가 에러를 돌려준 경우 그 사유를 그대로 보여준다

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import SearchPalette from "@/components/common/SearchPalette";
+import Header from "@/components/common/Header";
 import { useRouter } from "next/navigation";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import { formatMonthDay, formatTimeOfDay, formatWeekdayFull, isPast } from "@/lib/bookclub/selectors";
@@ -58,26 +58,19 @@ export default function MyClubsV3({
     start(async () => {
       const res = await cancelMyReservation(slug);
       setConfirmSlug(null);
-      setMsg(res.ok ? "괜찮아요. 다음에 또 뵈어요." : res.error);
+      setMsg(res.ok ? "예약을 취소했습니다. 다음에 또 뵈어요." : res.error);
       if (res.ok) router.refresh();
     });
   }
 
   return (
     <div className="qv3 qv3-my">
-      <header className="qv3-clubs-top">
-        <Link href="/" aria-label="홈으로" className="qv3-icon-btn qv3-icon-btn--ghost">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
-        </Link>
-        <h1 className="qv3-my-title">내 북클럽</h1>
-        {/* 제목을 가운데 맞추려고 비워둔 자리 — 검색이 그 폭을 그대로 쓴다 */}
-        <SearchPalette variant="icon" triggerClassName="qv3-icon-btn qv3-icon-btn--ghost" />
-      </header>
+      <Header signedIn />
 
       <main className="qv3-wrap qv3-my-main">
         <section className="qv3-my-hello">
-          <h2>{name}님, 안녕하세요.</h2>
-          <p>{upcoming.length > 0 ? `다가오는 북클럽이 ${upcoming.length}개. 책갈피 꽂아두셨죠?` : "아직 예약한 북클럽이 없어요. 가까운 곳부터 구경해볼까요?"}</p>
+          <h1>{name}님의 북클럽</h1>
+          <p>{upcoming.length > 0 ? `다가오는 북클럽이 ${upcoming.length}개 있습니다. 날짜와 장소를 확인해 주세요.` : "아직 예약한 북클럽이 없어요. 가까운 곳부터 구경해볼까요?"}</p>
           {!phone && <p className="qv3-my-note">휴대전화를 등록하면 예약이 여기에 모여요. <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`}>등록하기</Link></p>}
           {/* 예약은 전화번호로 묶인다. 프로필 번호와 **다른 번호로** 예약하면 여기에
               안 뜨는데, 그 사정을 모르면 예약이 사라진 것처럼 보인다. 번호가 있는데
@@ -198,9 +191,9 @@ export default function MyClubsV3({
 
         <section className="qv3-my-account" aria-label="계정">
           <Link href="/reading" className="qv3-my-row">나의 독서 기록 <span>읽은 책 · 남은 질문</span></Link>
-          <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`} className="qv3-my-row">프로필 수정 <span>이름 · 휴대전화 · 관심 지역</span></Link>
+          <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`} className="qv3-my-row">내 정보 고치기 <span>이름 · 휴대전화 · 관심 지역</span></Link>
           <form action={logoutAction}><button type="submit" className="qv3-my-row qv3-my-row--btn">로그아웃</button></form>
-          <Link href="/mypage/legacy" className="qv3-my-row qv3-my-row--quiet">질문 DNA · 후기 · 탈퇴</Link>
+          <Link href="/mypage/legacy" className="qv3-my-row qv3-my-row--quiet">내가 남긴 후기 · 탈퇴</Link>
         </section>
       </main>
     </div>

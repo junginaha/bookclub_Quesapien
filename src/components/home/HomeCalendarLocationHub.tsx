@@ -51,7 +51,7 @@ function MeetingActions({ session, status }: { session: BookClubSession; status:
   if (status === "past") return <Link className={styles.primary} href={href}>모임 기록 보기</Link>;
   if (status === "open" || (status === "full" && !isWaitlistFull(session))) {
     return <>
-      <Link className={styles.primary} href={`${href}#apply`}>{status === "open" ? "참여 신청하기" : "대기 신청하기"}</Link>
+      <Link className={styles.primary} href={`${href}?book=1`}>{status === "open" ? "참여 신청하기" : "대기 신청하기"}</Link>
       <Link className={styles.secondary} href={href}>상세 보기</Link>
     </>;
   }

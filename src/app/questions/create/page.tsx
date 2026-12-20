@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
+import Header from "@/components/common/Header";
+import Footer from "@/components/common/Footer";
 import { buildMetadata } from "@/lib/metadata";
+import { getViewer } from "@/lib/viewer";
 import CreateClient from "./CreateClient";
 
 export const metadata: Metadata = buildMetadata({
-  title: "질문 작성 — 새로운 발제 만들기",
-  description: "직접 작성하거나 AI 도움으로 새로운 북클럽 발제 질문을 만들어보세요. 좋은 질문은 좋은 대화를 만듭니다.",
+  title: "질문 남기기",
+  description: "책을 읽다 생긴 질문을 남겨 주세요.",
   path: "/questions/create",
-  type: "website",
-  keywords: ["발제질문작성", "북클럽발제", "독서토론질문"],
   noIndex: true,
 });
+export const dynamic = "force-dynamic";
 
-export default function CreateQuestionPage() {
-  return <CreateClient />;
+export default async function CreateQuestionPage() {
+  const viewer = await getViewer();
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
+      <Header />
+      <main style={{ flex: 1 }}><CreateClient defaultName={viewer?.name ?? ""} /></main>
+      <Footer />
+    </div>
+  );
 }

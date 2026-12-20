@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/auth-next";
+import { loginFailure, startOAuth, type Provider } from "@/lib/auth-start";
 import { getSession } from "@/lib/bookclub/data";
 import { formatMonthDay, formatWeekdayFull } from "@/lib/bookclub/selectors";
 import LoginForm from "./LoginForm";
@@ -18,31 +19,28 @@ import "./login-v3.css";
  */
 export default function LoginV3() {
   const params = useSearchParams();
-  const rawNext = params.get("next") ?? "/";
-  const next = rawNext.startsWith("/") ? rawNext : "/";
+  const next = safeNext(params.get("next"));
   const callbackError = params.get("error");
   const reason = params.get("reason");
-  const [busy, setBusy] = useState<"kakao" | "google" | null>(null);
+  const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState("");
   const [showEmail, setShowEmail] = useState(false);
 
   const slug = next.match(/^\/bookclub\/([^/?#]+)/)?.[1];
   const target = slug ? getSession(decodeURIComponent(slug)) : null;
 
-  async function oauth(provider: "kakao" | "google") {
+  // 뒤로 가기로 돌아오면 버튼이 "연결 중"에 멈춰 있지 않게 푼다.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => { if (e.persisted) setBusy(null); };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  async function oauth(provider: Provider) {
     setBusy(provider);
     setError("");
-    const supabase = createClient();
-    // 돌아갈 곳은 쿠키로(10분). redirectTo는 허용 목록과 정확히 일치하는 /auth/callback 그대로.
-    document.cookie = `qs_next=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-    const { error: e } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (e) {
-      setError(`로그인에 실패했어요. 다시 시도해 주세요. (${e.message})`);
-      setBusy(null);
-    }
+    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요.");
+    if (problem) { setError(problem); setBusy(null); }
   }
 
   return (
@@ -69,7 +67,7 @@ export default function LoginV3() {
         )}
 
         {(callbackError || error) && (
-          <p className="qv3-error" role="alert">{error || "로그인이 완료되지 않았어요. 다시 시도해 주세요."}{!error && reason ? <><br /><small>사유: {reason}</small></> : null}</p>
+          <p className="qv3-error" role="alert">{error || loginFailure(reason)}</p>
         )}
       </div>
 

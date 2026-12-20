@@ -1,487 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
-import { Menu, X, LogOut, User, ChevronDown, Archive, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useAppStore } from "@/lib/store";
-import { toast } from "sonner";
 import SearchPalette from "./SearchPalette";
+import { DoodleMenu } from "./Doodle";
 import { GIANTS_ENABLED } from "@/lib/features";
+import "./header.css";
 
-const allNavItems = [
-  {
-    href: "/bookclub",
-    label: "북클럽",
-    desc: "리더와 함께하는 오프라인 북토크",
-    sub: [
-      { href: "/clubs", label: "내 근처 북클럽" },
-      { href: "/bookclub", label: "북토크 일정" },
-      { href: "/#recommend", label: "함께 읽을 책 제안" },
-      { href: "/guide", label: "처음 오시는 분께" },
-    ],
-  },
-  {
-    href: "/questions",
-    label: "질문",
-    desc: "오늘의 질문과 인기 질문을 발견하세요",
-    sub: [
-      { href: "/questions", label: "질문 탐색" },
-      { href: "/questions/create", label: "질문 작성" },
-    ],
-  },
-  {
-    href: "/archive",
-    label: "아카이빙",
-    desc: "질문과 독서의 기록",
-    sub: [
-      { href: "/archive", label: "후기 아카이브" },
-      { href: "/archive/reviews", label: "리뷰 아카이브" },
-    ],
-  },
-  {
-    href: "/giants",
-    label: "거인의 어깨",
-    desc: "위대한 사유자들과의 대화",
-    sub: [
-      { href: "/giants", label: "인물 탐색" },
-      { href: "/giants?category=philosopher", label: "철학자" },
-      { href: "/giants?category=author", label: "작가" },
-    ],
-  },
+const NAV = [
+  { href: "/bookclub", label: "북클럽" },
+  { href: "/questions", label: "질문" },
+  { href: "/archive", label: "아카이빙" },
+  ...(GIANTS_ENABLED ? [{ href: "/giants", label: "거인의 어깨" }] : []),
+  { href: "/guide", label: "처음 오시는 분께" },
+];
+const MORE = [
+  { href: "/find", label: "내게 맞는 북클럽 찾기" },
+  { href: "/reading", label: "나의 독서 기록" },
+  { href: "/host", label: "모임장 지원하기" },
+  { href: "/open", label: "북클럽 개설 신청하기" },
 ];
 
-const navItems = allNavItems.filter((item) => GIANTS_ENABLED || item.href !== "/giants");
-
-export default function Header() {
-  const router = useRouter();
+/** 모든 화면이 함께 쓰는 머리글. 화면마다 달랐던 네 가지를 하나로 모았다(2026-12-21). */
+export default function Header({ signedIn = false }: { signedIn?: boolean }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [activeNav, setActiveNav] = useState<string | null>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
-  const currentUser = useAppStore((s) => s.currentUser);
-  const logout = useAppStore((s) => s.logout);
-  const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const user = useAppStore((s) => s.currentUser);
+  const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const member = Boolean(user) || signedIn;
 
-  const isLanding = pathname === "/";
-
+  useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setActiveNav(null);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 30);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  async function logout() {
+    setLeaving(true);
+    // 이 기기의 로그인만 끝낸다. 서버에 닿지 않아도 쿠키는 지워진다.
+    await createClient().auth.signOut({ scope: "local" }).catch(() => {});
+    window.location.assign("/");
+  }
 
-  useEffect(() => { setMobileOpen(false); setProfileOpen(false); }, [pathname]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    setProfileOpen(false);
-    toast.success("로그아웃됐어요.");
-    router.push("/");
-  };
-
-  const openNav = (href: string) => {
-    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
-    setActiveNav(href);
-  };
-
-  const closeNav = () => {
-    dropdownTimeout.current = setTimeout(() => setActiveNav(null), 120);
-  };
-
-  const keepOpen = () => {
-    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
-  };
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
-
-  // 예전에는 /questions에서 헤더 검색을 숨겼다 — "자체 검색창이 있으니까".
-  // 그런데 그 검색은 **질문만** 찾는다. 그래서 질문 페이지에서는 북클럽·책·안내를
-  // 찾을 방법이 아예 없었다(사이트 전체 검색에 닿을 길이 없음).
-  // 둘은 하는 일이 다르므로 같이 둔다 — 하나는 이 페이지 거르기, 하나는 사이트 찾기.
-
-  // Transparent on landing unless scrolled > 30px or hovered
-  const showOpaque = scrolled || hovered || !isLanding;
-  const headerBg = showOpaque ? "rgba(244, 239, 229, 0.95)" : "transparent";
-  const headerBorder = showOpaque ? "1px solid var(--line)" : "1px solid transparent";
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" as const : undefined);
+  const close = () => setOpen(false);
 
   return (
-    <header
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        position: "fixed",
-        top: 0,
-        width: "100%",
-        zIndex: 100,
-        transition: "background 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease",
-        background: headerBg,
-        backdropFilter: showOpaque ? "blur(16px)" : "none",
-        WebkitBackdropFilter: showOpaque ? "blur(16px)" : "none",
-        borderBottom: headerBorder,
-      }}
-    >
-      <div className="q-hdr-inner q-editorial-wrap">
-        <div style={{ display: "flex", height: 64, alignItems: "center", justifyContent: "space-between" }}>
-
-          {/* Logo — ?! 질문하는 사람들 */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", flexShrink: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 1, fontSize: 20, lineHeight: 1 }}>
-              <span style={{
-                color: "var(--accent)",
-                fontFamily: '"EB Garamond", Georgia, serif',
-                fontStyle: "normal",
-                animation: "markBreathe 3.8s ease-in-out infinite",
-                transformOrigin: "center",
-              }}>?</span>
-              <span style={{
-                color: "var(--ink)",
-                fontFamily: '"EB Garamond", Georgia, serif',
-                fontStyle: "normal",
-                animation: "markBob 2.6s ease-in-out infinite",
-                transformOrigin: "center",
-              }}>!</span>
-            </div>
-            <span
-              className="q-hdr-wordmark"
-              style={{
-                whiteSpace: "nowrap",
-                fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                fontSize: 13.5,
-                fontWeight: 500,
-                color: "var(--ink)",
-                letterSpacing: "0.03em",
-              }}
-            >
-              질문하는 사람들
-            </span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav ref={navRef} style={{ alignItems: "center", gap: 0 }} className="hidden md:flex">
-            {navItems.map((item, idx) => (
-              <div
-                key={item.href}
-                style={{ position: "relative" }}
-                onMouseEnter={() => openNav(item.href)}
-                onMouseLeave={closeNav}
-              >
-                <Link
-                  href={item.href}
-                  className={idx === 0 ? "nav-glow" : idx === 1 ? "nav-glow-d1" : idx === 2 ? "nav-glow-d2" : "nav-glow-d3"}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    padding: "6px 14px",
-                    fontSize: 13.5,
-                    color: isActive(item.href) ? "var(--accent)" : "var(--ink-soft)",
-                    textDecoration: "none",
-                    letterSpacing: "0.01em",
-                    transition: "color 0.2s",
-                    fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                    fontWeight: isActive(item.href) ? 500 : 400,
-                    borderRadius: 6,
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--accent)"; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = isActive(item.href) ? "var(--accent)" : "var(--ink-soft)"; }}
-                >
-                  {item.label}
-                  <ChevronDown size={11} style={{ opacity: 0.5, marginTop: 1 }} />
-                </Link>
-
-                {/* Dropdown */}
-                {activeNav === item.href && (
-                  <div
-                    onMouseEnter={keepOpen}
-                    onMouseLeave={closeNav}
-                    style={{
-                      position: "absolute",
-                      top: "calc(100% + 8px)",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      minWidth: 200,
-                      background: "rgba(244,239,229,0.98)",
-                      backdropFilter: "blur(20px)",
-                      border: "1px solid var(--line)",
-                      borderRadius: 12,
-                      boxShadow: "0 24px 60px -16px rgba(28,31,38,.18)",
-                      padding: "8px 0",
-                      zIndex: 200,
-                    }}
-                  >
-                    <div style={{ padding: "10px 16px 8px", borderBottom: "1px solid var(--line-soft)" }}>
-                      <div style={{ fontSize: 11, color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 2 }}>
-                        {item.label}
-                      </div>
-                      <div style={{ fontSize: 12.5, color: "var(--ink-soft)" }}>{item.desc}</div>
-                    </div>
-                    {item.sub.map((s) => (
-                      <Link
-                        key={s.href}
-                        href={s.href}
-                        style={{
-                          display: "block",
-                          padding: "9px 16px",
-                          fontSize: 13.5,
-                          color: "var(--ink-soft)",
-                          textDecoration: "none",
-                          transition: "background 0.15s",
-                        }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(28,31,38,0.04)"; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
-                      >
-                        {s.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
-
-          {/* Right */}
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <SearchPalette />
-            {currentUser ? (
-              /* 로그인 상태 — 프로필 드롭다운 */
-              <div ref={profileRef} style={{ position: "relative" }} className="hidden md:block">
-                <button
-                  onClick={() => setProfileOpen((o) => !o)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    padding: "5px 12px 5px 5px",
-                    border: "1px solid var(--line-soft)",
-                    borderRadius: 9999, background: "rgba(255,255,255,0.6)",
-                    cursor: "pointer", transition: "all .2s ease",
-                  }}
-                >
-                  <div style={{
-                    width: 28, height: 28, borderRadius: "50%",
-                    background: "var(--accent)", color: "white",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 12.5, fontWeight: 600, flexShrink: 0,
-                  }}>
-                    {currentUser.name[0]}
-                  </div>
-                  <span style={{ fontSize: 13, color: "var(--ink-soft)", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
-                    {currentUser.name}
-                  </span>
-                  <ChevronDown size={12} style={{ color: "var(--muted)", transition: "transform .2s ease", transform: profileOpen ? "rotate(180deg)" : "rotate(0deg)" }} />
-                </button>
-
-                {profileOpen && (
-                  <div style={{
-                    position: "absolute", top: "calc(100% + 8px)", right: 0,
-                    minWidth: 200, background: "rgba(244,239,229,0.98)",
-                    backdropFilter: "blur(20px)", border: "1px solid var(--line)",
-                    borderRadius: 14, boxShadow: "0 24px 60px -16px rgba(28,31,38,.18)",
-                    padding: "8px 0", zIndex: 200,
-                  }}>
-                    <div style={{ padding: "10px 16px 8px", borderBottom: "1px solid var(--line-soft)" }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ink)", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
-                        {currentUser.name}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 2 }}>{currentUser.email}</div>
-                    </div>
-                    {[
-                      { href: "/mypage", icon: <User size={13} />, label: "내 프로필" },
-                      { href: "/archive?mine=true", icon: <Archive size={13} />, label: "내 아카이브" },
-                      { href: "/mypage?tab=questions", icon: <Settings size={13} />, label: "내 질문" },
-                    ].map((item) => (
-                      <Link key={item.href} href={item.href} onClick={() => setProfileOpen(false)} style={{
-                        display: "flex", alignItems: "center", gap: 9,
-                        padding: "9px 16px", fontSize: 13.5, color: "var(--ink-soft)",
-                        textDecoration: "none", transition: "background .15s",
-                        fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                      }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(28,31,38,0.04)"; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
-                      >
-                        <span style={{ color: "var(--muted)" }}>{item.icon}</span>
-                        {item.label}
-                      </Link>
-                    ))}
-                    <div style={{ borderTop: "1px solid var(--line-soft)", marginTop: 4 }} />
-                    <button onClick={handleLogout} style={{
-                      display: "flex", alignItems: "center", gap: 9,
-                      padding: "9px 16px", fontSize: 13.5, color: "var(--muted)",
-                      background: "none", border: "none", cursor: "pointer", width: "100%", textAlign: "left",
-                      transition: "color .15s",
-                      fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                    }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#EF4444"; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "var(--muted)"; }}
-                    >
-                      <LogOut size={13} /> 로그아웃
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="hidden md:flex" style={{ alignItems: "center", gap: 8 }}>
-                <Link href="/login" className="btn-pill-neu">로그인</Link>
-                <Link href="/signup" className="btn-pill-neu btn-pill-neu-accent">가입하기</Link>
-              </div>
-            )}
-
-            {/* Mobile hamburger */}
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
-              aria-expanded={mobileOpen}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ink)", padding: 4, alignItems: "center" }}
-              className="flex md:hidden"
-            >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          </div>
+    <header className="qh">
+      <div className="qh-in">
+        <Link href="/" className="qh-brand" aria-label="질문하는 사람들 홈" onClick={close}>
+          <span className="qh-mark" aria-hidden="true"><i>?</i><b>!</b></span>
+          <span className="qh-name">질문하는 사람들<small>Qsapiens</small></span>
+        </Link>
+        <nav className="qh-nav" aria-label="주 메뉴">
+          {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={current(n.href)}>{n.label}</Link>)}
+        </nav>
+        <div className="qh-tools">
+          <SearchPalette triggerClassName="qh-icon" />
+          {member
+            ? <Link href="/mypage" className="qh-account">내 북클럽</Link>
+            : <Link href={pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/signup") ? "/login" : `/login?next=${encodeURIComponent(pathname)}`} className="qh-account">로그인</Link>}
+          <button type="button" className="qh-icon qh-menu" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="qh-panel" onClick={() => setOpen((v) => !v)}>
+            <span style={{ width: 22, height: 22, display: "inline-flex" }}><DoodleMenu open={open} /></span>
+          </button>
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div style={{
-          background: "rgba(244, 239, 229, 0.98)",
-          backdropFilter: "blur(20px)",
-          borderTop: "1px solid var(--line)",
-          padding: "12px 0 24px",
-          maxHeight: "85vh",
-          overflowY: "auto",
-        }}>
-          <div className="q-editorial-wrap">
-            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {navItems.map((item) => (
-                <div key={item.href}>
-                  <Link
-                    href={item.href}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "12px 0",
-                      fontSize: 16,
-                      fontWeight: 500,
-                      color: isActive(item.href) ? "var(--accent)" : "var(--ink)",
-                      textDecoration: "none",
-                      fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                      borderBottom: "1px solid var(--line-soft)",
-                    }}
-                  >
-                    {item.label}
-                  </Link>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 0, paddingLeft: 12 }}>
-                    {item.sub.map((s) => (
-                      <Link
-                        key={s.href}
-                        href={s.href}
-                        style={{
-                          padding: "9px 0",
-                          fontSize: 14,
-                          color: "var(--ink-soft)",
-                          textDecoration: "none",
-                        }}
-                      >
-                        {s.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {/* 모바일 북클럽 참여 버튼 */}
-              <Link
-                href="/bookclub"
-                style={{
-                  display: "block", marginTop: 16, padding: "13px 0", textAlign: "center",
-                  background: "var(--ink)", color: "var(--cream-on-dark)",
-                  borderRadius: 9999, fontSize: 14, fontWeight: 500, textDecoration: "none",
-                  fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                }}
-              >
-                북클럽 참여
-              </Link>
-
-              <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--line)", display: "flex", gap: 8 }}>
-                {currentUser ? (
-                  <>
-                    <Link
-                      href="/mypage"
-                      style={{
-                        flex: 1, textAlign: "center", padding: "10px 16px",
-                        border: "1px solid var(--line)", borderRadius: 8,
-                        fontSize: 13, color: "var(--ink-soft)", textDecoration: "none",
-                        display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                      }}
-                    >
-                      <User size={14} /> {currentUser.name}
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      style={{
-                        display: "flex", alignItems: "center", gap: 6,
-                        padding: "10px 16px", border: "1px solid var(--line)",
-                        borderRadius: 8, fontSize: 13, color: "var(--muted)",
-                        background: "none", cursor: "pointer",
-                      }}
-                    >
-                      <LogOut size={14} /> 로그아웃
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      style={{
-                        flex: 1, textAlign: "center", padding: "10px 16px",
-                        border: "1px solid var(--line)", borderRadius: 8,
-                        fontSize: 13, color: "var(--ink-soft)", textDecoration: "none",
-                      }}
-                    >
-                      로그인
-                    </Link>
-                    <Link
-                      href="/signup"
-                      style={{
-                        flex: 1, textAlign: "center", padding: "10px 16px",
-                        background: "var(--ink)", borderRadius: 8,
-                        fontSize: 13, color: "var(--cream-on-dark)", textDecoration: "none",
-                      }}
-                    >
-                      시작하기
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <div id="qh-panel" className="qh-panel" hidden={!open}>
+        <nav aria-label="전체 메뉴">
+          <div className="qh-main">{NAV.map((n) => <Link key={n.href} href={n.href} aria-current={current(n.href)} onClick={close}>{n.label}</Link>)}</div>
+          <div className="qh-more">{MORE.map((n) => <Link key={n.href} href={n.href} onClick={close}>{n.label}</Link>)}</div>
+          {member && <button type="button" className="qh-logout" onClick={logout} disabled={leaving}>{leaving ? "로그아웃하는 중…" : "로그아웃"}</button>}
+        </nav>
+      </div>
     </header>
   );
 }

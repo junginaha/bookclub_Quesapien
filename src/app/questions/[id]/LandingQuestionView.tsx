@@ -2,270 +2,107 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MessageSquare, Send, Pencil, Trash2, Check, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { isAdminEmail } from "@/lib/admin";
+import { deleteLandingQuestionAction, updateLandingQuestionAction } from "@/lib/actions/landing-questions";
 import { formatDate } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
-import { isAdminEmail } from "@/lib/admin";
-import { updateLandingQuestionAction, deleteLandingQuestionAction } from "@/lib/actions/landing-questions";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import "../questions.css";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-interface Props {
-  question: any;
-  answers: any[];
-}
+export interface Question { id: string; content: string; author_name: string | null; created_at: string; linked_slug?: string | null; linked_label?: string | null }
+export interface Answer { id: string; content: string; author_name: string | null; created_at: string }
 
-export function LandingQuestionView({ question, answers: initialAnswers }: Props) {
-  const [answers, setAnswers] = useState(initialAnswers);
-  const [content, setContent] = useState("");
-  const [authorName, setAuthorName] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+const FAIL = "답변을 저장하지 못했습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.";
 
-  // 관리자 기능
-  const currentUser = useAppStore((s) => s.currentUser);
-  const isAdmin = isAdminEmail(currentUser?.email);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState(question.content ?? "");
-  const [displayContent, setDisplayContent] = useState(question.content ?? "");
+export function LandingQuestionView({ question, answers: initial }: { question: Question; answers: Answer[] }) {
   const router = useRouter();
+  const user = useAppStore((s) => s.currentUser);
+  const isAdmin = isAdminEmail(user?.email);
+  const [answers, setAnswers] = useState(initial);
+  const [content, setContent] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
 
-  const handleSaveEdit = async () => {
-    if (!editContent.trim() || editContent.trim().length < 5) { toast.error("5자 이상 입력해주세요."); return; }
-    const result = await updateLandingQuestionAction(question.id, editContent.trim());
-    if (result.error) { toast.error(result.error as string); return; }
-    setDisplayContent(editContent.trim());
-    setIsEditing(false);
-    toast.success("수정됐어요.");
-  };
-
-  const handleDelete = async () => {
-    if (!confirm("이 질문을 삭제할까요? 모든 답변도 함께 삭제됩니다.")) return;
-    const result = await deleteLandingQuestionAction(question.id);
-    if (result.error) { toast.error(result.error as string); return; }
-    toast.success("삭제됐어요.");
-    router.push("/questions");
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!content.trim() || content.trim().length < 2) return;
-    setStatus("sending");
+    if (busy) return;
+    if (content.trim().length < 2) { setError("답변을 두 글자 이상 적어 주세요."); return; }
+    setBusy(true); setError(""); setSent(false);
     try {
       const res = await fetch(`/api/landing-questions/${question.id}/answers`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: content.trim(),
-          author_name: authorName.trim() || "익명",
-          question_content: question.content, // 정적 질문 자동 생성용
-        }),
+        body: JSON.stringify({ content, author_name: name || user?.name }),
       });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.answer) { setError(data.error ?? FAIL); return; }
       setAnswers((prev) => [data.answer, ...prev]);
-      setContent("");
-      setAuthorName("");
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-    }
-    setTimeout(() => setStatus("idle"), 2000);
-  };
+      setContent(""); setSent(true);
+    } catch { setError(FAIL); } finally { setBusy(false); }
+  }
+
+  async function edit() {
+    const next = prompt("질문을 고쳐 주세요.", question.content)?.trim();
+    if (!next || next === question.content) return;
+    const result = await updateLandingQuestionAction(question.id, next);
+    if (result.error) toast.error(result.error);
+    else { toast.success("수정했습니다."); router.refresh(); }
+  }
+  async function remove() {
+    if (!confirm("이 질문을 삭제할까요? 답변도 함께 삭제됩니다.")) return;
+    const result = await deleteLandingQuestionAction(question.id);
+    if (result.error) toast.error(result.error);
+    else { toast.success("삭제했습니다."); router.push("/questions"); }
+  }
+  async function removeAnswer(id: string) {
+    if (!confirm("이 답변을 삭제할까요?")) return;
+    const res = await fetch(`/api/landing-questions/${question.id}/answers/${id}`, { method: "DELETE" });
+    if (res.ok) setAnswers((prev) => prev.filter((a) => a.id !== id));
+    else toast.error("삭제하지 못했습니다.");
+  }
 
   return (
-    <div className="q-editorial-wrap" style={{ maxWidth: 760, paddingBlock: "clamp(16px, 3vw, 32px) clamp(40px, 6vw, 80px)" }}>
-      <Link href="/questions" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--muted)", textDecoration: "none", marginBottom: "clamp(16px, 3vw, 32px)" }}>
-        <ArrowLeft size={14} /> 질문으로 돌아가기
-      </Link>
+    <div className="q-editorial-wrap qq">
+      <div className="qq-narrow">
+        <Link href="/questions" className="qq-back">← 질문 목록</Link>
+        <h1>{question.content}</h1>
+        <p className="qq-lead">{question.author_name || "익명"} · {formatDate(question.created_at)}</p>
+        {question.linked_slug && question.linked_label && <Link href={`/bookclub/${question.linked_slug}`} className="qq-back">{question.linked_label}</Link>}
+        {isAdmin && <div className="qq-admin"><button type="button" onClick={edit}>수정</button><button type="button" onClick={remove}>삭제</button></div>}
 
-      {/* 질문 카드 */}
-      <div style={{
-        padding: "clamp(18px, 3.5vw, 32px) clamp(16px, 3.5vw, 36px)", borderRadius: 6,
-        background: "var(--ink)", color: "var(--cream-on-dark)",
-        marginBottom: "clamp(20px, 3vw, 36px)", position: "relative", overflow: "hidden",
-      }}>
-        <div style={{
-          position: "absolute", inset: 0, pointerEvents: "none",
-          background: "radial-gradient(ellipse 60% 60% at 90% 10%, rgba(176,138,74,0.15), transparent 60%)",
-        }} />
-        {/* 헤더 행: 라벨 + 관리자 버튼 */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, position: "relative" }}>
-          <div style={{ fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,0.78)" }}>
-            오늘의 질문
-          </div>
-          {isAdmin && !isEditing && (
-            <div style={{ display: "flex", gap: 6 }}>
-              <button onClick={() => { setIsEditing(true); setEditContent(displayContent); }} title="수정"
-                style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 7, padding: "5px 10px", cursor: "pointer", color: "rgba(255,255,255,0.8)", display: "flex", alignItems: "center", gap: 5, fontSize: 12 }}>
-                <Pencil size={11} /> 수정
-              </button>
-              <button onClick={handleDelete} title="삭제"
-                style={{ background: "rgba(239,68,68,0.18)", border: "1px solid rgba(239,68,68,0.4)", borderRadius: 7, padding: "5px 10px", cursor: "pointer", color: "rgba(255,120,120,0.95)", display: "flex", alignItems: "center", gap: 5, fontSize: 12 }}>
-                <Trash2 size={11} /> 삭제
-              </button>
-            </div>
-          )}
-        </div>
-
-        {isAdmin && isEditing ? (
-          <div style={{ position: "relative" }}>
-            <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} rows={3} autoFocus
-              style={{ width: "100%", padding: "12px 14px", borderRadius: 8, fontSize: "clamp(15px, 2.5vw, 22px)", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.3)", color: "var(--cream-on-dark)", outline: "none", resize: "vertical", fontFamily: "var(--font-noto-serif-kr), Georgia, serif", lineHeight: 1.55, boxSizing: "border-box", marginBottom: 10 }}
-            />
-            <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={handleSaveEdit} style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", borderRadius: 8, fontSize: 13, background: "rgba(255,255,255,0.18)", color: "white", border: "1px solid rgba(255,255,255,0.3)", cursor: "pointer" }}>
-                <Check size={12} /> 저장
-              </button>
-              <button onClick={() => setIsEditing(false)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", borderRadius: 8, fontSize: 13, background: "none", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}>
-                <X size={12} /> 취소
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p style={{ fontFamily: "var(--font-noto-serif-kr), Georgia, serif", fontSize: "clamp(16px, 3vw, 24px)", fontWeight: 300, lineHeight: 1.55, letterSpacing: "-0.01em", position: "relative" }}>
-            {displayContent}
-          </p>
-        )}
-        <div style={{ display: "flex", gap: 20, marginTop: 24, fontSize: 13, color: "rgba(255,255,255,0.4)", position: "relative" }}>
-          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <MessageSquare size={13} /> {answers.length} 답변
-          </span>
-          <span>— {question.author_name}</span>
-        </div>
-
-        {/* 연결된 북클럽 모임 — 운영자가 지정한 경우에만 노출 */}
-        {question.linked_slug && question.linked_label && (
-          <Link
-            href={`/bookclub/${question.linked_slug}`}
-            style={{
-              display: "inline-flex", alignItems: "center", gap: 6, marginTop: 20,
-              fontSize: 13.5, color: "rgba(255,255,255,0.75)", textDecoration: "none",
-              position: "relative", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 16, width: "100%",
-            }}
-          >
-            {question.linked_label}
-          </Link>
-        )}
-      </div>
-
-      {/* 답변 입력 */}
-      <div style={{ marginBottom: "clamp(24px, 4vw, 48px)" }}>
-        <div style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 16 }}>
-          답변 남기기
-        </div>
-        {status === "sent" ? (
-          <div style={{ padding: "20px 24px", borderRadius: 12, background: "rgba(255,255,255,0.5)", border: "1px solid var(--line-soft)", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-noto-serif-kr), Georgia, serif", fontSize: 15, color: "var(--ink)" }}>
-              답변이 전달됐어요.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="이 질문에 대한 당신의 생각을 적어주세요."
-              rows={4}
-              style={{
-                width: "100%", padding: "16px 18px", borderRadius: 12, fontSize: 15,
-                border: "1px solid var(--line-soft)", background: "rgba(255,255,255,0.6)",
-                color: "var(--ink)", outline: "none", resize: "vertical",
-                lineHeight: 1.7, fontFamily: "var(--font-noto-serif-kr), Georgia, serif",
-                boxSizing: "border-box", marginBottom: 10,
-              }}
-            />
-            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <input
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="닉네임 (익명도 괜찮아요)"
-                maxLength={20}
-                style={{
-                  flex: 1, padding: "10px 14px", borderRadius: 9, fontSize: 13.5,
-                  border: "1px solid var(--line-soft)", background: "rgba(255,255,255,0.6)",
-                  color: "var(--ink)", outline: "none",
-                  fontFamily: "var(--font-noto-sans-kr), sans-serif",
-                }}
-              />
-              <button
-                type="submit"
-                disabled={content.trim().length < 2 || status === "sending"}
-                style={{
-                  display: "flex", alignItems: "center", gap: 7,
-                  padding: "10px 22px", borderRadius: 9999, fontSize: 14,
-                  background: content.trim().length >= 2 ? "var(--ink)" : "var(--line-soft)",
-                  color: content.trim().length >= 2 ? "var(--cream-on-dark)" : "var(--muted)",
-                  border: "none", cursor: content.trim().length >= 2 ? "pointer" : "not-allowed",
-                  transition: "all .2s",
-                }}
-              >
-                <Send size={13} />
-                {status === "sending" ? "전송 중…" : "답변하기"}
-              </button>
-            </div>
-            {status === "error" && (
-              <p style={{ fontSize: 12.5, color: "#EF4444", marginTop: 8 }}>잠시 후 다시 눌러주세요.</p>
-            )}
+        <section style={{ marginTop: 36 }} aria-labelledby="qq-write">
+          <h2 id="qq-write" style={{ marginBottom: 14 }}>답변 남기기</h2>
+          <form className="qq-form" onSubmit={submit} noValidate>
+            <label>답변
+              <textarea rows={4} maxLength={2000} value={content} onChange={(e) => { setContent(e.target.value); setSent(false); }} />
+            </label>
+            <label><span>이름 <small>{user ? `적지 않으면 ${user.name}으로 올라갑니다` : "적지 않으면 익명으로 올라갑니다"}</small></span>
+              <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
+            </label>
+            {error && <p className="qq-error" role="alert">{error}</p>}
+            {sent && <p className="qq-done" role="status">답변을 남겼습니다.</p>}
+            <div><button type="submit" className="q-editorial-cta" disabled={busy}>{busy ? "남기는 중…" : "답변 남기기"}</button></div>
           </form>
-        )}
+        </section>
+
+        <section aria-labelledby="qq-answers">
+          <h2 id="qq-answers">답변</h2>
+          {answers.length ? (
+            <ul className="qq-answers">
+              {answers.map((a) => (
+                <li key={a.id}>
+                  <p>{a.content}</p>
+                  <span className="qq-meta">{a.author_name || "익명"} · {formatDate(a.created_at)}</span>
+                  {isAdmin && <div className="qq-admin"><button type="button" onClick={() => removeAnswer(a.id)}>삭제</button></div>}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="qq-empty">아직 답변이 없습니다.</p>}
+        </section>
       </div>
-
-      {/* 답변 목록 */}
-      {answers.length > 0 && (
-        <div>
-          <div style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 24 }}>
-            {answers.length}개의 답변
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-            {answers.map((a: any, i) => (
-              <div key={a.id ?? i} style={{
-                padding: "22px 0",
-                borderBottom: "1px solid var(--line-soft)",
-                display: "grid", gridTemplateColumns: "80px 1fr auto", gap: 16, alignItems: "start",
-              }}>
-                <div>
-                  <p style={{ fontFamily: '"EB Garamond", Georgia, serif', fontSize: 15, color: "var(--accent)", fontStyle: "normal" }}>
-                    {a.author_name ?? "익명"}
-                  </p>
-                  {a.created_at && (
-                    <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 2 }}>{formatDate(a.created_at)}</p>
-                  )}
-                </div>
-                <p style={{ fontFamily: "var(--font-noto-serif-kr), Georgia, serif", fontSize: 15.5, fontWeight: 300, lineHeight: 1.75, color: "var(--ink)", letterSpacing: "-0.005em" }}>
-                  {a.content}
-                </p>
-                {/* 관리자 삭제 버튼 */}
-                {isAdmin && a.id && (
-                  <button
-                    onClick={async () => {
-                      if (!confirm("이 답변을 삭제할까요?")) return;
-                      const res = await fetch(`/api/landing-questions/${question.id}/answers/${a.id}`, { method: "DELETE" });
-                      if (res.ok) {
-                        setAnswers((prev) => prev.filter((x: any) => x.id !== a.id));
-                        toast.success("삭제됐어요.");
-                      } else {
-                        toast.error("삭제에 실패했어요.");
-                      }
-                    }}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#EF4444", padding: 4, display: "flex", alignItems: "center", marginTop: 2 }}
-                    title="답변 삭제"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {answers.length === 0 && (
-        <div style={{ textAlign: "center", padding: "clamp(24px, 5vw, 60px) 0", color: "var(--muted)", fontFamily: "var(--font-noto-serif-kr), Georgia, serif", lineHeight: 1.75 }}>
-          아직 첫 답변이 없어요.<br />당신이 처음이 되어주세요.
-        </div>
-      )}
     </div>
   );
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */

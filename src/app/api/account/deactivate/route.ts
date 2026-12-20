@@ -13,7 +13,8 @@ export async function POST() {
 
   // 콘텐츠(질문/후기 등)는 남기고 프로필만 "탈퇴한 회원"으로 익명화.
   const { error: anonymizeErr } = await admin.rpc("anonymize_profile", { p_user_id: user.id });
-  if (anonymizeErr) {
+  // 익명화 함수가 아직 없는 DB(009 미적용)에서도 탈퇴 자체는 되게 한다.
+  if (anonymizeErr && anonymizeErr.code !== "PGRST202") {
     return NextResponse.json({ error: anonymizeErr.message }, { status: 500 });
   }
 

@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { OLD_SLUG_REDIRECTS } from "@/lib/bookclubRedirects";
+import { GIANTS_ENABLED } from "@/lib/features";
+
+// 화면에서 내린 기능의 주소 — 부를 때마다 생성 비용이 나가므로 주소도 함께 닫는다.
+const GIANTS_API = /^\/api\/(giant|giants|discussion)(\/|$)/;
 
 // next.config.ts의 redirects()로도 시도했지만, 이 프로젝트의 Next 15.5.18
 // 프로덕션 서버에서는 /bookclub/[slug] 동적 라우트와 경로가 겹치는 문자열 리다이렉트가
@@ -25,6 +29,9 @@ function bookclubRedirect(request: NextRequest): NextResponse | null {
 }
 
 export async function middleware(request: NextRequest) {
+  if (!GIANTS_ENABLED && GIANTS_API.test(request.nextUrl.pathname)) {
+    return NextResponse.json({ error: "지금은 열려 있지 않은 기능입니다." }, { status: 404 });
+  }
   const redirect = bookclubRedirect(request);
   if (redirect) return redirect;
   return await updateSession(request);

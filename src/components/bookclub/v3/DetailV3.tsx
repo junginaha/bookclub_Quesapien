@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import SearchPalette from "@/components/common/SearchPalette";
+import Header from "@/components/common/Header";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BookClubSession, SessionStatus } from "@/lib/bookclub/types";
 import { isWaitlistFull } from "@/lib/bookclub/types";
@@ -51,11 +51,13 @@ export default function DetailV3({
 
   // 로그인에서 돌아오면 자동으로 예약 시트 열기
   useEffect(() => {
-    if (params.get("book") === "1" && viewer && !past && !closed) {
+    if (params.get("book") !== "1" || past || closed) return;
+    if (!viewer) { router.replace(loginHref); return; }
+    if (!full) {
       setSheet(true);
       router.replace(bookPath, { scroll: false });
     }
-  }, [params, viewer, past, closed, router, bookPath]);
+  }, [params, viewer, past, closed, full, router, bookPath, loginHref]);
 
   // 초대 링크로 들어온 방문을 이 탭에 적어 둔다 — 신청할 때 함께 남는다.
   useEffect(() => {
@@ -78,18 +80,14 @@ export default function DetailV3({
 
   return (
     <div className="qv3 qv3-detail">
-      <header className="qv3-detail-top">
-        <Link href="/bookclub" aria-label="북클럽 목록으로" className="qv3-icon-btn qv3-icon-btn--ghost">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 6l-6 6 6 6" /></svg>
-        </Link>
-        <SearchPalette variant="icon" triggerClassName="qv3-icon-btn qv3-icon-btn--ghost" />
-        <button type="button" onClick={share} aria-label="공유하기" className="qv3-icon-btn qv3-icon-btn--ghost">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
-        </button>
-        {copied && <span className="qv3-toast" role="status">링크를 복사했습니다.</span>}
-      </header>
+      <Header signedIn={Boolean(viewer)} />
+      {copied && <span className="qv3-toast" role="status">링크를 복사했습니다.</span>}
 
       <main className="qv3-wrap qv3-detail-main">
+        <div className="qv3-detail-bar">
+          <Link href="/bookclub" className="qv3-bar-link">← 북클럽 목록</Link>
+          <button type="button" onClick={share} className="qv3-bar-link">공유하기</button>
+        </div>
         {params.get("invite") === "1" && !past && <p className="qa-invited">친구가 이 북클럽에 초대했어요. 같이 읽어요.</p>}
         <section className="qv3-detail-hero">
           <span className={`qv3-kicker${past ? "" : " qv3-kicker--soon"}`}>

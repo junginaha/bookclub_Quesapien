@@ -2,6 +2,7 @@
 
 import { createServiceClient } from "@/lib/supabase/server";
 import { isRateLimited } from "@/lib/rate-limit";
+import { notifyOwner } from "@/lib/notify";
 import { titleKey } from "@/lib/bookclub/interest";
 import { buildOpenSlug, HOST_SLUG } from "@/lib/bookclub/proposal";
 
@@ -42,6 +43,9 @@ export async function submitProposal(input: {
     if (error) {
       console.error("[proposal] save failed", error.message);
       return { ok: false, error: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    }
+    if ((data as { kind?: string } | null)?.kind !== "duplicate") {
+      notifyOwner(open ? `새 북클럽 개설 신청 · ${title}` : "새 모임장 지원", [`이름: ${name}`, `연락처: ${phone}`, open && `책: ${title}${input.author.trim() ? ` · ${input.author.trim()}` : ""}`, memo]);
     }
     return { ok: true, kind: (data as { kind?: string } | null)?.kind === "duplicate" ? "duplicate" : "joined" };
   } catch {

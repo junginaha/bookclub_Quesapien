@@ -1,4 +1,5 @@
-import { createClient } from "./server";
+import { createClient, createServiceClient } from "./server";
+import { withoutSampleReviews } from "@/lib/samples";
 
 // ─── Questions ────────────────────────────────────────────────
 export async function getQuestions(limit = 20) {
@@ -163,7 +164,7 @@ export async function getArchiveReviews(limit = 60) {
     .eq("is_approved", true)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data ?? []) as {
+  return withoutSampleReviews(data) as {
     id: string; type: string; content: string; author_name: string;
     photo_url: string | null; video_url: string | null; external_url: string | null; attachment_url: string | null; likes: number; created_at: string;
   }[];
@@ -255,7 +256,8 @@ export async function hasUserLikedReview(reviewId: string, userId: string) {
 
 // ─── Profile ───────────────────────────────────────────────────
 export async function getProfile(userId: string) {
-  const supabase = await createClient();
+  // 본인 프로필(전화번호 포함) — 호출부가 로그인한 본인 id만 넘긴다.
+  const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("profiles")
     .select("*")

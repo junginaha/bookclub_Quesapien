@@ -1,25 +1,15 @@
 /* 북클럽 찾기 — 목록 · 내 위치 · 달력 (아날로그 테마) */
 
 .qv3-clubs { min-height: 100vh; display: flex; flex-direction: column; }
-.qv3-clubs-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(244, 239, 229, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--qv-line); }
-.qv3-clubs-top .qv3-icon-btn--ghost { border-color: transparent; background: transparent; box-shadow: none; flex: 0 0 auto; }
+/* 보기 방식 — 목록 · 지도 · 달력 */
+.qv3-views { display: flex; gap: 24px; border-bottom: 1px solid var(--qv-line-2); }
+.qv3 .qv3-view { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 15px; color: var(--qv-muted); }
+.qv3 .qv3-view[aria-selected="true"] { border-bottom-color: var(--qv-navy); color: var(--qv-navy); font-weight: 700; }
 
-/* 코인 탭 3개 */
-.qv3-coins { flex: 1; display: flex; justify-content: center; gap: 8px; }
-.qv3 .qv3-coin--tab { height: 46px; padding: 0 12px; font-size: 13.5px; gap: 6px; flex: 1 1 0; max-width: 120px; white-space: nowrap; }
-.qv3-coin-glyph { font-size: 14px; opacity: 0.9; }
-.qv3 .qv3-coin--off {
-  color: var(--qv-leather); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  background-color: #efe6d6;
-  background-image: radial-gradient(ellipse at 28% 18%, rgba(255, 255, 255, 0.9) 0%, transparent 48%), linear-gradient(180deg, #f6efe2 0%, #e9dfcd 60%, #dccfb8 100%);
-  box-shadow: 0 1px 0 #c9b99f, 0 3px 0 #bfae92, 0 4px 0 #b3a186, 0 8px 12px -6px rgba(72, 52, 34, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-.qv3 .qv3-coin--off::before { border-color: rgba(94, 70, 50, 0.25); }
-.qv3 .qv3-coin--off:active { box-shadow: 0 1px 0 #bfae92, inset 0 2px 4px rgba(72, 52, 34, 0.25); }
-
-.qv3-clubs .qv3-filters { padding: 12px 20px 4px; margin: 0; }
+.qv3-clubs .qv3-filters { flex-wrap: wrap; padding: 14px var(--editorial-gutter) 4px; margin-inline: auto; }
 .qv3-clubs-main { padding-top: 14px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 16px; }
-.qv3-clubs-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; }
+.qv3-clubs-head { display: flex; flex-direction: column; gap: 4px; padding-block: 36px 14px; }
+.qv3-clubs-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .qv3-clubs-title { font-family: var(--qv-serif); font-size: var(--editorial-title); font-weight: 700; letter-spacing: -.055em; display: flex; align-items: baseline; gap: 10px; }
 .qv3-clubs-title span, .qv3-count { font-family: var(--qv-garamond); font-style: italic; font-size: 18px; font-weight: 400; color: var(--qv-brass-deep); }
 .qv3-clubs-head p { font-family: var(--editorial-sans); font-size: .95rem; line-height: 1.65; color: var(--editorial-muted); }
@@ -85,9 +75,6 @@
 .qv3-cal-note { margin-top: 4px; text-align: center; font-family: var(--qv-hand); font-size: 22px; line-height: 1.4; color: #6b6253; }
 
 @media (min-width: 720px) {
-  .qv3-clubs-top { padding: 10px 20px; }
-  .qv3-coins { max-width: 440px; margin: 0 auto; }
-  .qv3-clubs .qv3-filters { padding-inline: 20px; }
   .qv3-map-card { left: auto; right: 24px; bottom: 24px; width: 380px; }
   .qv3-cal { max-width: 560px; padding: 36px 32px 26px; }
 }
@@ -97,23 +84,6 @@
 .qv3-clubs-count {
   font-family: var(--qv-garamond); font-style: italic; font-size: 17px;
   color: var(--qv-brass-deep); margin: 0;
-}
-
-/* ── 좁은 폭에서 머리글이 넘치던 것 ──────────────────────────
-   뒤로(44) + 코인 3개(230) + 검색(44) + 내 북클럽(44) + 여백 = 410px가 필요했다.
-   390px에서 20px 넘쳤다(실측). `.qv3-coins`는 flex:1이지만 코인이
-   `white-space: nowrap`이라 글자 폭 아래로는 줄지 못한다.
-   배치는 그대로 두고 **여백과 글자만** 좁힌다 — 라벨은 끝까지 남긴다
-   (글리프만 남기면 ☰ ◎ ▦의 뜻이 통하지 않는다). */
-@media (max-width: 430px) {
-  .qv3-clubs-top { gap: 4px; padding-inline: 8px; }
-  .qv3-coins { gap: 4px; }
-  .qv3 .qv3-coin--tab { padding: 0 8px; font-size: 12.5px; gap: 4px; }
-  .qv3-coin-glyph { font-size: 13px; }
-}
-@media (max-width: 345px) {
-  .qv3 .qv3-coin--tab { padding: 0 5px; font-size: 11.5px; gap: 3px; }
-  .qv3-coin-glyph { font-size: 12px; }
 }
 
 /* 지난 회차 참석 인원 — 예약 직전 한 줄. 숫자가 0이면 아예 그리지 않는다. */

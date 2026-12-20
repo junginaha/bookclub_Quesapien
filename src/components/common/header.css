@@ -1,0 +1,41 @@
+/* 공통 머리글 — 높이 64px 고정. 화면 본문은 이만큼 내려서 시작한다. */
+.qh { position: fixed; inset: 0 0 auto; z-index: 250; background: #f7f3e8; border-bottom: 1px solid #d8ccb4; color: var(--editorial-ink); font-family: var(--editorial-sans); }
+.qh a, .qh button { color: inherit; text-decoration: none; }
+.qh-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 63px; width: min(calc(100% - 2 * var(--editorial-gutter)), var(--editorial-width)); margin-inline: auto; }
+.qh-brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; }
+.qh-mark { font: 400 26px/1 var(--font-eb-garamond), Georgia, serif; white-space: nowrap; }
+.qh-mark i { font-style: normal; color: var(--editorial-red); }
+.qh-mark b { font-weight: 400; }
+.qh-name { display: grid; font: 700 .95rem/1.2 var(--editorial-serif); letter-spacing: -.02em; white-space: nowrap; }
+.qh-name small { font: 400 .8rem/1.2 var(--font-eb-garamond), Georgia, serif; letter-spacing: .02em; color: #66563e; }
+.qh-nav { display: none; gap: 30px; }
+.qh-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .93rem; }
+.qh-nav a:hover, .qh-nav a[aria-current] { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1.5px; }
+.qh-tools { display: flex; align-items: center; gap: 4px; }
+.qh button.qh-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.qh-tools .qh-account { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #a9a08c; border-radius: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.qh-tools .qh-account:hover { background: #efe7d6; }
+.qh-panel { border-top: 1px solid #e3d9c4; background: #f7f3e8; max-height: calc(100dvh - 64px); overflow-y: auto; box-shadow: 0 18px 30px -22px #33261d66; }
+.qh-panel nav { width: min(calc(100% - 2 * var(--editorial-gutter)), var(--editorial-width)); margin-inline: auto; padding: 10px 0 26px; }
+.qh-main a { display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid #e3d9c4; font: 700 1.1rem/1.4 var(--editorial-serif); }
+.qh-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-top: 14px; }
+.qh-more a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; color: var(--editorial-muted); word-break: keep-all; }
+.qh button.qh-logout { min-height: 46px; margin-top: 8px; padding: 0; border: 0; background: none; font-size: .93rem; color: var(--editorial-muted); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.qh :focus-visible { outline: 2px solid var(--editorial-red); outline-offset: 2px; }
+@media (min-width: 900px) { .qh-nav { display: flex; } .qh-main { display: none; } .qh-more { grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 36px; padding-top: 4px; } }
+@media (max-width: 359px) { .qh-name small { display: none; } .qh-name { font-size: .86rem; } .qh-tools { gap: 0; } }
+
+/* 공통 바닥글 */
+.qf { background: var(--editorial-navy); color: #f4ecda; font-family: var(--editorial-sans); padding: 48px 0 40px; }
+.qf-in { width: min(calc(100% - 2 * var(--editorial-gutter)), var(--editorial-width)); margin-inline: auto; }
+.qf a { color: inherit; text-decoration: none; }
+.qf a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.qf-top { display: grid; gap: 30px; }
+.qf-brand { font: 700 1.1rem/1.5 var(--editorial-serif); }
+.qf-brand p { margin: 4px 0 0; font: 400 .9rem/1.7 var(--editorial-sans); color: #dcd3c4; }
+.qf-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; list-style: none; margin: 0; padding: 0; }
+.qf-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .93rem; }
+.qf-base { margin-top: 30px; padding-top: 18px; border-top: 1px solid #ffffff2e; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; font-size: .84rem; color: #dcd3c4; }
+.qf-base a { display: inline-flex; align-items: center; min-height: 44px; }
+.qf-base .q-biz { flex-basis: 100%; }
+@media (min-width: 760px) { .qf-top { grid-template-columns: 1fr 1.5fr; } .qf-links { grid-template-columns: repeat(3, 1fr); } }

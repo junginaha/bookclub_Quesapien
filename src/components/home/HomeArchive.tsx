@@ -82,7 +82,8 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!content.trim() || content.trim().length > maxLength || sending.current) return;
+    if (sending.current) return;
+    if (!content.trim()) { setSaved(false); setMessage("후기를 적어 주세요."); return; }
     sending.current = true; setBusy(true); setMessage(""); setSaved(false);
     try {
       const client = createClient();
@@ -124,7 +125,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
     )}
     <details ref={composer} className={front.reviewComposer} open={reviewSlug ? true : undefined}>
       <summary>북클럽 후기 쓰기</summary>
-      <form className={styles.form} onSubmit={submit}>
+      <form className={styles.form} onSubmit={submit} noValidate>
         <fieldset disabled={busy}>
           <label>다녀온 모임<select value={selectedSlug} onChange={event => setSelectedSlug(event.target.value)}>
             <option value="">모임 선택 안 함</option>
@@ -157,7 +158,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
             </div>
             <VoiceDictation onText={text => setContent(prev => (prev ? `${prev} ${text}` : text).slice(0, maxLength))} />
           </details>
-          <div className={styles.actions}><button className="q-editorial-cta" type="submit" disabled={busy || !content.trim() || content.trim().length > maxLength}>{busy ? "저장 중…" : "후기 저장"}</button></div>
+          <div className={styles.actions}><button className="q-editorial-cta" type="submit" disabled={busy}>{busy ? "저장 중…" : "후기 저장"}</button></div>
         </fieldset>
         {message && <p role={saved ? "status" : "alert"} className={styles.notice}>{message} {saved && <Link href={isPublic ? "/archive" : "/archive?mine=true"}>저장된 기록 보기</Link>}</p>}
       </form>
