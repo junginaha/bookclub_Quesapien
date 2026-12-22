@@ -36,3 +36,7 @@
 .quote cite{font-style:normal;font-size:14px;color:var(--qv-muted);}
 .application{scroll-margin-top:100px;border-top:1px solid var(--qv-line);padding-top:4px;}
 @media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr);}.card{padding:17px;}.rows>div{grid-template-columns:64px minmax(0,1fr);gap:8px;}.facts{gap:5px;}.heroCta{width:100%;}}
+
+/* Preserve readable contrast against the cream recruitment CTA despite the shared link theme. */
+.page .hero a.heroCta { color: #242453 !important; }
+.page .hero a.heroCta:focus-visible { outline: 2px solid #f2d5a1; outline-offset: 4px; }
