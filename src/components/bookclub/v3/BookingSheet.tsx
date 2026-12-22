@@ -55,6 +55,7 @@ export default function BookingSheet({
   open,
   onClose,
   onBooked,
+  demoDone,
 }: {
   session: BookClubSession;
   viewer: Viewer;
@@ -63,6 +64,8 @@ export default function BookingSheet({
   open: boolean;
   onClose: () => void;
   onBooked?: () => void;
+  /** 미리보기 전용 — 완료 화면을 바로 보여준다. */
+  demoDone?: Done;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const nameId = useId();
@@ -84,7 +87,7 @@ export default function BookingSheet({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payNote, setPayNote] = useState<string | null>(null);
-  const [done, setDone] = useState<Done | null>(null);
+  const [done, setDone] = useState<Done | null>(demoDone ?? null);
 
   const fee = session.fee;
   const feeText = session.feeLabelOverride ?? feeLabel(fee);
