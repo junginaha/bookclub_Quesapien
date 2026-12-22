@@ -16,11 +16,11 @@ const NAV = [
   { href: "/archive", label: "아카이빙" },
   ...(GIANTS_ENABLED ? [{ href: "/giants", label: "거인의 어깨" }] : []),
   { href: "/guide", label: "처음 오시는 분께" },
+  { href: "/host", label: "파트너 모집" },
 ];
 const MORE = [
   { href: "/find", label: "내게 맞는 북클럽 찾기" },
   { href: "/reading", label: "나의 독서 기록" },
-  { href: "/host", label: "파트너 모집" },
   { href: "/open", label: "북클럽 개설 신청하기" },
 ];
 
