@@ -11,6 +11,7 @@ import InviteButton from "@/components/actions/InviteButton";
 import { applyToBookClub } from "@/lib/actions/bookclub";
 import { consentRecord } from "@/lib/bookclub/terms";
 import { PAYAPP_SCRIPT, startPayment } from "@/lib/bookclub/pay";
+import { formatDeadline, HOLD_HOURS } from "@/lib/bookclub/hold";
 import type { Viewer } from "@/lib/viewer";
 import { DoodleFace } from "@/components/common/Doodle";
 
@@ -24,7 +25,13 @@ function invited() {
   try { return sessionStorage.getItem("qs_invited") === "1"; } catch { return false; }
 }
 
-type Done = { kind: "confirmed" | "just_filled_waitlisted" | "duplicate" };
+type Done = {
+  kind: "confirmed" | "pending" | "just_filled_waitlisted" | "duplicate";
+  /** 결제 대기 자리의 기한 — pending, 또는 결제 대기 중에 다시 예약한 경우. */
+  holdExpiresAt?: string;
+  /** 이미 결제까지 마친 예약을 다시 누른 경우 — 결제 버튼을 감춘다. */
+  paid?: boolean;
+};
 
 function icsFor(s: BookClubSession) {
   const fmt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -110,7 +117,7 @@ export default function BookingSheet({
     try {
       const res = await applyToBookClub({ clubSlug: session.slug, name, phone, email: viewer.email, note: consentRecord({ fee }) + (invited() ? " · 친구 초대" : ""), website });
       if (!res.ok) { setError(res.error); return; }
-      setDone({ kind: res.kind });
+      setDone({ kind: res.kind, holdExpiresAt: "holdExpiresAt" in res ? res.holdExpiresAt : undefined, paid: "paid" in res ? res.paid : undefined });
       onBooked?.();
     } catch {
       setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
@@ -130,7 +137,9 @@ export default function BookingSheet({
   const cardNo = cardDate.replace(/-/g, "");
   const stampDate = cardDate.replace(/-/g, ".");
   const waitlisted = done?.kind === "just_filled_waitlisted";
-  const stampLabel = waitlisted ? "대기 접수" : "예약 완료";
+  const holding = Boolean(done?.holdExpiresAt);
+  const deadline = done?.holdExpiresAt ? formatDeadline(done.holdExpiresAt) : "";
+  const stampLabel = waitlisted ? "대기 접수" : holding ? "자리 확보" : "예약 완료";
   const place = session.venue.nearestStation || session.venue.address || session.venue.detail || "자세한 위치는 모임 전에 안내드려요";
 
   return (
@@ -148,13 +157,25 @@ export default function BookingSheet({
                 <p>책을 다 읽지 않으셔도 됩니다.<br />질문 하나만 가지고 오세요.</p>
               </>
             )}
+            {done.kind === "pending" && (
+              <>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />자리를 잡아 두었어요.</h2>
+                <p>{deadline}까지 참여비를 결제하시면<br />{when} 예약이 확정돼요.</p>
+              </>
+            )}
             {done.kind === "just_filled_waitlisted" && (
               <>
                 <h2 id="qv3-sheet-title">{firstName}님, 방금 자리가 다 차서<br />대기로 모셨어요.</h2>
                 <p>자리가 나는 대로 가장 먼저 알려드릴게요.</p>
               </>
             )}
-            {done.kind === "duplicate" && (
+            {done.kind === "duplicate" && holding && (
+              <>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />이미 자리를 잡아 두셨어요.</h2>
+                <p>{deadline}까지 결제하시면 예약이 확정돼요.</p>
+              </>
+            )}
+            {done.kind === "duplicate" && !holding && (
               <>
                 <h2 id="qv3-sheet-title">{firstName}님,<br />이미 예약돼 있어요.</h2>
                 <p>{when}에 뵙겠습니다. 두 번 예약하신 마음, 잘 받았어요.</p>
@@ -192,15 +213,16 @@ export default function BookingSheet({
             </div>
           </div>
           <div className="qv3-done-actions">
-            {fee > 0 && done.kind !== "just_filled_waitlisted" && (
+            {fee > 0 && done.kind !== "just_filled_waitlisted" && !done.paid && (
               <>
                 <Script src={PAYAPP_SCRIPT} strategy="afterInteractive" />
                 <button type="button" className="qv3-done-primary" onClick={pay}>참여비 {fee.toLocaleString("ko-KR")}원 결제하기</button>
                 {payNote && <small className="qv3-done-note" role="status">{payNote}</small>}
-                <small className="qv3-done-note">카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체 · 결제 전까지 자리는 임시로 잡아둬요</small>
+                <small className="qv3-done-note">카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체</small>
+                {holding && <small className="qv3-done-note">기한까지 결제가 없으면 자리는 기다리는 분께 넘어가요. 내 북클럽에서도 결제할 수 있어요.</small>}
               </>
             )}
-            {fee <= 0 || done.kind === "just_filled_waitlisted" ? (
+            {fee <= 0 || done.kind === "just_filled_waitlisted" || done.paid ? (
               <a className="qv3-done-primary" href={icsFor(session)} download={`${session.slug}.ics`}>캘린더에 추가</a>
             ) : (
               <a className="qv3-done-secondary" href={icsFor(session)} download={`${session.slug}.ics`}>캘린더에 추가</a>
@@ -252,10 +274,10 @@ export default function BookingSheet({
             <p className="qv3-sheet-norm lp-hand">지난 북클럽에는 {attendedBefore}분이 오셨어요.</p>
           )}
           <button type="submit" className="qv3-cta" disabled={submitting}>
-            {submitting ? "확인 중…" : left > 0 ? "예약 완료" : "대기 신청"}
+            {submitting ? "확인 중…" : left > 0 ? (fee > 0 ? "예약하고 결제하기" : "예약 완료") : "대기 신청"}
           </button>
           {error && <p className="qv3-error" role="alert">{error}</p>}
-          <p className="qv3-sheet-foot">{fee > 0 ? "예약 후 결제로 이어져요. 못 오시게 되면 미리 알려주세요" : "못 오시게 되면 미리 알려주세요. 다음에 또 뵈어요"}</p>
+          <p className="qv3-sheet-foot">{fee > 0 ? `결제하시면 예약이 확정돼요. 자리는 ${HOLD_HOURS}시간 동안 잡아 둬요` : "못 오시게 되면 미리 알려주세요. 다음에 또 뵈어요"}</p>
           <button type="button" className="qv3-sheet-cancel" onClick={onClose}>조금 더 생각해볼게요</button>
         </form>
       )}

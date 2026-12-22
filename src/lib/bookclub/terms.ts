@@ -10,7 +10,7 @@
  */
 
 /** 약관 시행일. `/terms` 화면 표기와 기록이 어긋날 수 없도록 한 곳에서 읽는다. */
-export const TERMS_VERSION = "2026-10-29";
+export const TERMS_VERSION = "2026-12-23";
 
 /** 동의 시각을 KST로 — 서버가 어느 지역에서 돌든 기록은 한국 시간이다. */
 function kstStamp(at: Date): string {

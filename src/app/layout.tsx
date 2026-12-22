@@ -66,6 +66,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <JsonLd data={orgSchema()} />
       <JsonLd data={websiteSchema()} />
       <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}` }} />
+      {/* 방문 통계 — Vercel Web Analytics(무료, 쿠키 없음). 패키지 없이 Vercel이 제공하는 스크립트를 쓴다.
+          대시보드에서 Analytics를 켜야 수집된다. 운영 주소에서만 불러온다. */}
+      {process.env.VERCEL_ENV === "production" && (
+        <>
+          <script dangerouslySetInnerHTML={{ __html: `window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};` }} />
+          <script defer src="/_vercel/insights/script.js" />
+        </>
+      )}
       <NavProgress />
       <KeycapSound />
       <AuthProvider>{children}</AuthProvider>

@@ -3,6 +3,7 @@ import { businessLines } from "@/lib/business";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { buildMetadata } from "@/lib/metadata";
+import { TERMS_VERSION } from "@/lib/bookclub/terms";
 
 export const metadata: Metadata = buildMetadata({
   title: "이용약관 · 환불 규정",
@@ -26,7 +27,7 @@ export default function TermsPage() {
           이용약관
         </h1>
         <p style={{ fontSize: 13.5, color: "var(--muted)", marginBottom: 40 }}>
-          시행일: 2026년 10월 17일
+          시행일: {(() => { const [y, m, d] = TERMS_VERSION.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; })()}
         </p>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 28, fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.8 }}>
@@ -44,7 +45,7 @@ export default function TermsPage() {
           </div>
           <div id="refund">
             <h2 style={h2}>4. 참여비 결제 및 취소·환불 규정</h2>
-            <p style={{ marginBottom: 8 }}>참여 신청 후 결제가 확인되면 참여가 확정됩니다. 취소는 문의 메일(junginaha@qsapiens.com)로 요청해 주시고, 환불은 요청일 기준으로 처리합니다.</p>
+            <p style={{ marginBottom: 8 }}>참여 신청 후 결제가 확인되면 참여가 확정됩니다. 신청 후 24시간(모임이 그보다 먼저 시작하면 시작 전)까지 결제가 없으면 신청은 자동으로 취소되고, 자리는 다음 분께 돌아갑니다. 취소는 내 북클럽에서 직접 하시거나 문의 메일(junginaha@qsapiens.com)로 요청해 주시고, 환불은 요청일 기준으로 처리합니다.</p>
             <p style={{ marginBottom: 8 }}>결제일부터 7일 이내에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조에 따라 청약을 철회하고 전액을 돌려받을 수 있습니다. 다만 그 기간 중이라도 모임이 이미 시작된 뒤에는 같은 조 제2항에 따라 청약철회가 제한됩니다.</p>
             <p style={{ marginBottom: 8 }}>청약철회 기간이 지난 뒤의 취소는 공정거래위원회 「소비자분쟁해결기준」의 공연업 기준에 따라 아래와 같이 환급합니다.</p>
             <ul style={{ display: "flex", flexDirection: "column", gap: 4 }}>

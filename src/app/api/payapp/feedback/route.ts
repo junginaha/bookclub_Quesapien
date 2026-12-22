@@ -19,6 +19,7 @@
 import { createHash } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/bookclub/data";
+import { notifyOwner } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -71,18 +72,50 @@ export async function POST(req: Request) {
     console.error("[payapp] 신청을 특정할 수 없음", { slug, mul_no: f.mul_no });
     return OK();
   }
-  // 금액 일치 — 결제창에 넣은 값은 세션의 참가비다.
+  const state = (f.pay_state ?? "").trim();
+  // 금액 일치 — 결제창에 넣은 값은 세션의 참가비다. 결제완료(4)만 본다.
+  // 취소 통보는 금액 칸에 무엇이 오는지 매뉴얼에 정해져 있지 않아 막지 않는다(해시로 이미 확인됨).
   const price = Number(digits(f.price ?? ""));
-  if (!Number.isFinite(price) || price !== session.fee) {
+  if (state === "4" && (!Number.isFinite(price) || price !== session.fee)) {
     console.error("[payapp] 금액 불일치", { slug, price, fee: session.fee, mul_no: f.mul_no });
+    notifyOwner(`결제 금액 확인 필요 · ${session.bookTitle}`, [`결제 금액: ${price}원 (참여비 ${session.fee}원)`, `연락처: ${phone}`, `결제번호: ${f.mul_no ?? ""}`]);
     return OK();
   }
 
   // ── 기록 ────────────────────────────────────────────────
-  const state = (f.pay_state ?? "").trim();
-  const paid = state === "4"; // 결제완료만 '냈다'로 본다. 10(입금대기)은 아직 아니다.
   try {
     const db = createServiceClient();
+    // 034: 결제 대기 → 확정, 늦은 결제·환불까지 한 번에 처리한다.
+    const rpc = await db.rpc("record_bookclub_payment", {
+      p_club_slug: session.slug,
+      p_phone: phone,
+      p_capacity: session.capacity,
+      p_mul_no: f.mul_no ?? null,
+      p_state: state,
+    });
+
+    if (!rpc.error) {
+      const kind = (rpc.data as { kind?: string } | null)?.kind ?? "";
+      const lines = [`모임: ${session.bookTitle}`, `연락처: ${phone}`, `결제번호: ${f.mul_no ?? ""}`];
+      if (kind === "confirmed" || kind === "revived" || kind === "paid") notifyOwner(`결제 완료 · ${session.bookTitle}`, lines);
+      if (kind === "paid_no_seat") notifyOwner(`환불 필요: 기한 뒤 결제, 자리 없음 · ${session.bookTitle}`, lines);
+      if (kind === "paid_canceled") notifyOwner(`환불 필요: 취소한 신청에 결제 · ${session.bookTitle}`, lines);
+      if (kind === "refunded" || kind === "partial_refund") notifyOwner(`환불 기록 · ${session.bookTitle}`, [...lines, kind === "refunded" ? "전액 취소" : "부분 취소"]);
+      if (kind === "not_found") {
+        console.error("[payapp] 신청을 찾지 못함", { slug, mul_no: f.mul_no, state });
+        if (state === "4") notifyOwner(`결제 확인 필요: 신청 없음 · ${session.bookTitle}`, lines);
+      }
+      return OK();
+    }
+
+    const missingFn = rpc.error.code === "PGRST202" || /record_bookclub_payment/.test(rpc.error.message ?? "");
+    if (!missingFn) {
+      console.error("[payapp] 기록 실패 — 재시도 요청", { mul_no: f.mul_no, code: rpc.error.code });
+      return RETRY();
+    }
+
+    // 034가 아직 없는 DB — 예전처럼 결제 사실만 남긴다(026).
+    const paid = state === "4"; // 결제완료만 '냈다'로 본다. 10(입금대기)은 아직 아니다.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (db as any)
       .from("bookclub_applications")
@@ -92,10 +125,10 @@ export async function POST(req: Request) {
         payment_state: state || null,
       })
       .eq("club_slug", session.slug)
-      .eq("phone", phone);
+      .eq("phone", phone)
+      .eq("status", "confirmed");
 
     if (error) {
-      // 컬럼이 아직 없는 경우(026 미적용)는 재시도해도 달라지지 않는다.
       const code = (error as { code?: string }).code;
       if (code === "PGRST204" || code === "42703") {
         console.error("[payapp] 026 마이그레이션 미적용 — 결제 기록 칸이 없습니다.", { mul_no: f.mul_no, state });

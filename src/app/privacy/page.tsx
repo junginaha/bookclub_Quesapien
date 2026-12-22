@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             <p style={{ marginBottom: 8 }}>제3자에게 판매·제공하지 않습니다. 아래 업체에 처리를 맡기며, 일부는 해외 서버에 저장됩니다.</p>
             <ul>
               <li style={li}>Supabase — 회원·신청 정보 저장</li>
-              <li style={li}>Vercel — 웹사이트 호스팅</li>
+              <li style={li}>Vercel — 웹사이트 호스팅, 방문 통계(쿠키 없이 페이지 조회 수만 셉니다)</li>
               <li style={li}>페이앱 — 참여비 결제</li>
               <li style={li}>Sentry — 오류 기록</li>
               <li style={li}>카카오 · Google — 소셜 로그인</li>

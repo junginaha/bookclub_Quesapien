@@ -13,6 +13,7 @@ import { PAYAPP_SCRIPT, startPayment } from "@/lib/bookclub/pay";
 import { DoodleBook } from "@/components/common/Doodle";
 import InviteButton from "@/components/actions/InviteButton";
 import { parseProposal } from "@/lib/bookclub/proposal";
+import { formatDeadline } from "@/lib/bookclub/hold";
 import "@/components/home/v3/home-v3.css";
 import "./clubs-v3.css";
 import "./detail-v3.css";
@@ -51,14 +52,14 @@ export default function MyClubsV3({
   // 참여비가 남은 예약 — 유료 모임인데 결제 기록이 없는 경우.
   // paid === undefined는 "모른다"(026 미적용)이므로 결제할 수 있게 두되 문구로 밝힌다.
   const unpaid = ({ r, s }: { r: MyReservation; s: BookClubSession }) =>
-    r.kind === "confirmed" && (s.fee ?? 0) > 0 && r.paid !== true;
+    (r.kind === "confirmed" || r.kind === "pending") && (s.fee ?? 0) > 0 && r.paid !== true;
   const needsPayScript = upcoming.some(unpaid);
 
   function cancel(slug: string) {
     start(async () => {
       const res = await cancelMyReservation(slug);
       setConfirmSlug(null);
-      setMsg(res.ok ? "예약을 취소했습니다. 다음에 또 뵈어요." : res.error);
+      setMsg(res.ok ? (res.refunding ? "예약을 취소했습니다. 환불은 확인 후 결제하신 수단으로 돌려드려요." : "예약을 취소했습니다. 다음에 또 뵈어요.") : res.error);
       if (res.ok) router.refresh();
     });
   }
@@ -92,7 +93,7 @@ export default function MyClubsV3({
             <div className="qv3-my-list">
               {upcoming.map(({ r, s }) => (
                 <article key={r.slug} className="qv3-card">
-                  <span className={`qv3-chip ${r.kind === "confirmed" ? "qv3-chip--sage" : ""}`}>{r.kind === "confirmed" ? "예약 완료" : "대기 중"}</span>
+                  <span className={`qv3-chip ${r.kind === "confirmed" ? "qv3-chip--sage" : ""}`}>{r.kind === "confirmed" ? "예약 완료" : r.kind === "pending" ? "결제 대기" : "대기 중"}</span>
                   <Link href={`/bookclub/${s.slug}`} className="qv3-q">{s.leadQuestion || s.title}</Link>
                   <span className="qv3-book">{s.bookTitle} · {s.author}</span>
                   <span className="qv3-meta">
@@ -107,6 +108,9 @@ export default function MyClubsV3({
                         <button type="button" className="qv3-btn qv3-my-pay-btn" onClick={() => startPayment(s, phone)}>
                           참여비 {(s.fee ?? 0).toLocaleString("ko-KR")}원 결제하기
                         </button>
+                        {r.kind === "pending" && r.holdExpiresAt && (
+                          <p className="qv3-my-pay-note">{formatDeadline(r.holdExpiresAt)}까지 결제하시면 예약이 확정돼요. 그때까지 결제가 없으면 자리는 기다리는 분께 넘어가요.</p>
+                        )}
                         <small className="qv3-my-pay-note">
                           카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체
                           {r.paid === undefined ? " · 이미 결제하셨다면 누르지 않아도 돼요" : ""}
@@ -118,10 +122,10 @@ export default function MyClubsV3({
                     <p className="qv3-my-pay-note">참여비 결제가 확인됐어요.</p>
                   )}
                   {r.kind === "confirmed" && <InviteButton session={s} className="qv3-btn">친구 초대하기</InviteButton>}
-                  {r.kind === "confirmed" && (
+                  {(r.kind === "confirmed" || r.kind === "pending") && (
                     confirmSlug === s.slug ? (
                       <div className="qv3-my-confirm">
-                        <span>예약을 취소할까요? 자리는 기다리는 분께 넘어갑니다.</span>
+                        <span>{r.paid === true ? "예약을 취소할까요? 참여비는 환불 규정에 따라 결제하신 수단으로 돌려드려요." : "예약을 취소할까요? 자리는 기다리는 분께 넘어갑니다."}</span>
                         <div>
                           <button type="button" className="qv3-btn" disabled={pending} onClick={() => cancel(s.slug)}>{pending ? "처리 중…" : "네, 취소할게요"}</button>
                           <button type="button" className="qv3-link-btn" onClick={() => setConfirmSlug(null)}>아니요</button>
