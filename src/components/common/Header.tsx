@@ -20,7 +20,7 @@ const NAV = [
 const MORE = [
   { href: "/find", label: "내게 맞는 북클럽 찾기" },
   { href: "/reading", label: "나의 독서 기록" },
-  { href: "/host", label: "모임장 지원하기" },
+  { href: "/host", label: "파트너 모집" },
   { href: "/open", label: "북클럽 개설 신청하기" },
 ];
 

@@ -16,9 +16,9 @@ const OPTIONS = {
 /** 답변은 기존 memo 칸(500자)에 함께 담긴다 — 고른 항목 자리를 남겨 둔다. */
 const TALK_MAX = 300;
 
-export default function ProposalForm({ kind, name = "", phone = "", foundingPartner = false }: { kind: "host" | "open"; name?: string; phone?: string; foundingPartner?: boolean }) {
+export default function ProposalForm({ kind, name = "", phone = "", partnerRecruitment = false }: { kind: "host" | "open"; name?: string; phone?: string; partnerRecruitment?: boolean }) {
   const id = useId();
-  const partner = kind === "host" && foundingPartner;
+  const partner = kind === "host" && partnerRecruitment;
   const [commitment, setCommitment] = useState(false);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -40,7 +40,7 @@ export default function ProposalForm({ kind, name = "", phone = "", foundingPart
     setSubmitting(true);
     setError(null);
     try {
-      const res = await submitProposal({ kind, title, author, extra, picked, ...values, memo: partner ? `창립 파트너 운영 원칙 확인\n${values.memo.trim()}` : values.memo, website });
+      const res = await submitProposal({ kind, title, author, extra, picked, ...values, memo: partner ? `파트너 운영 원칙 확인\n${values.memo.trim()}` : values.memo, website });
       if (!res.ok) { setError(res.error); return; }
       setDone(res.kind);
     } catch {
@@ -53,7 +53,7 @@ export default function ProposalForm({ kind, name = "", phone = "", foundingPart
   if (done) {
     return (
       <div className="qa-done" role="status">
-        <h2>{kind === "host" ? (partner ? "창립 파트너 지원을 받았어요." : "모임장 지원을 받았어요.") : `『${title.trim()}』 개설 신청을 받았어요.`}</h2>
+        <h2>{kind === "host" ? (partner ? "파트너 지원을 받았어요." : "모임장 지원을 받았어요.") : `『${title.trim()}』 개설 신청을 받았어요.`}</h2>
         <p>{done === "duplicate" ? "이전에 보내신 내용을 새로 고쳤습니다. " : ""}읽어 보고 남겨주신 방법으로 연락드릴게요.</p>
         <Link className="qv3-guide-cta" href="/bookclub">열리는 북클럽 보기</Link>
       </div>
@@ -89,7 +89,7 @@ export default function ProposalForm({ kind, name = "", phone = "", foundingPart
       </div>
       <InterestFields values={values} onChange={setValues} memoMax={partner ? 270 : TALK_MAX}
         memoLabel={kind === "host" ? (partner ? "지원 동기 · 희망 지역 · 모임 주제 (필수)" : "어떤 모임을 이끌고 싶으세요? (선택)") : "이 책으로 나누고 싶은 이야기 (선택)"}
-        purpose={kind === "host" ? (partner ? "창립 파트너 지원 확인과 연락" : "모임장 지원 확인과 연락") : "북클럽 개설 확인과 연락"} />
+        purpose={kind === "host" ? (partner ? "파트너 지원 확인과 연락" : "모임장 지원 확인과 연락") : "북클럽 개설 확인과 연락"} />
       {partner && (
         <label className="qif-consent" htmlFor={`${id}-commitment`}>
           <input id={`${id}-commitment`} type="checkbox" checked={commitment} onChange={(e) => setCommitment(e.target.checked)} required />
@@ -99,7 +99,7 @@ export default function ProposalForm({ kind, name = "", phone = "", foundingPart
       <input type="text" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {error && <p className="qif-error" role="alert">{error}</p>}
       <button type="submit" className="qif-submit" disabled={submitting}>
-        {submitting ? "보내는 중…" : kind === "host" ? (partner ? "창립 파트너 지원하기" : "모임장 지원하기") : "개설 신청하기"}
+        {submitting ? "보내는 중…" : kind === "host" ? (partner ? "파트너 지원하기" : "모임장 지원하기") : "개설 신청하기"}
       </button>
     </form>
   );

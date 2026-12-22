@@ -6,10 +6,10 @@ import { getViewer } from "@/lib/viewer";
 import styles from "./partner.module.css";
 
 export const metadata: Metadata = buildMetadata({
-  title: "창립 파트너 모집 | 북클럽 모임장 지원",
-  description: "좋아하는 책과 질문으로 나만의 북클럽을 열어 보세요. 질문하는 사람들 Qsapiens 창립 파트너의 자격, 운영 원칙, 지원 혜택과 신청 방법을 안내합니다.",
+  title: "파트너 모집 | 북클럽 모임장 지원",
+  description: "좋아하는 책과 질문으로 나만의 북클럽을 열어 보세요. 질문하는 사람들 Qsapiens 파트너의 자격, 운영 원칙, 지원 혜택과 신청 방법을 안내합니다.",
   path: "/host",
-  keywords: ["창립 파트너", "북클럽 모임장", "독서모임 운영", "독서모임 리더", "북클럽 개설", "Qsapiens"],
+  keywords: ["파트너", "북클럽 모임장", "독서모임 운영", "독서모임 리더", "북클럽 개설", "Qsapiens"],
 });
 export const dynamic = "force-dynamic";
 
@@ -55,13 +55,13 @@ const questions = [
 export default async function HostPage() {
   const viewer = await getViewer();
   return (
-    <ActionPage title="Qsapiens 창립 파트너 모집" lead="책을 사랑하고 사람을 존중하며, 자신이 시작한 모임을 책임질 Qsapiens 창립 파트너를 찾습니다." path="/host">
+    <ActionPage title="Qsapiens 파트너 모집" lead="책을 사랑하고 사람을 존중하며, 자신이 시작한 모임을 책임질 Qsapiens 파트너를 찾습니다." path="/host">
       <div className={styles.page}>
         <div className={styles.hero}>
-          <span className={styles.kicker}>QSAPIENS · FOUNDING PARTNERS</span>
+          <span className={styles.kicker}>QSAPIENS · PARTNERS</span>
           <h2>당신의 질문에서, 새로운 북클럽이 시작됩니다.</h2>
           <p>말을 잘하거나 책에 관한 전문가일 필요는 없습니다. 완벽한 리더보다 경청할 줄 알고, 함께 배우며, 약속을 지키는 사람을 기다립니다.</p>
-          <a className={styles.heroCta} href="#partner-apply">창립 파트너 지원하기</a>
+          <a className={styles.heroCta} href="#partner-apply">파트너 지원하기</a>
           <div className={styles.facts}>
             <div><strong>월 1회</strong><span>정기 모임</span></div>
             <div><strong>4개월</strong><span>최소 한 시즌</span></div>
@@ -122,9 +122,9 @@ export default async function HostPage() {
         </blockquote>
 
         <section id="partner-apply" className={styles.application} aria-labelledby="partner-apply-heading">
-          <h2 id="partner-apply-heading">창립 파트너 지원서</h2>
+          <h2 id="partner-apply-heading">파트너 지원서</h2>
           <p>어떤 모임을 만들고 싶은지 들려주세요. 지원서를 검토한 후 남겨주신 연락처로 개별 안내하겠습니다.</p>
-          <ProposalForm kind="host" name={viewer?.name} phone={viewer?.phone} foundingPartner />
+          <ProposalForm kind="host" name={viewer?.name} phone={viewer?.phone} partnerRecruitment />
         </section>
       </div>
     </ActionPage>
