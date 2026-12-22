@@ -26,8 +26,9 @@ export function formatDeadline(iso: string): string {
   }).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const minute = get("minute");
-  // 오전 12시·오후 12시는 헷갈리므로 '밤 12시'·'낮 12시'로 쓴다.
-  const period = get("hour") === "12" ? (get("dayPeriod") === "오전" ? "밤" : "낮") : get("dayPeriod");
-  const time = `${period} ${get("hour")}시${minute && minute !== "00" ? ` ${Number(minute)}분` : ""}`;
+  // 오전 12시·오후 12시는 헷갈리므로 '0시'·'낮 12시'로 쓴다.
+  const midnight = get("hour") === "12" && get("dayPeriod") === "오전";
+  const period = midnight ? "" : get("hour") === "12" ? "낮 " : `${get("dayPeriod")} `;
+  const time = `${period}${midnight ? "0" : get("hour")}시${minute && minute !== "00" ? ` ${Number(minute)}분` : ""}`;
   return `${get("month")} ${get("day")}일(${get("weekday")}) ${time}`;
 }
