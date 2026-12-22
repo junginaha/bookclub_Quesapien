@@ -753,3 +753,15 @@ RLS 펜테스트)을 먼저 통과시키는 것을 권장한다.
 - `HomeFront.tsx` + `home-front.module.css`. 원칙: 책은 홈에서 한 번씩만, 채운 버튼은 '참여 신청' 하나, 글꼴은 명조·고딕 둘. 달력의 모임 날짜를 누르면 그 모임으로 바로 간다.
 - 옛 `CommunityHero`·`CommunityActions`·`MiniBookSpread` 등은 파일만 남기고 홈에서 뺐다. 앵커 `#calendar #books #talks #upcoming #testify #encore #recommend` 유지.
 - 같은 날 운영 DB에 026(결제 기록 칸)·032(독서 기록)·033(가입·회원 정보)을 Supabase 커넥터로 적용했다. 이메일 없는 가입·독서 기록 저장·전화번호 차단을 되돌리는 트랜잭션으로 시험해 통과. 남은 설정: Vercel의 PAYAPP_* 4개와 RESEND_API_KEY.
+
+### 2026-12-23 — 결제해야 확정 · 24시간 미결제 시 자리 반납 · 결제·취소·환불 관리 (feat/pay-to-confirm)
+- 운영자: "qsapiens.com 업데이트" — 12/22 실서비스 4단계 계획 중 1단계.
+- **DB 034** `034_bookclub_pay_to_confirm.sql`: 상태에 `pending` 추가, `fee·hold_expires_at·canceled_at·cancel_reason·refund_state·refund_amount·refunded_at·admin_memo` + 027 출석 칸(운영 DB에 빠져 있었음). 살아 있는 신청 유니크 인덱스를 pending까지 넓힘. 함수: `apply_to_bookclub_v2`(유료면 pending, 무료면 confirmed), `bookclub_taken_seats`(확정 + 기한 남은 pending), `release_unpaid_bookclub_holds`, `record_bookclub_payment`(결제완료→확정, 기한 뒤 결제는 자리 있으면 재확정·없으면 환불 필요, 9·64 전액 취소=환불 완료, 70·71 부분취소). 로그인 실패 표 `auth_failures`(개인정보 없음). 기존 `apply_to_bookclub`(021)은 남겨 두어 배포 순서와 무관하게 신청이 끊기지 않는다. 기존 행은 바꾸지 않는다(옛 확정 예약은 그대로 확정, 관리 화면 '결제 확인 전 확정 예약'에 나온다).
+- **자리 반납은 크론 없이**: 정원 계산이 만료된 pending을 세지 않으므로 기한이 지나는 순간 자리가 빈다. 상태 정리는 신청·결제 통보·관리 화면 열 때 `release_unpaid_bookclub_holds`가 한다.
+- **화면**: 예약 시트 완료 화면(자리 확보·결제 기한), 내 북클럽(결제 대기·기한·결제 버튼, 결제한 예약 취소 시 '환불 필요'로 남김), `/admin/bookclub` 상단 '결제·취소·환불'(결제 대기 → 결제 확인/24시간 연장/취소, 환불 필요 → 약관 기준 금액 `refund.ts` + 환불 완료 기록, 최근 취소·환불 기록), 신청자 표에 상태·취소·운영 메모. 출석 버튼은 034 적용 후 동작.
+- **약관**: 24시간 미결제 자동 취소 문장 추가, 시행일을 `TERMS_VERSION`에서 읽게 함. 개인정보처리방침 Vercel 줄에 방문 통계 표기.
+- **로그인 실패(12/20 네 건, "[auth/callback] no code null")**: 서버 기록에 사유가 없었다. Supabase가 공급자 오류를 주소의 `#` 뒤에 붙여 보내면 서버가 볼 수 없다. 세 건은 033(이메일 없는 카카오 가입 수정, 12/20 20:33 UTC 적용) 전이라 그 오류였을 가능성이 크고(추정, 당시 인증 기록은 보존 기간 1일이 지나 확인 불가), 한 건은 적용 뒤 카카오 동의 화면에서 끝나지 않은 흐름. 이제 `/login`이 `#` 뒤 사유를 읽어 알맞은 안내를 보여 주고 `/api/auth/failure`로 `auth_failures`에 남긴다. 관리 화면에서 최근 14일 실패를 본다.
+- **방문 통계**: Vercel Web Analytics 스크립트(패키지 없이 `/_vercel/insights/script.js`, 운영 주소에서만). 대시보드에서 Analytics를 켜야 수집된다.
+- **보안 경고**: `spatial_ref_sys`(RLS 꺼짐, anon 쓰기 권한까지 있음)·`st_estimatedextent`는 PostGIS 소유(supabase_admin)라 postgres 권한으로 REVOKE가 먹지 않는다. 앱 화면은 PostGIS를 쓰지 않는다(`/api/book-clubs/nearby`만, 화면에서 부르는 곳 없음). 완전히 없애려면 PostGIS 제거(운영자 결정 필요). 우리 함수 세 개의 search_path는 034에서 고정.
+- 검증: 로컬 Postgres 16에서 021→026→034(두 번 실행) 후 22개 시나리오(결제 대기·중복·정원 초과 대기·결제 확정·재통보·기한 만료·늦은 결제 재확정/환불 필요·전액/부분 취소·재신청·무료 모임·옛 예약 결제). 환불 계산 7개 경우. Vercel 미리보기 빌드(타입 검사 포함) 통과.
+- 남은 설정: Vercel `PAYAPP_*` 4개·`RESEND_API_KEY`, Analytics 켜기. 실제 결제·환불 1회 시험은 값이 들어온 뒤.
