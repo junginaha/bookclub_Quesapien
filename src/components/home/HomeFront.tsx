@@ -32,7 +32,10 @@ export default function HomeFront({ sessions, signedIn }: { sessions: BookClubSe
         <div className={s.intro}>
           <h1 id="home-title">책 이야기만<br />하려고 <em>했는데요.</em></h1>
           <p>같은 책을 읽고도 이렇게 다를 줄이야.<br />책 한 권과 질문 하나를 사이에 두고,<br />두 시간쯤 이야기합니다.</p>
-          <Link className={s.link} href="/guide">첫 모임 안내</Link>
+          <div className={s.heroLinks}>
+            <Link className={s.link} href="/guide">첫 모임 안내</Link>
+            <Link className={s.partnerLink} href="/host">파트너 모집</Link>
+          </div>
         </div>
         {next && (
           <article className={s.next} aria-labelledby="next-book">
@@ -142,7 +145,7 @@ export function HomeLinks({ sessions, reviewOpen }: { sessions: BookClubSession[
         <ul>
           <li><Link href="/find">내게 맞는 북클럽 찾기</Link></li>
           <li><InviteButton session={open}>친구 초대하기</InviteButton></li>
-          <li><Link href="/host">모임장 지원하기</Link></li>
+          <li><Link href="/host">파트너 모집</Link></li>
           <li><Link href="/open">새로운 북클럽 개설 신청하기</Link></li>
         </ul>
       </div>

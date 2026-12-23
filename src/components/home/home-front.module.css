@@ -70,3 +70,8 @@
 .encore [id] { scroll-margin-top: 110px; }
 /* 펼친 안쪽도 바깥과 같은 왼쪽 선에 맞춘다 */
 .encore > section { width: 100%; max-width: none; margin: 0; padding: 18px 0 0; --tool-blue: var(--editorial-navy); }
+
+/* 파트너 모집 — 모바일에서도 첫 화면에서 바로 진입할 수 있는 보조 CTA. */
+.heroLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.hero .partnerLink { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 8px 15px; border: 1px solid var(--editorial-navy); border-radius: 6px; color: var(--editorial-navy) !important; font-size: .95rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.hero .partnerLink:hover { background: #ece5d7; }
