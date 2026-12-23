@@ -9,8 +9,9 @@ const checks = [
   { path: '/', expected: 200, text: 'Qsapiens' },
   { path: '/bookclub/met-guard', expected: 200, text: '패트릭 브링리' },
   { path: '/giants', expected: 200, text: '발제' },
-  // Empty input must stop before any AI call or application/database write.
-  { path: '/api/discussion/generate', expected: 400, code: 'missing_input', body: {} },
+  // 발제 생성기는 GIANTS_ENABLED=false 동안 미들웨어에서 404로 닫혀 있다(2026-12-21).
+  // 다시 열면 expected 400, code 'missing_input'으로 되돌린다.
+  { path: '/api/discussion/generate', expected: 404, body: {} },
 ];
 
 async function check(spec) {
