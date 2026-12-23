@@ -219,7 +219,7 @@ export default function BookingSheet({
                 <button type="button" className="qv3-done-primary" onClick={pay}>참여비 {fee.toLocaleString("ko-KR")}원 결제하기</button>
                 {payNote && <small className="qv3-done-note" role="status">{payNote}</small>}
                 <small className="qv3-done-note">카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체</small>
-                {holding && <small className="qv3-done-note">기한까지 결제가 없으면 자리는 기다리는 분께 넘어가요. 내 북클럽에서도 결제할 수 있어요.</small>}
+                {holding && <small className="qv3-done-note">기한이 지나면 자리는 기다리는 분께 넘어가요. 내 북클럽에서도 결제할 수 있어요.</small>}
               </>
             )}
             {fee <= 0 || done.kind === "just_filled_waitlisted" || done.paid ? (
