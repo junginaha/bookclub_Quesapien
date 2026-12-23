@@ -109,7 +109,7 @@ export default function MyClubsV3({
                           참여비 {(s.fee ?? 0).toLocaleString("ko-KR")}원 결제하기
                         </button>
                         {r.kind === "pending" && r.holdExpiresAt && (
-                          <p className="qv3-my-pay-note">{formatDeadline(r.holdExpiresAt)}까지 결제하시면 예약이 확정돼요. 그때까지 결제가 없으면 자리는 기다리는 분께 넘어가요.</p>
+                          <p className="qv3-my-pay-note">{formatDeadline(r.holdExpiresAt)}까지 결제하시면 예약이 확정돼요. 기한이 지나면 자리는 기다리는 분께 넘어가요.</p>
                         )}
                         <small className="qv3-my-pay-note">
                           카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체

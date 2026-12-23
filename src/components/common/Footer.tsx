@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/gangnam-bookclub", label: "강남 북클럽" },
   { href: "/questions", label: "질문" },
   { href: "/archive", label: "아카이빙" },
-  { href: "/host", label: "모임장 지원하기" },
+  { href: "/host", label: "파트너 모집" },
   { href: "/open", label: "북클럽 개설 신청하기" },
   { href: "/invite", label: "친구 초대하기" },
 ];
