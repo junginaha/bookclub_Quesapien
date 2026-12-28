@@ -20,10 +20,10 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "은하수 히치하이커 북클럽",
   description:
-    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 2026년 12월부터 2027년 3월까지 이어지는 특별한 독서여행.",
+    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 겨울에 떠나 봄에 돌아오는 네 달간의 특별한 독서여행.",
   path: JOURNEY_PATH,
   type: "website",
-  ogSub: "2026.12.12 → 2027.03 · 4개월 함께 읽기",
+  ogSub: "4개월 함께 읽기",
   keywords: ["은하수를 여행하는 히치하이커를 위한 안내서", "더글러스 애덤스", "SF 소설 북클럽", "서울 독서모임", "함께 책 읽기", "조용한 독서모임", "2026 2027 독서 프로젝트", "타월 데이", "일론 머스크 인생책", "강남 독서모임", "셋째 토요일 북토크"],
 });
 
@@ -52,7 +52,7 @@ export default function HitchhikerJourneyPage() {
     "@type": "WebPage",
     name: JOURNEY.title,
     url: `${SITE_URL}${JOURNEY_PATH}`,
-    description: "2026년 12월부터 2027년 3월까지 더글러스 애덤스의 《은하수를 여행하는 히치하이커를 위한 안내서》를 함께 읽는 질문하는 사람들의 독서 프로젝트(추천·모집 중, 일정 세부 예정).",
+    description: "더글러스 애덤스의 《은하수를 여행하는 히치하이커를 위한 안내서》를 네 달 동안 함께 읽는 질문하는 사람들의 독서 프로젝트(추천·모집 중).",
     about: bookSchema,
     isPartOf: { "@type": "WebSite", name: "질문하는 사람들", url: SITE_URL },
   };
@@ -85,7 +85,6 @@ export default function HitchhikerJourneyPage() {
           <p className={styles.sub}>{JOURNEY.sub}</p>
           <dl className={styles.facts}>
             <div><dt>함께 읽을 책</dt><dd>《{JOURNEY.book.title}》 · {JOURNEY.book.author}</dd></div>
-            <div><dt>기간</dt><dd>{JOURNEY.periodLong} <small>(예정)</small></dd></div>
             <div><dt>방식</dt><dd>4개월 함께 읽기 · 조용히 읽는 시간 포함</dd></div>
           </dl>
           <a className={styles.heroCta} href="#join">독서여행 참여 의향 남기기</a>
@@ -124,11 +123,10 @@ export default function HitchhikerJourneyPage() {
 
         {/* 중단 — 4개월 로드맵 */}
         <section className={styles.section} aria-labelledby="roadmap-title">
-          <h2 id="roadmap-title" className={styles.h2}>4개월 독서 로드맵 <small>예정</small></h2>
+          <h2 id="roadmap-title" className={styles.h2}>4개월 읽는 순서</h2>
           <ol className={styles.roadmap}>
             {ROADMAP.map((step) => (
-              <li key={step.month}>
-                <span className={styles.month}>{step.month}</span>
+              <li key={step.range}>
                 <div>
                   <strong>{step.range}</strong>
                   {roadmapDetailed && <p>{step.theme}</p>}
@@ -182,7 +180,7 @@ export default function HitchhikerJourneyPage() {
         {/* 참여 의향 */}
         <section className={styles.section} id="join" aria-labelledby="join-title">
           <h2 id="join-title" className={styles.h2}>함께 떠나기</h2>
-          <JourneyInterest scheduleConfirmed={JOURNEY.scheduleConfirmed} quietOpen={isPublished(NOTICES[1], now)} />
+          <JourneyInterest quietOpen={isPublished(NOTICES[1], now)} />
         </section>
 
         {/* 책 정보 */}

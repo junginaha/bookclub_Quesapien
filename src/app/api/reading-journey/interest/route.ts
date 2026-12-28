@@ -23,7 +23,7 @@ function normalize(raw: string): { channelHint: "email" | "phone"; value: string
 
 const STATUS_LABEL: Record<string, string> = {
   interested: "참여 의향 접수",
-  applied: "정식 신청 접수",
+  applied: "참여 신청 접수",
   confirmed: "참가 확정",
 };
 
