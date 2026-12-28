@@ -15,7 +15,7 @@ const KIND_LABEL: Record<InterestKind, string> = {
   quiet: "조용히 읽는 모임 관심",
 };
 
-export default function JourneyInterest({ scheduleConfirmed, quietOpen }: { scheduleConfirmed: boolean; quietOpen: boolean }) {
+export default function JourneyInterest({ quietOpen }: { quietOpen: boolean }) {
   const uid = useId();
   const [counts, setCounts] = useState<Record<InterestKind, number> | null>(null);
   const [kind, setKind] = useState<InterestKind>("journey");
@@ -102,7 +102,7 @@ export default function JourneyInterest({ scheduleConfirmed, quietOpen }: { sche
     <div className={styles.join}>
       <div className={styles.joinState}>
         <p className={styles.joinStatus}>
-          {scheduleConfirmed ? "정식 신청을 받고 있어요." : "지금은 참여 의향을 받고 있어요. 일시·장소·참가비가 확정되면 정식 신청을 엽니다."}
+          함께할 분들이 모이면 일정을 의논해 알려드릴게요. 지금은 참여 의향을 받고 있어요.
         </p>
         {counts && (
           <p className={styles.counts} aria-live="polite">
