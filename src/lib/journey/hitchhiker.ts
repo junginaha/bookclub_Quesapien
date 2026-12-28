@@ -21,12 +21,7 @@ export interface JourneyNotice {
 export const JOURNEY = {
   title: "2026→2027 은하수 히치하이커 독서여행",
   headline: "2026년의 끝, 지구를 잠시 떠나볼까요?",
-  sub: "2026년에 출발해 2027년에 돌아오는\n4개월간의 특별한 독서 여행.",
-  period: "2026.12.12 → 2027.03",
-  periodLong: "2026년 12월 12일 → 2027년 3월",
-  departure: "2026-12-12",
-  // 운영자가 일시·장소·참가비를 확정하면 true로 바꾸고 정식 신청을 연다.
-  scheduleConfirmed: false,
+  sub: "겨울에 떠나 봄에 돌아오는\n네 달간의 특별한 독서 여행.",
   status: "추천·모집 중",
   book: {
     title: "은하수를 여행하는 히치하이커를 위한 안내서",
@@ -95,12 +90,12 @@ export const ADAMS_RULES = {
 /** 함께할 북클럽 — 독서여행 기간에 겹치는 셋째 토요일 북토크를 보여주는 끝 날짜. */
 export const JOURNEY_END = "2027-04-01T00:00:00+09:00";
 
-/** 로드맵은 '예정' — 공지 1에서 이미 공개된 출발일과 월별 범위만 담는다. */
+/** 읽는 순서 — 일자 없이 권 순서와 주제만 담는다. */
 export const ROADMAP = [
-  { month: "12월", range: "1권", theme: "낯선 우주에 적응하기", original: "The Hitchhiker's Guide to the Galaxy (1979)" },
-  { month: "1월", range: "2권", theme: "우주의 끝에서 새해 맞이하기", original: "The Restaurant at the End of the Universe (1980)" },
-  { month: "2월", range: "3권 · 4권", theme: "삶과 우주와 모든 것", original: "Life, the Universe and Everything (1982) · So Long, and Thanks for All the Fish (1984)" },
-  { month: "3월", range: "5권 · 단편", theme: "마지막 여행과 종합 북토크", original: "Mostly Harmless (1992) · Young Zaphod Plays It Safe" },
+  { range: "1권", theme: "낯선 우주에 적응하기", original: "The Hitchhiker's Guide to the Galaxy (1979)" },
+  { range: "2권", theme: "우주의 끝에서 새해 맞이하기", original: "The Restaurant at the End of the Universe (1980)" },
+  { range: "3권 · 4권", theme: "삶과 우주와 모든 것", original: "Life, the Universe and Everything (1982) · So Long, and Thanks for All the Fish (1984)" },
+  { range: "5권 · 단편", theme: "마지막 여행과 종합 북토크", original: "Mostly Harmless (1992) · Young Zaphod Plays It Safe" },
 ];
 
 export const NOTICES: JourneyNotice[] = [
@@ -119,7 +114,7 @@ export const NOTICES: JourneyNotice[] = [
       "더글러스 애덤스의\n《은하수를 여행하는 히치하이커를 위한 안내서》.",
       "웃다가 생각하고,\n생각하다가 다시 웃게 되는 작품입니다.",
       "2026년을 돌아보고\n2027년을 함께 맞이하는\n4개월간의 독서 여행을 제안합니다.",
-      "12월 12일,\n우리 함께 출발할까요?",
+      "이제, 함께 떠날 준비를\n할까요?",
     ],
     cta: { label: "독서여행 참여 의향 남기기", kind: "journey" },
   },
@@ -155,19 +150,17 @@ export const NOTICES: JourneyNotice[] = [
       "우주의 모든 것에 관한 답은\n42라는데,",
       "우리는 아직 질문도\n제대로 정하지 못했습니다.",
       "괜찮습니다.\n그것부터 함께 찾아보죠.",
-      "2026년 12월 12일부터\n2027년 3월까지.",
       "우리는 더글러스 애덤스와 함께\n약 4개월 동안 은하수를 여행합니다.",
-      "12월:\n1권. 낯선 우주에 적응하기.",
-      "1월:\n2권. 우주의 끝에서 새해 맞이하기.",
-      "2월:\n3권과 4권. 삶과 우주와 모든 것.",
-      "3월:\n5권과 단편. 마지막 여행과 종합 북토크.",
+      "1권. 낯선 우주에 적응하기.",
+      "2권. 우주의 끝에서 새해 맞이하기.",
+      "3권과 4권. 삶과 우주와 모든 것.",
+      "5권과 단편. 마지막 여행과 종합 북토크.",
       "중간중간 조용히 함께 읽는 시간도 마련합니다.",
       "완독 경쟁도 독서 시험도 없습니다.",
       "각자의 속도로 읽고,\n함께 발견한 질문을 나누면 됩니다.",
       "2027년을 맞이하는 방법은 많겠지만,\n우주를 여행하며 맞이하는 새해는\n꽤 근사할 것 같습니다.",
       "당황하지 마세요.\n수건을 챙기세요.\n질문을 잃지 마세요.",
     ],
-    // 정식 신청은 scheduleConfirmed=true 이후에만 '독서여행 참여하기'로 연다.
     cta: { label: "독서여행 참여하기", kind: "journey" },
   },
 ];
