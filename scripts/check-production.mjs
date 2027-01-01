@@ -8,9 +8,11 @@ if (base.protocol !== 'https:' && base.hostname !== 'localhost') {
 const checks = [
   { path: '/', expected: 200, text: 'Qsapiens' },
   { path: '/bookclub/met-guard', expected: 200, text: '패트릭 브링리' },
-  { path: '/giants', expected: 200, text: '발제' },
-  // Empty input must stop before any AI call or application/database write.
-  { path: '/api/discussion/generate', expected: 400, code: 'missing_input', body: {} },
+  { path: '/bookclub', expected: 200 },
+  { path: '/find', expected: 200 },
+  // 거인의 어깨·발제 API는 GIANTS_ENABLED=false 동안 미들웨어가 404로 막는다(2026-12-21).
+  // 꺼져 있는 것이 정상이므로, 다시 열리면 이 점검이 알려준다. AI 호출·DB 쓰기는 일어나지 않는다.
+  { path: '/api/discussion/generate', expected: 404, body: {} },
 ];
 
 async function check(spec) {
