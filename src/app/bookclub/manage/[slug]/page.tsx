@@ -15,7 +15,7 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?next=/bookclub/manage/${slug}`);
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/bookclub/manage/${slug}`)}`);
 
   const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "junginaha@gmail.com").split(",");
   const isAdmin = ADMIN_EMAILS.includes(user.email ?? "");
@@ -30,7 +30,7 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   if (!club) redirect("/bookclub");
 
   const isHost = isAdmin || club.host_id === user.id || club.created_by === user.id;
-  if (!isHost) redirect(`/bookclub/${slug}`);
+  if (!isHost) redirect(`/bookclub/${encodeURIComponent(slug)}`);
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
