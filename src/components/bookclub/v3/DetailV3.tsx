@@ -94,6 +94,7 @@ export default function DetailV3({
             <DoodleFace kind={seatKind(session)} />{past ? " 지난 북클럽" : closed ? " 정원·대기 모두 마감" : full ? " 자리는 다 찼지만, 대기는 받아요" : soon ? " 마감 임박" : " 모집 중"}
           </span>
           <h1 className="qv3-detail-q">{headline}</h1>
+          {session.detailLead && <p className="qv3-detail-lead">{session.detailLead}</p>}
           <div className="qv3-detail-book">
             <div className="qv3-detail-cover">
               <BookCoverImage title={session.bookTitle} author={session.author} coverUrl={session.coverUrl} isbn={session.isbn} />
