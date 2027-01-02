@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { DoodleSearch, DoodleClose, DoodleBook } from "@/components/common/Doodle";
-import { search, type SearchHit, type SearchKind } from "@/lib/search";
+import { search, setSearchSessions, type SearchHit, type SearchKind } from "@/lib/search";
 
 /**
  * 헤더 검색.
@@ -51,7 +51,11 @@ export default function SearchPalette({
   const typed = query.trim().length > 0;
   const results: SearchHit[] = typed ? search(query, 8) : STARTERS;
 
-  const openPalette = useCallback(() => { setOpen(true); setQuery(""); setSelectedIdx(0); }, []);
+  const openPalette = useCallback(() => {
+    setOpen(true); setQuery(""); setSelectedIdx(0);
+    // 고친 모임 정보로 찾는다. 받지 못하면 처음 값으로 찾는다.
+    fetch("/api/search-sessions").then((r) => (r.ok ? r.json() : null)).then((list) => { if (Array.isArray(list)) setSearchSessions(list); }).catch(() => {});
+  }, []);
   const closePalette = useCallback(() => { setOpen(false); setQuery(""); }, []);
 
   const navigate = useCallback((href: string) => {

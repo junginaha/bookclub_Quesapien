@@ -1,7 +1,7 @@
 import { GIANTS_ENABLED } from "@/lib/features";
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import { isSampleQuestion } from "@/lib/samples";
 import { guideSitemapEntries } from "@/lib/guide-sitemap";
 
@@ -70,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // BookClub — src/lib/bookclub/data.ts(단일 소스)의 실제 세션만. 지난 모임만 내용이
   // 확정되므로 endsAt을 lastModified로 쓴다.
-  const bookclubPages: MetadataRoute.Sitemap = BOOKCLUB_SESSIONS.map((session) => {
+  const bookclubPages: MetadataRoute.Sitemap = (await publicSessions()).map((session) => {
     const past = new Date(session.endsAt).getTime() < now;
     return {
       url: `${SITE_URL}/bookclub/${session.slug}`,

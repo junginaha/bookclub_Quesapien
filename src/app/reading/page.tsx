@@ -3,7 +3,7 @@ import ActionPage from "@/components/actions/ActionPage";
 import ReadingLog from "@/components/actions/ReadingLog";
 import { listReading } from "@/lib/actions/reading";
 import { getMyReservations } from "@/lib/actions/my-bookclub";
-import { getSession } from "@/lib/bookclub/data";
+import { allSessions } from "@/lib/bookclub/live";
 import { dateKey, isPast } from "@/lib/bookclub/selectors";
 import { buildMetadata } from "@/lib/metadata";
 import { getViewer } from "@/lib/viewer";
@@ -17,9 +17,9 @@ export const metadata: Metadata = buildMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function ReadingPage() {
-  const [viewer, listed, mine] = await Promise.all([getViewer(), listReading(), getMyReservations()]);
+  const [viewer, listed, mine, sessions] = await Promise.all([getViewer(), listReading(), getMyReservations(), allSessions()]);
   const met = mine.flatMap((r) => {
-    const s = r.kind === "confirmed" ? getSession(r.slug) : undefined;
+    const s = r.kind === "confirmed" ? sessions.find((x) => x.slug === r.slug) : undefined;
     return s && isPast(s) ? [{ title: s.bookTitle, author: s.author, readOn: dateKey(s.startsAt) }] : [];
   });
   return (

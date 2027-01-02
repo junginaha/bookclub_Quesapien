@@ -3,7 +3,8 @@ import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
+import type { BookClubSession } from "@/lib/bookclub/types";
 import { formatMonthDay, formatTimeRange, formatWeekdayFull, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
 import { breadcrumbSchema, bookclubSessionEventSchema, faqSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/metadata";
@@ -23,7 +24,7 @@ import "../guide/guide.css";
  */
 
 const AREA = /강남|서초/;
-const inArea = (s: (typeof BOOKCLUB_SESSIONS)[number]) => AREA.test(s.venue.name + s.venue.address);
+const inArea = (s: BookClubSession) => AREA.test(s.venue.name + s.venue.address);
 
 const TITLE = "강남 북클럽 — 매월 셋째 토요일 오전, 강남역";
 const DESC =
@@ -37,8 +38,10 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["강남 북클럽", "강남 독서모임", "강남역 독서모임", "서초 독서모임", "교대역 북클럽", "주말 오전 독서모임", "강남 책모임"],
 });
 
-export default function GangnamBookclubPage() {
-  const all = BOOKCLUB_SESSIONS.filter(inArea);
+export const revalidate = 3600;
+
+export default async function GangnamBookclubPage() {
+  const all = (await publicSessions()).filter(inArea);
   const upcoming = all.filter((s) => getStatus(s) !== "past").sort(sortByStart);
   const past = all.filter((s) => getStatus(s) === "past").sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
   const venues = [...new Map(all.map((s) => [s.venue.name, s.venue])).values()].filter((v) => v.address);

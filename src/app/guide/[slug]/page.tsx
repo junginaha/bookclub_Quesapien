@@ -5,7 +5,7 @@ import { CLUB } from "@/content/club-facts";
 import { guideJsonLd } from "@/lib/jsonld";
 import { breadcrumbSchema } from "@/lib/schema";
 import Link from "next/link";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import { formatCompactSchedule, isPast, sortByStart } from "@/lib/bookclub/selectors";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!g) notFound();
   const others = activeGuides().filter((x) => x.slug !== g.slug);
 
-  const upcoming = BOOKCLUB_SESSIONS.filter((s) => !isPast(s)).sort(sortByStart).slice(0, 3);
+  const upcoming = (await publicSessions()).filter((s) => !isPast(s)).sort(sortByStart).slice(0, 3);
 
   return (
     <div className="qv3">

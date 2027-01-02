@@ -3,7 +3,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { allSessions } from "@/lib/bookclub/live";
 import BookClubAdminClient, { type ApplicationRow, type AuthFailureRow, type WaitlistRow } from "./BookClubAdminClient";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +68,7 @@ export default async function BookClubAdminPage() {
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Header />
       <BookClubAdminClient
-        clubs={BOOKCLUB_SESSIONS.map((c) => ({ slug: c.slug, title: c.title, capacity: c.capacity, startsAt: c.startsAt, fee: c.fee ?? 0 }))}
+        clubs={(await allSessions()).map((c) => ({ slug: c.slug, title: c.title, capacity: c.capacity, startsAt: c.startsAt, fee: c.fee ?? 0 }))}
         applications={applications}
         waitlist={waitlist}
         authFailures={authFailures}

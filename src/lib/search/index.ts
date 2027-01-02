@@ -11,7 +11,7 @@
 import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
 import { UPCOMING_BOOKS } from "@/lib/bookclub/upcoming";
 import { activeGuides } from "@/content/ai-guides";
-import { getStatus } from "@/lib/bookclub/selectors";
+import type { BookClubSession } from "@/lib/bookclub/types";
 
 export type SearchKind = "club" | "book" | "guide" | "page";
 
@@ -57,9 +57,14 @@ function isChoQuery(q: string): boolean {
 
 /* ── 색인 ───────────────────────────────────────────────── */
 
+/** 검색에 필요한 칸만. 관리자 화면에서 고친 값은 /api/search-sessions로 받아 바꿔 끼운다. */
+export type SearchSession = Pick<BookClubSession, "slug" | "title" | "bookTitle" | "author" | "startsAt" | "endsAt" | "leadQuestion" | "summary"> & { venue: { name: string } };
+let SESSIONS: SearchSession[] = BOOKCLUB_SESSIONS;
+export function setSearchSessions(list: SearchSession[]) { SESSIONS = list; CACHE = null; }
+
 function clubDocs(): SearchDoc[] {
-  return BOOKCLUB_SESSIONS.map((s) => {
-    const past = getStatus(s) === "past";
+  return SESSIONS.map((s) => {
+    const past = new Date(s.endsAt) < new Date();
     // 모임명에 이미 책 이름이 들어 있는 경우가 많다("누구나 책수다 · 『사랑과 욕망의
     // 변주곡』") — 그대로 앞에 또 붙이면 같은 제목이 두 번 나온다.
     const hasBook = s.title.includes(s.bookTitle);

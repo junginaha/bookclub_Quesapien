@@ -17,7 +17,7 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/bookclub/manage/${slug}`)}`);
 
-  const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "junginaha@gmail.com").split(",");
+  const ADMIN_EMAILS = (process.env.ADMIN_EMAILS?.trim() || "junginaha@gmail.com").split(",");
   const isAdmin = ADMIN_EMAILS.includes(user.email ?? "");
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

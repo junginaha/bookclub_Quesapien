@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import HomeArchive from "@/components/home/HomeArchive";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import ArchiveClient from "./ArchiveClient";
 import { getArchiveReviews } from "@/lib/supabase/queries";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -39,7 +39,7 @@ export default async function ArchivePage() {
 
       <main style={{ flex: 1 }}>
         <Suspense fallback={null}>
-          <ArchiveClient initialReviews={reviews} composer={<HomeArchive reviews={[]} sessions={BOOKCLUB_SESSIONS} />} />
+          <ArchiveClient initialReviews={reviews} composer={<HomeArchive reviews={[]} sessions={await publicSessions()} />} />
         </Suspense>
       </main>
       <Footer />

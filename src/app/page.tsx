@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LandingPage from "@/components/home/LandingPage";
 import { buildMetadata } from "@/lib/metadata";
 import { getInterestCounts, getSessionsWithReserved } from "@/lib/bookclub/server";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { getTexts } from "@/lib/bookclub/live";
 import { isPast } from "@/lib/bookclub/types";
 import { getViewer } from "@/lib/viewer";
 
@@ -15,10 +15,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ review?: string }> }) {
-  const pastSlugs = BOOKCLUB_SESSIONS.filter(isPast).map((s) => s.slug);
-  const [sessions, interestCounts, viewer, params] = await Promise.all([
-    getSessionsWithReserved(), getInterestCounts(pastSlugs), getViewer(),
-    searchParams,
-  ]);
-  return <LandingPage bookclubSessions={sessions} interestCounts={interestCounts} signedIn={Boolean(viewer)} reviewSlug={pastSlugs.includes(params.review ?? "") ? params.review : undefined} />;
+  const [sessions, viewer, params, texts] = await Promise.all([getSessionsWithReserved(), getViewer(), searchParams, getTexts()]);
+  const pastSlugs = sessions.filter(isPast).map((s) => s.slug);
+  const interestCounts = await getInterestCounts(pastSlugs);
+  return <LandingPage title={texts["home.title"]} intro={texts["home.intro"]} bookclubSessions={sessions} interestCounts={interestCounts} signedIn={Boolean(viewer)} reviewSlug={pastSlugs.includes(params.review ?? "") ? params.review : undefined} />;
 }

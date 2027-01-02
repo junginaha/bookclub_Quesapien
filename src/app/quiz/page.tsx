@@ -1,4 +1,5 @@
 import { buildMetadata } from "@/lib/metadata";
+import { publicSessions } from "@/lib/bookclub/live";
 import QuizClient from "./QuizClient";
 
 export const metadata = buildMetadata({
@@ -9,6 +10,9 @@ export const metadata = buildMetadata({
   keywords: ["북MBTI", "독서성향테스트", "북클럽추천", "독서유형"],
 });
 
-export default function QuizPage() {
-  return <QuizClient />;
+export const revalidate = 3600;
+
+export default async function QuizPage() {
+  const sessions = (await publicSessions()).map(({ slug, bookTitle, author, endsAt }) => ({ slug, bookTitle, author, endsAt }));
+  return <QuizClient sessions={sessions} />;
 }

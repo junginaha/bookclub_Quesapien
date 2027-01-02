@@ -246,6 +246,7 @@ export default function BookClubAdminClient({
 
   return (
     <div style={{ maxWidth: 1080, margin: "0 auto", padding: "40px var(--gutter) 96px" }}>
+      <a href="/admin" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--editorial-navy)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 4 }}>← 관리자 첫 화면</a>
       <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", marginBottom: 24 }}>북클럽 신청·대기자 관리</h1>
       {attMsg && <p role="status" style={{ fontSize: 13, color: "var(--ink)", background: "#fff6e6", border: "1px solid #e8d9b8", borderRadius: 8, padding: "8px 12px", marginBottom: 16 }}>{attMsg}</p>}
 

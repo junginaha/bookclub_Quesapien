@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import { dateKey, feeLabel, formatCompactSchedule, formatMonthDay, formatTimeOfDay, getStatus, seatNotice, sortByStart } from "@/lib/bookclub/selectors";
 import InviteButton from "@/components/actions/InviteButton";
 import BookCoverImage from "./BookCoverImage";
 import { monthDays } from "./HomeCalendarLocationHub";
 import { guideLinks, programLinks, programPreviews } from "./CommunityFront";
+import { DEFAULT_TEXTS } from "@/lib/site-texts";
 import s from "./home-front.module.css";
 
 /**
@@ -20,7 +21,17 @@ const weekday = (iso: string) => {
   return WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 };
 
-export default function HomeFront({ sessions, signedIn }: { sessions: BookClubSession[]; signedIn: boolean }) {
+/** 줄바꿈은 그대로, *별표* 사이는 빨간색(관리자 화면에서 고치는 제목). */
+function Title({ text }: { text: string }) {
+  return <>{text.split("\n").map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line.split(/(\*[^*]+\*)/).map((part, j) => /^\*[^*]+\*$/.test(part) ? <em key={j}>{part.slice(1, -1)}</em> : part)}
+    </Fragment>
+  ))}</>;
+}
+
+export default function HomeFront({ sessions, signedIn, title = DEFAULT_TEXTS["home.title"], intro = DEFAULT_TEXTS["home.intro"] }: { sessions: BookClubSession[]; signedIn: boolean; title?: string; intro?: string }) {
   const upcoming = useMemo(() => sessions.filter((x) => getStatus(x) !== "past").sort(sortByStart), [sessions]);
   const next = upcoming.find((x) => getStatus(x) === "open") ?? upcoming[0];
   const later = upcoming.filter((x) => x !== next);
@@ -30,8 +41,8 @@ export default function HomeFront({ sessions, signedIn }: { sessions: BookClubSe
     <>
       <section className={s.hero} id="top" aria-labelledby="home-title">
         <div className={s.intro}>
-          <h1 id="home-title">책 이야기만<br />하려고 <em>했는데요.</em></h1>
-          <p>같은 책을 읽고도 이렇게 다를 줄이야<br />책 한 권과 질문 하나를 사이에 두고<br />두 시간쯤 이야기합니다</p>
+          <h1 id="home-title"><Title text={title} /></h1>
+          <p><Title text={intro} /></p>
           <div className={s.heroLinks}>
             <Link className={s.heroCta} href="/bookclub">모임보기</Link>
           </div>

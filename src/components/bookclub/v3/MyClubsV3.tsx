@@ -28,11 +28,13 @@ export default function MyClubsV3({
   phone,
   reservations,
   sessions,
+  owner = false,
 }: {
   name: string;
   phone: string;
   reservations: MyReservation[];
   sessions: BookClubSession[];
+  owner?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -194,6 +196,7 @@ export default function MyClubsV3({
         )}
 
         <section className="qv3-my-account" aria-label="계정">
+          {owner && <Link href="/admin" className="qv3-my-row">관리자 <span>보고 · 모임 · 문구 · 회원</span></Link>}
           <Link href="/reading" className="qv3-my-row">나의 독서 기록 <span>읽은 책 · 남은 질문</span></Link>
           <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`} className="qv3-my-row">내 정보 고치기 <span>이름 · 휴대전화 · 관심 지역</span></Link>
           <form action={logoutAction}><button type="submit" className="qv3-my-row qv3-my-row--btn">로그아웃</button></form>

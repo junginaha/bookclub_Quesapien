@@ -89,7 +89,7 @@ function Card({ s }: { s: BookClubSession }) {
   );
 }
 
-export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
+export default function ClubsV3({ sessions, title, lead }: { sessions: BookClubSession[]; title: string; lead: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const view: View = (["list", "map", "calendar"] as View[]).includes(params.get("view") as View) ? (params.get("view") as View) : "list";
@@ -149,8 +149,8 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
       <Header />
       <div className="qv3-wrap">
         <div className="qv3-clubs-head">
-          <h1 className="qv3-clubs-title">지금 열리는 서울 북클럽</h1>
-          <p>함께 읽을 책과 날짜를 고르세요</p>
+          <h1 className="qv3-clubs-title">{title}</h1>
+          <p>{lead}</p>
           <p className="qv3-clubs-links">
             <Link href="/find" className="qv3-link-quiet">내게 맞는 북클럽 찾기</Link>
             <Link href="/gangnam-bookclub" className="qv3-link-quiet">강남 북클럽만 보기</Link>

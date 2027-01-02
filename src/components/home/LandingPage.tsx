@@ -24,7 +24,7 @@ export interface LandingQuestion {
   answers_count: number;
 }
 
-export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false, reviewSlug }: { bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean; reviewSlug?: string }) {
+export default function LandingPage({ bookclubSessions = [], interestCounts = {}, signedIn = false, reviewSlug, title, intro }: { title?: string; intro?: string; bookclubSessions?: BookClubSession[]; interestCounts?: Record<string, number>; signedIn?: boolean; reviewSlug?: string }) {
   const readingShelf = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
       <KeycapIntro />
       <Header signedIn={signedIn} />
       <main>
-        <HomeFront sessions={bookclubSessions} signedIn={signedIn} />
+        <HomeFront sessions={bookclubSessions} signedIn={signedIn} title={title} intro={intro} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
         <HomePrograms />
         <details ref={readingShelf} className={`${homeFront.block} ${homeFront.encore}`}>

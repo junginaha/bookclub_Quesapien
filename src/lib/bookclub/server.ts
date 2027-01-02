@@ -1,7 +1,7 @@
 // 서버 전용 — Supabase 서비스 클라이언트가 next/headers를 물고 있어서 클라이언트
 // 컴포넌트가 import하면 빌드가 깨진다. reserved(실시간 신청 인원) 조회만 여기 둔다.
 import { createServiceClient } from "@/lib/supabase/server";
-import { BOOKCLUB_SESSIONS } from "./data";
+import { allSessions } from "./live";
 import type { BookClubSession } from "./types";
 import { interestKey } from "./interest";
 
@@ -40,9 +40,10 @@ export async function getReservedCounts(slugs: string[]): Promise<Record<string,
 }
 
 /** 세션 배열 + 실시간 reserved를 합쳐서 반환한다 — 서버 컴포넌트에서만 호출. */
-export async function getSessionsWithReserved(): Promise<BookClubSession[]> {
-  const counts = await getReservedCounts(BOOKCLUB_SESSIONS.map((s) => s.slug));
-  return BOOKCLUB_SESSIONS.map((s) => ({ ...s, reserved: counts[s.slug] ?? 0 }));
+export async function getSessionsWithReserved(opts: { includeHidden?: boolean } = {}): Promise<BookClubSession[]> {
+  const sessions = (await allSessions()).filter((s) => opts.includeHidden || !s.hidden);
+  const counts = await getReservedCounts(sessions.map((s) => s.slug));
+  return sessions.map((s) => ({ ...s, reserved: counts[s.slug] ?? 0 }));
 }
 
 /**

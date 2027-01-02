@@ -7,7 +7,7 @@ import { questionCollectionSchema, breadcrumbSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isSampleQuestion } from "@/lib/samples";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import { formatMonthDay, getStatus, sortByStart } from "@/lib/bookclub/selectors";
 
 export const metadata: Metadata = buildMetadata({
@@ -34,7 +34,7 @@ export default async function QuestionsPage() {
     questions = ((data ?? []) as unknown as QuestionRow[]).filter((q) => !isSampleQuestion(q.id)).slice(0, 50);
   } catch { /* 연결이 안 되면 북클럽 질문만 보여 준다 */ }
 
-  const clubQuestions = BOOKCLUB_SESSIONS
+  const clubQuestions = (await publicSessions())
     .filter((s) => getStatus(s) !== "past" && s.leadQuestion)
     .sort(sortByStart)
     .map((s) => ({ slug: s.slug, question: s.leadQuestion!, book: s.bookTitle, when: formatMonthDay(s.startsAt) }));
