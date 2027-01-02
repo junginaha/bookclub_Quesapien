@@ -36,7 +36,7 @@ export default function GuideHub() {
           {CLUB.brand}는 {CLUB.city}에서 운영하는, 혼자 가도 편안한 북클럽입니다.{" "}
           {CLUB.format}입니다.
         </p>
-        <p className="qv3-guide-say">궁금한 것부터 골라 읽어보세요.</p>
+        <p className="qv3-guide-say">궁금한 것부터 골라 읽어보세요</p>
 
         <ul className="qv3-guide-list">
           {guides.map((g) => (

@@ -18,9 +18,9 @@ export const EMPTY_INTEREST: InterestValues = { name: "", method: "sms", phone: 
 
 /** 아직 비어 있는 첫 항목을 말로 알려준다. 다 채웠으면 null. */
 export function interestError(v: InterestValues): string | null {
-  if (!v.name.trim()) return "이름을 적어 주세요.";
-  if (v.phone.replace(/\D/g, "").length < 9) return "답변 받으실 전화번호를 확인해 주세요.";
-  if (!v.consent) return "개인정보 수집·이용에 동의해 주세요.";
+  if (!v.name.trim()) return "이름을 적어 주세요";
+  if (v.phone.replace(/\D/g, "").length < 9) return "답변 받으실 전화번호를 확인해 주세요";
+  if (!v.consent) return "개인정보 수집·이용에 동의해 주세요";
   return null;
 }
 
@@ -76,7 +76,7 @@ export default function InterestFields({
           className="qif-textarea"
           value={values.memo}
           onChange={(e) => set({ memo: e.target.value.slice(0, memoMax) })}
-          placeholder="편안하게 알려주세요."
+          placeholder="편안하게 알려주세요"
           maxLength={memoMax}
         />
       </div>
@@ -87,7 +87,7 @@ export default function InterestFields({
       </div>
       <label className="qif-consent" htmlFor={ids.consent}>
         <input id={ids.consent} type="checkbox" checked={values.consent} onChange={(e) => set({ consent: e.target.checked })} required />
-        <span>(필수) 개인정보 수집·이용에 동의합니다.</span>
+        <span>(필수) 개인정보 수집·이용에 동의합니다</span>
       </label>
       <p className="qif-note">
         이름·답변 방법·전화번호·남기신 말은 {purpose}에만 사용하고, 목적을 이루면 파기합니다. <a href="/privacy" target="_blank" rel="noreferrer">자세히</a>

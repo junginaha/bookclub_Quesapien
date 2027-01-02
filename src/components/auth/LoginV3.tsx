@@ -50,7 +50,7 @@ export default function LoginV3() {
   async function oauth(provider: Provider) {
     setBusy(provider);
     setError("");
-    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요.");
+    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요");
     if (problem) { setError(problem); setBusy(null); }
   }
 
@@ -65,8 +65,8 @@ export default function LoginV3() {
       <div className="qv3-login-body">
         <div className="qv3-login-head">
           <span className="qv3-login-brand">질문하는 사람들</span>
-          <h1>{target ? <>예약하려면<br />로그인이 필요합니다.</> : <>로그인하고<br />북클럽을 예약하세요.</>}</h1>
-          <p>카카오·구글 계정에서 이름을 받아옵니다.<br />프로필 사진과 이메일은 선택이며, 동의하지 않아도 로그인됩니다.</p>
+          <h1>{target ? <>예약하려면<br />로그인이 필요합니다</> : <>로그인하고<br />북클럽을 예약하세요</>}</h1>
+          <p>카카오·구글 계정에서 이름을 받아옵니다<br />프로필 사진과 이메일은 선택이며, 동의하지 않아도 로그인됩니다</p>
         </div>
 
         {target && (
@@ -91,7 +91,7 @@ export default function LoginV3() {
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" /><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l2.85-2.22.81-.62z" /><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" /></svg>
           {busy === "google" ? "연결 중…" : "Google로 계속하기"}
         </button>
-        <p className="qv3-login-terms">계속하면 <a href="/terms" target="_blank" rel="noreferrer">이용약관</a>과 <a href="/privacy" target="_blank" rel="noreferrer">개인정보 처리방침</a>에 동의하는 거예요.</p>
+        <p className="qv3-login-terms">계속하면 <a href="/terms" target="_blank" rel="noreferrer">이용약관</a>과 <a href="/privacy" target="_blank" rel="noreferrer">개인정보 처리방침</a>에 동의하는 거예요</p>
         <button type="button" className="qv3-login-email-toggle" onClick={() => setShowEmail((v) => !v)} aria-expanded={showEmail}>
           {showEmail ? "접기" : "이메일로 가입한 분이세요?"}
         </button>

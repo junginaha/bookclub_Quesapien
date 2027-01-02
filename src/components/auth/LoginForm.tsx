@@ -33,13 +33,13 @@ export default function LoginForm() {
       });
       if (loginErr) {
         if (loginErr.message.includes("Invalid login") || loginErr.message.includes("invalid_credentials")) {
-          setError("이메일 또는 비밀번호가 맞지 않아요.");
+          setError("이메일 또는 비밀번호가 맞지 않아요");
         } else if (loginErr.message.includes("Email not confirmed") || loginErr.message.includes("email_not_confirmed")) {
-          setError("이메일 인증이 필요해요. 받은 편지함을 확인해 주세요.");
+          setError("이메일 인증이 필요해요. 받은 편지함을 확인해 주세요");
         } else if (loginErr.message.includes("Too many")) {
-          setError("잠시 후 다시 시도해주세요.");
+          setError("잠시 후 다시 시도해주세요");
         } else {
-          setError("로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+          setError("로그인하지 못했습니다. 잠시 후 다시 시도해 주세요");
         }
         return;
       }
@@ -47,7 +47,7 @@ export default function LoginForm() {
       // 화면을 통째로 새로 연다 — 로그인 전에 받아 둔 화면이 그대로 다시 나오는 것을 막는다.
       window.location.assign(next);
     } catch {
-      setError("로그인 중 오류가 발생했어요.");
+      setError("로그인 중 오류가 발생했어요");
     } finally {
       setLoading(false);
     }

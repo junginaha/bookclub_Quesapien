@@ -21,7 +21,7 @@ export default function RecommendBookForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
-    const problem = title.trim() ? interestError(values) : "책 제목을 적어 주세요.";
+    const problem = title.trim() ? interestError(values) : "책 제목을 적어 주세요";
     if (problem) { setError(problem); return; }
     setSubmitting(true);
     setError(null);
@@ -33,7 +33,7 @@ export default function RecommendBookForm() {
       }
       setDone({ kind: res.kind, count: res.count, title: title.trim() });
     } catch {
-      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요");
     } finally {
       setSubmitting(false);
     }
@@ -43,7 +43,7 @@ export default function RecommendBookForm() {
     return (
       <div className="qif-inline" role="status">
         <p className="qif-done">
-          『{done.title}』 {done.kind === "joined" ? "추천을 받았어요." : "이미 추천하셨어요."}
+          『{done.title}』 {done.kind === "joined" ? "추천을 받았어요" : "이미 추천하셨어요"}
           <br />
           {interestCopy(done.count ?? 0)}
         </p>

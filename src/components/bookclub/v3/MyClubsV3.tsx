@@ -59,7 +59,7 @@ export default function MyClubsV3({
     start(async () => {
       const res = await cancelMyReservation(slug);
       setConfirmSlug(null);
-      setMsg(res.ok ? (res.refunding ? "예약을 취소했습니다. 환불은 확인 후 결제하신 수단으로 돌려드려요." : "예약을 취소했습니다. 다음에 또 뵈어요.") : res.error);
+      setMsg(res.ok ? (res.refunding ? "예약을 취소했습니다. 환불은 확인 후 결제하신 수단으로 돌려드려요" : "예약을 취소했습니다. 다음에 또 뵈어요") : res.error);
       if (res.ok) router.refresh();
     });
   }
@@ -71,7 +71,7 @@ export default function MyClubsV3({
       <main className="qv3-wrap qv3-my-main">
         <section className="qv3-my-hello">
           <h1>{name}님의 북클럽</h1>
-          <p>{upcoming.length > 0 ? `다가오는 북클럽이 ${upcoming.length}개 있습니다. 날짜와 장소를 확인해 주세요.` : "아직 예약한 북클럽이 없어요. 가까운 곳부터 구경해볼까요?"}</p>
+          <p>{upcoming.length > 0 ? `다가오는 북클럽이 ${upcoming.length}개 있습니다. 날짜와 장소를 확인해 주세요` : "아직 예약한 북클럽이 없어요. 가까운 곳부터 구경해볼까요?"}</p>
           {!phone && <p className="qv3-my-note">휴대전화를 등록하면 예약이 여기에 모여요. <Link href={`/onboarding/profile?next=${encodeURIComponent("/mypage")}`}>등록하기</Link></p>}
           {/* 예약은 전화번호로 묶인다. 프로필 번호와 **다른 번호로** 예약하면 여기에
               안 뜨는데, 그 사정을 모르면 예약이 사라진 것처럼 보인다. 번호가 있는데
@@ -102,14 +102,14 @@ export default function MyClubsV3({
                   </span>
                   {unpaid({ r, s }) && (
                     r.paymentState === "10" ? (
-                      <p className="qv3-my-pay-note">입금을 기다리고 있어요. 계좌로 보내주시면 자리가 확정돼요.</p>
+                      <p className="qv3-my-pay-note">입금을 기다리고 있어요. 계좌로 보내주시면 자리가 확정돼요</p>
                     ) : (
                       <div className="qv3-my-pay">
                         <button type="button" className="qv3-btn qv3-my-pay-btn" onClick={() => startPayment(s, phone)}>
                           참여비 {(s.fee ?? 0).toLocaleString("ko-KR")}원 결제하기
                         </button>
                         {r.kind === "pending" && r.holdExpiresAt && (
-                          <p className="qv3-my-pay-note">{formatDeadline(r.holdExpiresAt)}까지 결제하시면 예약이 확정돼요. 기한이 지나면 자리는 기다리는 분께 넘어가요.</p>
+                          <p className="qv3-my-pay-note">{formatDeadline(r.holdExpiresAt)}까지 결제하시면 예약이 확정돼요. 기한이 지나면 자리는 기다리는 분께 넘어가요</p>
                         )}
                         <small className="qv3-my-pay-note">
                           카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체
@@ -119,13 +119,13 @@ export default function MyClubsV3({
                     )
                   )}
                   {r.kind === "confirmed" && (s.fee ?? 0) > 0 && r.paid === true && (
-                    <p className="qv3-my-pay-note">참여비 결제가 확인됐어요.</p>
+                    <p className="qv3-my-pay-note">참여비 결제가 확인됐어요</p>
                   )}
                   {r.kind === "confirmed" && <InviteButton session={s} className="qv3-btn">친구 초대하기</InviteButton>}
                   {(r.kind === "confirmed" || r.kind === "pending") && (
                     confirmSlug === s.slug ? (
                       <div className="qv3-my-confirm">
-                        <span>{r.paid === true ? "예약을 취소할까요? 참여비는 환불 규정에 따라 결제하신 수단으로 돌려드려요." : "예약을 취소할까요? 자리는 기다리는 분께 넘어갑니다."}</span>
+                        <span>{r.paid === true ? "예약을 취소할까요? 참여비는 환불 규정에 따라 결제하신 수단으로 돌려드려요" : "예약을 취소할까요? 자리는 기다리는 분께 넘어갑니다"}</span>
                         <div>
                           <button type="button" className="qv3-btn" disabled={pending} onClick={() => cancel(s.slug)}>{pending ? "처리 중…" : "네, 취소할게요"}</button>
                           <button type="button" className="qv3-link-btn" onClick={() => setConfirmSlug(null)}>아니요</button>
@@ -142,7 +142,7 @@ export default function MyClubsV3({
         ) : (
           <div className="qv3-empty">
             <DoodleBook />
-            <strong>아직 예약한 북클럽이 없습니다.</strong>
+            <strong>아직 예약한 북클럽이 없습니다</strong>
             <p>질문 하나만 있으면 시작할 수 있어요. 가까운 모임부터 보시겠어요?</p>
             <div className="qv3-empty-actions">
               <Link href="/bookclub?view=map" className="qv3-cta">내 근처 찾기</Link>
@@ -172,7 +172,7 @@ export default function MyClubsV3({
               {proposals.map(({ slug, p }) => (
                 <Link key={slug} href={p.kind === "host" ? "/host" : "/open"} className="qv3-next-item">
                   <span className="qv3-next-q">{p.kind === "host" ? "모임장 지원" : `『${p.title}』 북클럽 개설`}</span>
-                  <span className="qv3-next-meta">접수됐어요. 읽어 보고 연락드릴게요.</span>
+                  <span className="qv3-next-meta">접수됐어요. 읽어 보고 연락드릴게요</span>
                 </Link>
               ))}
             </div>

@@ -101,11 +101,11 @@ export default function BookingSheet({
     e.preventDefault();
     if (submitting) return;
     const problem = !name.trim()
-      ? { id: nameId, text: "이름을 적어 주세요." }
+      ? { id: nameId, text: "이름을 적어 주세요" }
       : phone.replace(/\D/g, "").length < 9
-        ? { id: phoneId, text: "휴대전화 번호를 확인해 주세요." }
+        ? { id: phoneId, text: "휴대전화 번호를 확인해 주세요" }
         : !consent
-          ? { id: consentId, text: "개인정보 수집·이용에 동의해 주세요." }
+          ? { id: consentId, text: "개인정보 수집·이용에 동의해 주세요" }
           : null;
     if (problem) {
       setError(problem.text);
@@ -120,14 +120,14 @@ export default function BookingSheet({
       setDone({ kind: res.kind, holdExpiresAt: "holdExpiresAt" in res ? res.holdExpiresAt : undefined, paid: "paid" in res ? res.paid : undefined });
       onBooked?.();
     } catch {
-      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요");
     } finally {
       setSubmitting(false);
     }
   }
 
   function pay() {
-    setPayNote(startPayment(session, phone) ? null : "결제창을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.");
+    setPayNote(startPayment(session, phone) ? null : "결제창을 불러오는 중입니다. 잠시 후 다시 눌러 주세요");
   }
 
   const when = `${formatMonthDay(session.startsAt)} ${formatWeekdayFull(session.startsAt)}`;
@@ -153,32 +153,32 @@ export default function BookingSheet({
             <span className="qv3-done-kicker">Card Issued</span>
             {done.kind === "confirmed" && (
               <>
-                <h2 id="qv3-sheet-title">{firstName}님,<br />{when}에 뵙겠습니다.</h2>
-                <p>책을 다 읽지 않으셔도 됩니다.<br />질문 하나만 가지고 오세요.</p>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />{when}에 뵙겠습니다</h2>
+                <p>책을 다 읽지 않으셔도 됩니다<br />질문 하나만 가지고 오세요</p>
               </>
             )}
             {done.kind === "pending" && (
               <>
-                <h2 id="qv3-sheet-title">{firstName}님,<br />자리를 잡아 두었어요.</h2>
-                <p>{deadline}까지 참여비를 결제하시면<br />{when} 예약이 확정돼요.</p>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />자리를 잡아 두었어요</h2>
+                <p>{deadline}까지 참여비를 결제하시면<br />{when} 예약이 확정돼요</p>
               </>
             )}
             {done.kind === "just_filled_waitlisted" && (
               <>
-                <h2 id="qv3-sheet-title">{firstName}님, 방금 자리가 다 차서<br />대기로 모셨어요.</h2>
-                <p>자리가 나는 대로 가장 먼저 알려드릴게요.</p>
+                <h2 id="qv3-sheet-title">{firstName}님, 방금 자리가 다 차서<br />대기로 모셨어요</h2>
+                <p>자리가 나는 대로 가장 먼저 알려드릴게요</p>
               </>
             )}
             {done.kind === "duplicate" && holding && (
               <>
-                <h2 id="qv3-sheet-title">{firstName}님,<br />이미 자리를 잡아 두셨어요.</h2>
-                <p>{deadline}까지 결제하시면 예약이 확정돼요.</p>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />이미 자리를 잡아 두셨어요</h2>
+                <p>{deadline}까지 결제하시면 예약이 확정돼요</p>
               </>
             )}
             {done.kind === "duplicate" && !holding && (
               <>
-                <h2 id="qv3-sheet-title">{firstName}님,<br />이미 예약돼 있어요.</h2>
-                <p>{when}에 뵙겠습니다. 두 번 예약하신 마음, 잘 받았어요.</p>
+                <h2 id="qv3-sheet-title">{firstName}님,<br />이미 예약돼 있어요</h2>
+                <p>{when}에 뵙겠습니다. 두 번 예약하신 마음, 잘 받았어요</p>
               </>
             )}
             <div className="qv3-libcard">
@@ -219,7 +219,7 @@ export default function BookingSheet({
                 <button type="button" className="qv3-done-primary" onClick={pay}>참여비 {fee.toLocaleString("ko-KR")}원 결제하기</button>
                 {payNote && <small className="qv3-done-note" role="status">{payNote}</small>}
                 <small className="qv3-done-note">카드 · 카카오페이 · 네이버페이 · 토스페이 · 애플페이 · 계좌이체</small>
-                {holding && <small className="qv3-done-note">기한이 지나면 자리는 기다리는 분께 넘어가요. 내 북클럽에서도 결제할 수 있어요.</small>}
+                {holding && <small className="qv3-done-note">기한이 지나면 자리는 기다리는 분께 넘어가요<br />내 북클럽에서도 결제할 수 있어요</small>}
               </>
             )}
             {fee <= 0 || done.kind === "just_filled_waitlisted" || done.paid ? (
@@ -230,8 +230,8 @@ export default function BookingSheet({
             <InviteButton session={session} className="qv3-done-link">친구 초대하기</InviteButton>
             <Link href="/guide" className="qv3-done-link">처음 오시나요? 안내 보기</Link>
             {done.kind !== "just_filled_waitlisted" && (
-              <Link href="/mypage" className="qv3-done-link qv3-done-cancel lp-hand">
-                못 오시게 되면 여기서 알려주세요. 기다리는 분께 자리를 넘겨드려요.
+              <Link href="/mypage" className="qv3-done-link qv3-done-cancel">
+                못 오시게 되면 여기서 알려주세요<br />기다리는 분께 자리를 넘겨드려요
               </Link>
             )}
           </div>
@@ -271,7 +271,7 @@ export default function BookingSheet({
           {attendedBefore > 0 && (
             /* 빠진 사람이 아니라 **온 사람** 수를 적는다 — 결석을 줄이는 쪽은 이쪽이다
                (Martin 외, J R Soc Med 2012). 0이면 아무 말도 하지 않는다. */
-            <p className="qv3-sheet-norm lp-hand">지난 북클럽에는 {attendedBefore}분이 오셨어요.</p>
+            <p className="qv3-sheet-norm">지난 북클럽에는 {attendedBefore}분이 오셨어요</p>
           )}
           <button type="submit" className="qv3-cta" disabled={submitting}>
             {submitting ? "확인 중…" : left > 0 ? (fee > 0 ? "예약하고 결제하기" : "예약 완료") : "대기 신청"}

@@ -55,7 +55,7 @@ const questions = [
 export default async function HostPage() {
   const viewer = await getViewer();
   return (
-    <ActionPage title="Qsapiens 파트너 모집" lead="책을 사랑하고 사람을 존중하며, 자신이 시작한 모임을 책임질 Qsapiens 파트너를 찾습니다." path="/host">
+    <ActionPage title="Qsapiens 파트너 모집" lead="책을 사랑하고 사람을 존중하며, 자신이 시작한 모임을 책임질 Qsapiens 파트너를 찾습니다" path="/host">
       <div className={styles.page}>
         <div className={styles.hero}>
           <span className={styles.kicker}>QSAPIENS · PARTNERS</span>

@@ -50,7 +50,7 @@ export default function InterestDialog({
       setDone({ kind: res.kind, count: res.count });
       onDone?.(res.count);
     } catch {
-      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요");
     } finally {
       setSubmitting(false);
     }
@@ -66,7 +66,7 @@ export default function InterestDialog({
         {done ? (
           <>
             <p className="qif-done">
-              {done.kind === "duplicate" ? "이미 신청하셨어요. 남기신 내용은 새로 고쳐 두었어요." : "신청을 받았어요."}
+              {done.kind === "duplicate" ? "이미 신청하셨어요. 남기신 내용은 새로 고쳐 두었어요" : "신청을 받았어요"}
               <br />
               {interestCopy(done.count ?? 0)}
             </p>
@@ -74,7 +74,7 @@ export default function InterestDialog({
           </>
         ) : (
           <>
-            <p className="qif-lead">같은 책을 고른 분이 {INTEREST_THRESHOLD}명 이상 모이면 북토크를 열어드려요.<br />책친구들이 모이면 알려드릴게요. 같이 읽어요.</p>
+            <p className="qif-lead">같은 책을 고른 분이 {INTEREST_THRESHOLD}명 이상 모이면 북토크를 열어드려요<br />책친구들이 모이면 알려드릴게요. 같이 읽어요</p>
             <form className="qif-form" onSubmit={submit} noValidate>
               <InterestFields values={values} onChange={setValues} />
               <input

@@ -17,10 +17,10 @@ export default function QuestionsClient({ questions, clubQuestions }: { question
   const isAdmin = isAdminEmail(useAppStore((s) => s.currentUser)?.email);
 
   async function remove(id: string) {
-    if (!confirm("이 질문을 삭제할까요? 답변도 함께 삭제됩니다.")) return;
+    if (!confirm("이 질문을 삭제할까요? 답변도 함께 삭제됩니다")) return;
     const result = await deleteLandingQuestionAction(id);
     if (result.error) toast.error(result.error);
-    else { toast.success("삭제했습니다."); router.refresh(); }
+    else { toast.success("삭제했습니다"); router.refresh(); }
   }
 
   return (
@@ -28,7 +28,7 @@ export default function QuestionsClient({ questions, clubQuestions }: { question
       <header className="qq-head">
         <div>
           <h1>질문</h1>
-          <p className="qq-lead">책을 읽다 생긴 질문을 남기고, 다른 사람의 질문에 답해 보세요.</p>
+          <p className="qq-lead">책을 읽다 생긴 질문을 남기고, 다른 사람의 질문에 답해 보세요</p>
         </div>
         <Link href="/questions/create" className="q-editorial-cta">질문 남기기</Link>
       </header>
@@ -47,7 +47,7 @@ export default function QuestionsClient({ questions, clubQuestions }: { question
               </li>
             ))}
           </ul>
-        ) : <p className="qq-empty">아직 남겨진 질문이 없습니다. 첫 질문을 남겨 주세요.</p>}
+        ) : <p className="qq-empty">아직 남겨진 질문이 없습니다. 첫 질문을 남겨 주세요</p>}
       </section>
 
       {clubQuestions.length > 0 && (

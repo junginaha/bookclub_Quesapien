@@ -150,7 +150,7 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
       <div className="qv3-wrap">
         <div className="qv3-clubs-head">
           <h1 className="qv3-clubs-title">지금 열리는 서울 북클럽</h1>
-          <p>함께 읽을 책과 날짜를 고르세요.</p>
+          <p>함께 읽을 책과 날짜를 고르세요</p>
           <p className="qv3-clubs-links">
             <Link href="/find" className="qv3-link-quiet">내게 맞는 북클럽 찾기</Link>
             <Link href="/gangnam-bookclub" className="qv3-link-quiet">강남 북클럽만 보기</Link>
@@ -178,8 +178,8 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
           ) : (
             <div className="qv3-empty">
               <DoodleBook />
-              <strong>{chip === "all" ? "오늘은 책장이 비었네요." : "이 조건엔 아직 없어요."}</strong>
-              <p>{chip === "all" ? "5명이 모이면 새 북클럽이 열려요. 읽고 싶은 책 한 권만 알려주세요." : "조건을 살짝 바꾸거나, 읽고 싶은 책으로 함께 열어볼까요?"}</p>
+              <strong>{chip === "all" ? "오늘은 책장이 비었네요" : "이 조건엔 아직 없어요"}</strong>
+              <p>{chip === "all" ? "5명이 모이면 새 북클럽이 열려요. 읽고 싶은 책 한 권만 알려주세요" : "조건을 살짝 바꾸거나, 읽고 싶은 책으로 함께 열어볼까요?"}</p>
               <div className="qv3-empty-actions">
                 {chip !== "all" && <button type="button" className="qv3-btn" onClick={() => setChip("all")}>전체 보기</button>}
                 <Link href="/#encore" className="qv3-btn qv3-btn--ink">함께 열기</Link>
@@ -203,7 +203,7 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
           <div className="qv3-map">
             <ClubsMap sessions={mapSessions} user={loc} onSelect={onPick} />
           </div>
-          {locState === "denied" && <p className="qv3-map-note" role="status">위치를 허용하지 않아도 모든 모임이 지도에 보입니다.</p>}
+          {locState === "denied" && <p className="qv3-map-note" role="status">위치를 허용하지 않아도 모든 모임이 지도에 보입니다</p>}
           {picked ? (
             <div className="qv3-map-card">
               <button type="button" className="qv3-map-card-close" aria-label="닫기" onClick={() => setPicked(null)}>
@@ -213,8 +213,8 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
             </div>
           ) : mapSessions.length === 0 ? (
             <div className="qv3-map-card qv3-empty">
-              <strong>이 근처에는 아직 모임이 없습니다.<br />읽고 싶은 책 알려주기</strong>
-              <p>같은 책을 고른 분이 다섯 명 모이면 새 모임을 엽니다. 읽고 싶은 책을 알려주세요.</p>
+              <strong>이 근처에는 아직 모임이 없습니다<br />읽고 싶은 책 알려주기</strong>
+              <p>같은 책을 고른 분이 다섯 명 모이면 새 모임을 엽니다. 읽고 싶은 책을 알려주세요</p>
               <div className="qv3-empty-actions">
                 <Link href="/#encore" className="qv3-coin">함께 열기</Link>
                 {upcoming.some((s) => !hasCoords(s)) && <button type="button" className="qv3-link-btn" onClick={() => setView("list")}>장소 미정 북클럽 보기</button>}
@@ -252,15 +252,15 @@ export default function ClubsV3({ sessions }: { sessions: BookClubSession[] }) {
                 ))}
               </tbody>
             </table>
-            <p className="qv3-cal-note">표시된 날에 모임이 열립니다. 날짜를 누르면 그날 모임을 볼 수 있어요.</p>
+            <p className="qv3-cal-note">표시된 날에 모임이 열립니다<br />날짜를 누르면 그날 모임을 볼 수 있어요</p>
           </div>
           {daySessions.length > 0 ? (
             <div className="qv3-grid">{daySessions.map((s) => <Card key={s.slug} s={s} />)}</div>
           ) : (
             <div className="qv3-empty">
               <DoodleBook />
-              <strong>이번 달에는 예정된 모임이 없습니다.</strong>
-              <p>다음 달을 보시거나, 읽고 싶은 책을 알려주세요.</p>
+              <strong>이번 달에는 예정된 모임이 없습니다</strong>
+              <p>다음 달을 보시거나, 읽고 싶은 책을 알려주세요</p>
               <div className="qv3-empty-actions">
                 <button type="button" className="qv3-btn" onClick={() => moveMonth(1)}>다음 달 보기</button>
                 <Link href="/#encore" className="qv3-btn qv3-btn--ink">함께 열기</Link>

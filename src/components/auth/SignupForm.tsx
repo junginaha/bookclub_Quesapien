@@ -59,18 +59,18 @@ export default function SignupForm() {
     : "strong";
 
   const oauth = async (provider: Provider) => {
-    if (!consented) { setError("개인정보처리방침과 이용약관에 먼저 동의해 주세요."); return; }
+    if (!consented) { setError("개인정보처리방침과 이용약관에 먼저 동의해 주세요"); return; }
     setBusy(provider);
     setError("");
-    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요.");
+    const problem = await startOAuth(provider, next).catch(() => "연결이 잠시 끊겼습니다. 다시 눌러 주세요");
     if (problem) { setError(problem); setBusy(null); }
   };
 
   const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!consented) { setError("개인정보처리방침 및 이용약관에 동의해주세요."); return; }
-    if (password.length < 8) { setError("비밀번호는 8자 이상이어야 해요."); return; }
+    if (!consented) { setError("개인정보처리방침 및 이용약관에 동의해주세요"); return; }
+    if (password.length < 8) { setError("비밀번호는 8자 이상이어야 해요"); return; }
     setLoading(true);
     try {
       // 서버 API로 즉시 가입 (이메일 확인 불필요)
@@ -81,7 +81,7 @@ export default function SignupForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "가입에 실패했어요.");
+        setError(data.error ?? "가입에 실패했어요");
         return;
       }
       // 즉시 로그인
@@ -93,7 +93,7 @@ export default function SignupForm() {
       // 신규 가입은 프로필 온보딩(닉네임/전화번호/관심지역)부터 — Kakao/Google 흐름과 동일하게 맞춘다
       window.location.assign(`/onboarding/profile?next=${encodeURIComponent(next)}&nickname=${encodeURIComponent(name || email.split("@")[0])}`);
     } catch {
-      setError("가입 중 오류가 발생했어요.");
+      setError("가입 중 오류가 발생했어요");
     } finally {
       setLoading(false);
     }

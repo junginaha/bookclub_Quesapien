@@ -51,9 +51,8 @@
    같은 px에서 훨씬 작아 보인다: 본문 16px 자리에 22px로 잡아야 무게가 맞는다. */
 .qv3-guide-say {
   margin: 0 0 4px;
-  font-family: var(--font-nanum-pen), "Nanum Pen Script", cursive;
-  font-size: 22px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.65;
   color: var(--qv-muted);
 }
 

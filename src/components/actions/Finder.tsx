@@ -63,7 +63,7 @@ export default function Finder({ sessions, signedIn, initial }: { sessions: Book
             })}
           </ul>
         ) : (
-          <p className="qa-note">지금은 신청을 받는 모임이 없습니다. 읽고 싶은 책으로 새 모임을 신청해 보세요.</p>
+          <p className="qa-note">지금은 신청을 받는 모임이 없습니다. 읽고 싶은 책으로 새 모임을 신청해 보세요</p>
         )}
       </section>
       <div className="qa-row qa-more">

@@ -33,10 +33,10 @@ export default function ProposalForm({ kind, name = "", phone = "", partnerRecru
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
-    const problem = kind === "open" && !title.trim() ? "함께 읽고 싶은 책 제목을 적어 주세요." : interestError(values);
+    const problem = kind === "open" && !title.trim() ? "함께 읽고 싶은 책 제목을 적어 주세요" : interestError(values);
     if (problem) { setError(problem); return; }
-    if (partner && !commitment) { setError("파트너 운영 원칙을 확인해 주세요."); return; }
-    if (partner && !values.memo.trim()) { setError("지원 동기와 만들고 싶은 모임을 알려 주세요."); return; }
+    if (partner && !commitment) { setError("파트너 운영 원칙을 확인해 주세요"); return; }
+    if (partner && !values.memo.trim()) { setError("지원 동기와 만들고 싶은 모임을 알려 주세요"); return; }
     setSubmitting(true);
     setError(null);
     try {
@@ -44,7 +44,7 @@ export default function ProposalForm({ kind, name = "", phone = "", partnerRecru
       if (!res.ok) { setError(res.error); return; }
       setDone(res.kind);
     } catch {
-      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요");
     } finally {
       setSubmitting(false);
     }
@@ -53,8 +53,8 @@ export default function ProposalForm({ kind, name = "", phone = "", partnerRecru
   if (done) {
     return (
       <div className="qa-done" role="status">
-        <h2>{kind === "host" ? (partner ? "파트너 지원을 받았어요." : "모임장 지원을 받았어요.") : `『${title.trim()}』 개설 신청을 받았어요.`}</h2>
-        <p>{done === "duplicate" ? "이전에 보내신 내용을 새로 고쳤습니다. " : ""}읽어 보고 남겨주신 방법으로 연락드릴게요.</p>
+        <h2>{kind === "host" ? (partner ? "파트너 지원을 받았어요" : "모임장 지원을 받았어요") : `『${title.trim()}』 개설 신청을 받았어요`}</h2>
+        <p>{done === "duplicate" ? "이전에 보내신 내용을 새로 고쳤습니다. " : ""}읽어 보고 남겨주신 방법으로 연락드릴게요</p>
         <Link className="qv3-guide-cta" href="/bookclub">열리는 북클럽 보기</Link>
       </div>
     );
@@ -93,7 +93,7 @@ export default function ProposalForm({ kind, name = "", phone = "", partnerRecru
       {partner && (
         <label className="qif-consent" htmlFor={`${id}-commitment`}>
           <input id={`${id}-commitment`} type="checkbox" checked={commitment} onChange={(e) => setCommitment(e.target.checked)} required />
-          <span>(필수) 월 1회·4개월 운영, 회원 존중 및 운영 원칙을 확인했습니다.</span>
+          <span>(필수) 월 1회·4개월 운영, 회원 존중 및 운영 원칙을 확인했습니다</span>
         </label>
       )}
       <input type="text" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />

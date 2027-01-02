@@ -29,7 +29,7 @@ function writeLocal(list: ReadingRecord[]): boolean {
 type Status = ReadingRecord["status"];
 type Draft = Pick<ReadingRecord, "title" | "author" | "status" | "readOn" | "note"> & { id?: string };
 const blank: Draft = { title: "", author: "", status: "reading", readOn: "", note: "" };
-const FAIL = "저장하지 못했습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.";
+const FAIL = "저장하지 못했습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요";
 
 /**
  * 나의 독서 기록. 계정 저장이 되면 계정에, 아니면 이 기기에 저장한다.
@@ -79,9 +79,9 @@ export default function ReadingLog({ synced, signedIn, initial, met }: {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!draft || busy) return;
-    if (!draft.title.trim()) { setError("책 제목을 적어 주세요."); return; }
+    if (!draft.title.trim()) { setError("책 제목을 적어 주세요"); return; }
     const rec = cleanRecord({ ...draft, id: draft.id ?? crypto.randomUUID(), updatedAt: new Date().toISOString() });
-    if (!rec) { setError("적으신 내용을 확인해 주세요."); return; }
+    if (!rec) { setError("적으신 내용을 확인해 주세요"); return; }
     const ok = await persist([rec, ...records.filter((r) => r.id !== rec.id)], () => saveReading([rec]));
     if (ok) { setDraft(null); if (filter !== "all" && filter !== rec.status) setFilter("all"); }
   }
@@ -99,13 +99,13 @@ export default function ReadingLog({ synced, signedIn, initial, met }: {
   return (
     <div className="qa-log">
       <p className="qa-note">
-        {synced ? "내 계정에 저장됩니다. 나만 볼 수 있어요." : "지금은 이 기기에만 저장됩니다. 브라우저 기록을 지우면 함께 사라져요."}
+        {synced ? "내 계정에 저장됩니다. 나만 볼 수 있어요" : "지금은 이 기기에만 저장됩니다. 브라우저 기록을 지우면 함께 사라져요"}
         {!signedIn && <> <Link href="/login?next=%2Freading">로그인</Link></>}
       </p>
 
       {local.length > 0 && (
         <div className="qa-banner">
-          <span>이 기기에 남겨 둔 기록이 있어요.</span>
+          <span>이 기기에 남겨 둔 기록이 있어요</span>
           <button type="button" onClick={moveLocal} disabled={busy}>내 계정으로 옮기기</button>
         </div>
       )}
@@ -166,7 +166,7 @@ export default function ReadingLog({ synced, signedIn, initial, met }: {
               <button key={s.id} type="button" aria-pressed={filter === s.id} onClick={() => setFilter(s.id)}>{s.label}</button>
             ))}
           </div>
-          {shown.length === 0 && <p className="qa-note">이 상태로 남긴 책은 아직 없어요.</p>}
+          {shown.length === 0 && <p className="qa-note">이 상태로 남긴 책은 아직 없어요</p>}
           <ul className="qa-records">
             {shown.map((r) => (
               <li key={r.id}>
@@ -191,7 +191,7 @@ export default function ReadingLog({ synced, signedIn, initial, met }: {
             ))}
           </ul>
         </section>
-      ) : !draft && <p className="qa-note">아직 남긴 책이 없습니다. 지금 읽는 책부터 적어 보세요.</p>}
+      ) : !draft && <p className="qa-note">아직 남긴 책이 없습니다. 지금 읽는 책부터 적어 보세요</p>}
     </div>
   );
 }

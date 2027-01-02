@@ -23,7 +23,7 @@ export default function ForgotPasswordForm() {
       if (err) { setError(err.message); return; }
       setDone(true);
     } catch {
-      setError("요청 중 오류가 발생했어요. 잠시 후 다시 시도해주세요.");
+      setError("요청 중 오류가 발생했어요. 잠시 후 다시 시도해주세요");
     } finally {
       setLoading(false);
     }
@@ -40,10 +40,10 @@ export default function ForgotPasswordForm() {
         </p>
         <p style={{ fontSize: 13.5, color: "var(--muted)", lineHeight: 1.7, marginBottom: 24 }}>
           <strong style={{ color: "var(--ink)" }}>{email}</strong>로<br />
-          비밀번호 재설정 링크를 보냈어요.<br />
-          링크는 1시간 동안 유효해요.
+          비밀번호 재설정 링크를 보냈어요<br />
+          링크는 1시간 동안 유효해요
         </p>
-        <p style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 16 }}>스팸함도 확인해보세요.</p>
+        <p style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 16 }}>스팸함도 확인해보세요</p>
         <Link href="/login" style={{ fontSize: 13.5, color: "var(--accent)", textDecoration: "none", fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
           ← 로그인으로 돌아가기
         </Link>
@@ -54,7 +54,7 @@ export default function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <p style={{ fontSize: 14, color: "var(--muted)", margin: 0, lineHeight: 1.65, fontFamily: "var(--font-noto-serif-kr), Georgia, serif" }}>
-        가입하신 이메일을 입력하시면 비밀번호 재설정 링크를 보내드려요.
+        가입하신 이메일을 입력하시면 비밀번호 재설정 링크를 보내드려요
       </p>
 
       <div>

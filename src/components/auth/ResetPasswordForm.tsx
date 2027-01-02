@@ -20,8 +20,8 @@ export default function ResetPasswordForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 8) { setError("비밀번호는 8자 이상이어야 해요."); return; }
-    if (!match) { setError("비밀번호가 일치하지 않아요."); return; }
+    if (password.length < 8) { setError("비밀번호는 8자 이상이어야 해요"); return; }
+    if (!match) { setError("비밀번호가 일치하지 않아요"); return; }
 
     setLoading(true);
     try {
@@ -31,7 +31,7 @@ export default function ResetPasswordForm() {
       setDone(true);
       setTimeout(() => router.push("/"), 2500);
     } catch {
-      setError("오류가 발생했어요. 링크가 만료되었을 수 있어요.");
+      setError("오류가 발생했어요. 링크가 만료되었을 수 있어요");
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export default function ResetPasswordForm() {
           비밀번호가 변경됐어요
         </p>
         <p style={{ fontSize: 13.5, color: "var(--muted)", lineHeight: 1.7 }}>
-          잠시 후 홈으로 이동합니다.
+          잠시 후 홈으로 이동합니다
         </p>
       </div>
     );
@@ -97,7 +97,7 @@ export default function ResetPasswordForm() {
           }}
         />
         {confirm && !match && (
-          <p style={{ fontSize: 12, color: "#EF4444", marginTop: 4, marginBottom: 0 }}>비밀번호가 일치하지 않아요.</p>
+          <p style={{ fontSize: 12, color: "#EF4444", marginTop: 4, marginBottom: 0 }}>비밀번호가 일치하지 않아요</p>
         )}
       </div>
 

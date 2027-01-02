@@ -42,7 +42,7 @@ export default function ProfileOnboardingClient({
       setRegion(coords);
       setRegionLabel("현재 위치 사용됨");
     } catch {
-      setError("위치 정보를 가져오지 못했어요. 건너뛰어도 괜찮아요.");
+      setError("위치 정보를 가져오지 못했어요. 건너뛰어도 괜찮아요");
     } finally {
       setGeoLoading(false);
     }
@@ -51,10 +51,10 @@ export default function ProfileOnboardingClient({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!nickname.trim()) { setError("이름을 적어 주세요."); return; }
+    if (!nickname.trim()) { setError("이름을 적어 주세요"); return; }
     const digits = phone.replace(/\D/g, "");
-    if (digits && (digits.length < 9 || digits.length > 15)) { setError("휴대전화 번호를 확인해 주세요."); return; }
-    if (digits && !phoneConsent) { setError("번호를 저장하려면 아래 전화번호 수집·이용 동의에 체크해 주세요."); return; }
+    if (digits && (digits.length < 9 || digits.length > 15)) { setError("휴대전화 번호를 확인해 주세요"); return; }
+    if (digits && !phoneConsent) { setError("번호를 저장하려면 아래 전화번호 수집·이용 동의에 체크해 주세요"); return; }
     setLoading(true);
     try {
       const res = await fetch("/api/onboarding/profile", {
@@ -70,12 +70,12 @@ export default function ProfileOnboardingClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "저장하지 못했습니다. 다시 눌러 주세요.");
+        setError(data.error ?? "저장하지 못했습니다. 다시 눌러 주세요");
         return;
       }
       window.location.assign(next);
     } catch {
-      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요.");
+      setError("연결이 잠시 끊겼습니다. 적으신 내용은 그대로 있으니 다시 눌러 주세요");
     } finally {
       setLoading(false);
     }
@@ -119,7 +119,7 @@ export default function ProfileOnboardingClient({
               <label style={{ display: "flex", alignItems: "flex-start", gap: 6, marginTop: 8, fontSize: 12, color: "var(--muted)", cursor: "pointer" }}>
                 <input type="checkbox" checked={phoneConsent} onChange={(e) => setPhoneConsent(e.target.checked)}
                   style={{ marginTop: 2, width: 14, height: 14, flexShrink: 0, cursor: "pointer" }} />
-                <span>(선택) 모임 연락 목적으로 전화번호 수집·이용에 동의합니다.</span>
+                <span>(선택) 모임 연락 목적으로 전화번호 수집·이용에 동의합니다</span>
               </label>
             )}
           </div>
