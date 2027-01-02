@@ -43,10 +43,6 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
       <div className="lp-grain" aria-hidden="true" />
       <div className="lp-grain-light" aria-hidden="true" />
       <Header signedIn={signedIn} />
-      <div className={front.program}>
-        <span>서초구 선정 미래혁신형 북클럽</span>
-        <span>서초구 커뮤니티 지원사업</span>
-      </div>
       <main>
         <HomeFront sessions={bookclubSessions} signedIn={signedIn} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}

@@ -71,7 +71,7 @@
 /* 펼친 안쪽도 바깥과 같은 왼쪽 선에 맞춘다 */
 .encore > section { width: 100%; max-width: none; margin: 0; padding: 18px 0 0; --tool-blue: var(--editorial-navy); }
 
-/* 파트너 모집 — 모바일에서도 첫 화면에서 바로 진입할 수 있는 보조 CTA. */
+/* 히어로의 유일한 행동 버튼 — 채운 남색 버튼(홈 원칙: 채운 버튼은 하나). */
 .heroLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.hero .partnerLink { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 8px 15px; border: 1px solid var(--editorial-navy); border-radius: 6px; color: var(--editorial-navy) !important; font-size: .95rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
-.hero .partnerLink:hover { background: #ece5d7; }
+.hero .heroCta { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 22px; border: 1px solid var(--editorial-navy); border-radius: 6px; background: var(--editorial-navy); color: #fff !important; font-size: .98rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.hero .heroCta:hover { filter: brightness(1.15); }
