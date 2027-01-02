@@ -1,0 +1,5 @@
+.overlay { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: #f4efe5; pointer-events: none; animation: leave .5s ease-in both; }
+.overlay img { display: block; width: clamp(190px, 46vw, 300px); height: auto; animation: press .5s ease both; }
+@keyframes leave { 0%, 64% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes press { 0%, 24% { transform: none; } 46% { transform: translateY(8px) scale(.94); } 70%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay { display: none; } }
