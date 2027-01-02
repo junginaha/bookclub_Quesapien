@@ -31,10 +31,9 @@ export default function HomeFront({ sessions, signedIn }: { sessions: BookClubSe
       <section className={s.hero} id="top" aria-labelledby="home-title">
         <div className={s.intro}>
           <h1 id="home-title">책 이야기만<br />하려고 <em>했는데요.</em></h1>
-          <p>같은 책을 읽고도 이렇게 다를 줄이야<br />책 한 권과 질문 하나를 사이에 두고,<br />두 시간쯤 이야기합니다</p>
+          <p>같은 책을 읽고도 이렇게 다를 줄이야<br />책 한 권과 질문 하나를 사이에 두고<br />두 시간쯤 이야기합니다</p>
           <div className={s.heroLinks}>
-            <Link className={s.link} href="/guide">첫 모임 안내</Link>
-            <Link className={s.partnerLink} href="/host">파트너 모집</Link>
+            <Link className={s.heroCta} href="/bookclub">모임보기</Link>
           </div>
         </div>
         {next && (
