@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import HomeFront, { HomeLinks, HomePrograms } from "./HomeFront";
+import KeycapIntro from "./KeycapIntro";
 import type { BookClubSession } from "@/lib/bookclub/types";
 import DiscussionGenerator from "@/components/discussion/DiscussionGenerator";
 import ReunionReads from "./ReunionReads";
@@ -42,17 +43,11 @@ export default function LandingPage({ bookclubSessions = [], interestCounts = {}
     <div className={`lp ${front.home}`}>
       <div className="lp-grain" aria-hidden="true" />
       <div className="lp-grain-light" aria-hidden="true" />
+      <KeycapIntro />
       <Header signedIn={signedIn} />
       <main>
         <HomeFront sessions={bookclubSessions} signedIn={signedIn} />
         {reviewSlug && <HomeArchive reviews={[]} sessions={bookclubSessions} reviewSlug={reviewSlug} />}
-        <aside id="seodokker" aria-labelledby="seodokker-title" className={homeFront.block} style={{wordBreak:"keep-all",overflowWrap:"anywhere",scrollMarginTop:"6rem"}}>
-          <p style={{fontSize:"0.9rem",marginBottom:"0.8rem"}}>서독커 · 서울 독서 커뮤니티 × 질문하는 사람들</p>
-          <h2 id="seodokker-title" style={{fontSize:"clamp(1.3rem, 3vw, 2rem)",lineHeight:1.45}}>올해는 책을 좀 덜 사기로 했습니다.</h2>
-          <p style={{lineHeight:1.85,margin:"1rem 0"}}>집에 있는 책을 다 읽고 나서 사기로 했더니, 사실상 서점에 다시는 가지 않겠다는 뜻이 되더군요.</p>
-          <p style={{lineHeight:1.85,marginBottom:"1rem"}}>그래서 한 권만 꺼냈습니다. 같이 읽으실래요?<br />서독커 밴드에서 요즘 읽는 책과 밑줄 그은 문장을 나눠요.</p>
-          <a href="https://band.us/n/aca580JcP1nc2" target="_blank" rel="noopener noreferrer" style={{display:"inline-block",padding:"0.75rem 0",fontWeight:700,textDecoration:"underline",textUnderlineOffset:"0.3em"}}>서독커 밴드 초대장 열기 ↗</a>
-        </aside>
         <HomePrograms />
         <details ref={readingShelf} className={`${homeFront.block} ${homeFront.encore}`}>
           <summary>앵콜 모임 · 책 추천</summary>

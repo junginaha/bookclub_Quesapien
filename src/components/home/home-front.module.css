@@ -2,6 +2,8 @@
 .hero h1, .hero h2, .block h2, .question, .rowText strong { font-family: var(--editorial-serif); letter-spacing: -.035em; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 112px); align-items: center; padding-block: clamp(44px, 8vw, 104px); }
+/* 고정 머리글(63px) 아래에서 시작하도록 위 여백을 머리글 높이만큼 더한다 */
+.hero { padding-top: calc(63px + clamp(28px, 6vw, 72px)); }
 .hero h1 { margin: 0; font-size: clamp(2.35rem, 5vw, 4.1rem); line-height: 1.24; font-weight: 700; }
 .hero h1 em { color: var(--editorial-red); font-style: normal; }
 .intro p { margin: 22px 0 14px; color: var(--editorial-muted); line-height: 1.85; }
@@ -56,7 +58,7 @@
 .block.links li > * { font-size: .95rem; }
 
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; gap: 34px; padding-block: 40px 44px; }
+  .hero { grid-template-columns: 1fr; gap: 34px; padding-top: calc(63px + 28px); padding-bottom: 44px; }
   .next { grid-template-columns: 112px minmax(0, 1fr); gap: 18px 20px; padding-top: 30px; border-top: 1px solid #cfc4ae; }
   .days, .two { grid-template-columns: 1fr; }
   .rows a, .rows summary { gap: 14px; }
