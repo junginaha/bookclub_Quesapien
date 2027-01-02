@@ -7,7 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
-import { getSession } from "@/lib/bookclub/data";
+import { allSessions, findSession } from "@/lib/bookclub/live";
 import { formatCompactSchedule, isPast } from "@/lib/bookclub/selectors";
 import { notifyOwner } from "@/lib/notify";
 import { refundQuote } from "@/lib/bookclub/refund";
@@ -100,9 +100,10 @@ export async function getMyReservations(): Promise<MyReservation[]> {
         paymentState: apps.hasPay ? (r.payment_state ?? undefined) : undefined,
       });
     }
+    const sessions = await allSessions();
     for (const r of waits.data ?? []) {
       if (!r.club_slug) continue;
-      const s = getSession(r.club_slug);
+      const s = sessions.find((x) => x.slug === r.club_slug);
       out.push({ slug: r.club_slug, createdAt: r.created_at, kind: s && !isPast(s) ? "waitlist" : "interest" });
     }
     return out;
@@ -117,7 +118,7 @@ export async function cancelMyReservation(slug: string): Promise<{ ok: true; ref
   if (!ready()) return { ok: false, error: "잠깐 연결이 어려워요. 조금 뒤에 다시 시도해 주세요." };
   const phone = digits(viewer.phone);
   if (phone.length < 9) return { ok: false, error: "프로필에 휴대전화가 없어요." };
-  const session = getSession(slug);
+  const session = await findSession(slug);
   if (!session) return { ok: false, error: "모임을 찾을 수 없어요." };
   if (isPast(session)) return { ok: false, error: "이미 지난 모임이에요." };
   try {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { BOOKCLUB_SESSIONS, getSession } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import { feeLabel, formatMonthDay, formatTimeOfDay, formatWeekdayFull, getStatus, sortByStart } from "@/lib/bookclub/selectors";
 import { getViewer } from "@/lib/viewer";
 import { getAttendedCount, getReservedCounts } from "@/lib/bookclub/server";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const session = getSession(decodeURIComponent(slug));
+  const session = (await publicSessions()).find((s) => s.slug === decodeURIComponent(slug));
   if (!session) {
     return buildMetadata({
       title: "북클럽",
@@ -62,22 +62,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BookClubDetailPage({ params }: Props) {
   const { slug: rawSlug } = await params;
   const slug = decodeURIComponent(rawSlug);
-  const session = getSession(slug);
+  const sessions = await publicSessions();
+  const session = sessions.find((s) => s.slug === slug);
   if (!session) notFound();
 
   // 한 번의 병렬 조회로 전부 처리 — Supabase 미연결 시 세션당 순차 DNS 실패 지연이
   // 누적되지 않게 한다.
   // 지난 회차에 실제로 온 사람 수 — 같은 기획이면 그 기획의 지난 회차만,
   // 아니면 지난 북클럽 전체. 0이면 화면에 아무 문구도 쓰지 않는다.
-  const pastSlugs = BOOKCLUB_SESSIONS.filter(
+  const pastSlugs = sessions.filter(
     (s) => getStatus(s) === "past" && (session.series ? s.series === session.series : true)
   ).map((s) => s.slug);
   const [allCounts, viewer, attendedBefore] = await Promise.all([
-    getReservedCounts(BOOKCLUB_SESSIONS.map((s) => s.slug)),
+    getReservedCounts(sessions.map((s) => s.slug)),
     getViewer(),
     getAttendedCount(pastSlugs),
   ]);
-  const allSessions = BOOKCLUB_SESSIONS.map((s) => ({ ...s, reserved: allCounts[s.slug] ?? 0 }));
+  const allSessions = sessions.map((s) => ({ ...s, reserved: allCounts[s.slug] ?? 0 }));
   const resolved = allSessions.find((s) => s.slug === slug)!;
   const status = getStatus(resolved);
   const nextSessions = allSessions.filter((s) => s.slug !== slug && getStatus(s) !== "past").sort(sortByStart).slice(0, 4);

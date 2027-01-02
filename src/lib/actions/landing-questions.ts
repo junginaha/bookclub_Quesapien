@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
 
 async function requireAdmin() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !isAdminEmail(user.email)) return { error: "관리자 권한이 필요합니다.", db: null, userId: null };
-  return { error: null, db: supabase as any, userId: user.id }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  return { error: null, db: createServiceClient() as any, userId: user.id }; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export async function updateLandingQuestionAction(id: string, content: string) {

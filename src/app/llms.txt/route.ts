@@ -1,7 +1,7 @@
 // /llms.txt — AI 검색엔진(ChatGPT·Claude·Perplexity 등)이 사이트를 한 번에 파악하도록
 // 요약한 평문 문서(llmstxt.org 형식). 모임 목록은 BOOKCLUB_SESSIONS(단일 소스)에서
 // 매번 생성한다 — 여기에 일정·장소를 따로 적지 않는다.
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
+import { publicSessions } from "@/lib/bookclub/live";
 import {
   feeLabel,
   formatMonthDay,
@@ -34,9 +34,10 @@ function sessionLines(s: BookClubSession): string {
   return lines.join("\n");
 }
 
-export function GET() {
-  const upcoming = BOOKCLUB_SESSIONS.filter((s) => !isPast(s)).sort(sortByStart);
-  const past = BOOKCLUB_SESSIONS.filter(isPast).sort(sortByRecent);
+export async function GET() {
+  const sessions = await publicSessions();
+  const upcoming = sessions.filter((s) => !isPast(s)).sort(sortByStart);
+  const past = sessions.filter(isPast).sort(sortByRecent);
 
   const body = `# 질문하는 사람들 (Qsapiens, 큐사피엔스)
 

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { BookMBTI } from "@/lib/supabase/types";
-import { picksFor } from "@/lib/quiz/recommend";
+import { picksFor, type QuizSession } from "@/lib/quiz/recommend";
 
 import "./quiz.css";
 
@@ -122,7 +122,7 @@ const PROFILES: Record<BookMBTI, MBTIProfile> = {
 
 type Step = "intro" | "quiz" | "result";
 
-export default function QuizClient() {
+export default function QuizClient({ sessions }: { sessions: QuizSession[] }) {
   const [step, setStep] = useState<Step>("intro");
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -273,7 +273,7 @@ export default function QuizClient() {
   if (!result) return null;
 
   // 유형별 추천 — 목록에서 사라진 책은 resolve가 알아서 뺀다.
-  const picks = picksFor(result.type);
+  const picks = picksFor(result.type, sessions);
 
   return (
     <div className="qz qz-result-page">

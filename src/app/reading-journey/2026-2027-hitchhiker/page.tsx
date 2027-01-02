@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { ADAMS_RULES, FAQ, JOURNEY, JOURNEY_END, JOURNEY_PATH, NOTICES, ROADMAP, TOWEL, WHY, isPublished, noticesForNow } from "@/lib/journey/hitchhiker";
-import { BOOKCLUB_SESSIONS, TALKS_2026 } from "@/lib/bookclub/data";
+import { TALKS_2026 } from "@/lib/bookclub/data";
+import { getTexts, publicSessions } from "@/lib/bookclub/live";
 import { formatMonthDay, getStatus } from "@/lib/bookclub/selectors";
 import JourneyInterest from "./JourneyInterest";
 import JourneyNotices from "./JourneyNotices";
@@ -20,7 +21,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "은하수 히치하이커 북클럽",
   description:
-    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 4개월간의 특별한 독서여행, 일정은 미정입니다.",
+    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 4개월간의 특별한 독서여행입니다.",
   path: JOURNEY_PATH,
   type: "website",
   ogSub: "4개월 함께 읽기",
@@ -34,13 +35,14 @@ function Marked({ text, mark }: { text: string; mark?: string }) {
   return <>{text.slice(0, at)}<b>{mark}</b>{text.slice(at + mark.length)}</>;
 }
 
-export default function HitchhikerJourneyPage() {
+export default async function HitchhikerJourneyPage() {
+  const [sessions, t] = await Promise.all([publicSessions(), getTexts()]);
   const now = new Date();
   const notices = noticesForNow(now);
   const roadmapDetailed = isPublished(NOTICES[2], now); // 월별 테마는 공지 3 공개 이후 노출
   // 함께할 북클럽 — 확정된 셋째 토요일 북토크 중 독서여행이 끝나기 전 회차.
   // 데이터는 북토크 시리즈 하나만 쓴다(일정·예약은 각 상세 페이지가 맡는다). 지난 회차는 뺀다.
-  const talks = BOOKCLUB_SESSIONS.filter(
+  const talks = sessions.filter(
     (s) => s.series === TALKS_2026 && getStatus(s) !== "past" && Date.parse(s.startsAt) < Date.parse(JOURNEY_END)
   ).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 
@@ -85,15 +87,15 @@ export default function HitchhikerJourneyPage() {
             </svg>
           </div>
           <p className={styles.eyebrow}>
-            <span className={styles.badge}>{JOURNEY.status}</span>
-            <span>READING JOURNEY 2026 → 2027</span>
+            <span className={styles.badge}>{t["journey.status"]}</span>
+            <span>{t["journey.label"]}</span>
           </p>
-          <h1 id="journey-title" className={styles.headline}>{JOURNEY.headline}</h1>
-          <p className={styles.sub}>{JOURNEY.sub}</p>
+          <h1 id="journey-title" className={styles.headline}>{t["journey.headline"]}</h1>
+          <p className={styles.sub}>{t["journey.sub"]}</p>
           <dl className={styles.facts}>
             <div><dt>함께 읽을 책</dt><dd>《{JOURNEY.book.title}》 · {JOURNEY.book.author}</dd></div>
-            <div><dt>기간</dt><dd>미정</dd></div>
-            <div><dt>방식</dt><dd>4개월 함께 읽기 · 조용히 읽는 시간 포함</dd></div>
+            <div><dt>기간</dt><dd>{t["journey.period"]}</dd></div>
+            <div><dt>방식</dt><dd>{t["journey.method"]}</dd></div>
           </dl>
           <a className={styles.heroCta} href="#join">독서여행 참여 의향 남기기</a>
         </section>
@@ -154,13 +156,13 @@ export default function HitchhikerJourneyPage() {
               독서여행과 함께 매월 셋째 토요일 오전 10시, 강남에서 북토크가 열립니다. 달마다 다른 책을 읽어요. 일정이 확정된 모임이라 바로 예약할 수 있습니다.
             </p>
             <ul className={styles.talks}>
-              {talks.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/bookclub/${t.slug}`} className={styles.talk}>
-                    <span className={styles.talkDate}>{formatMonthDay(t.startsAt)} 토요일 10:00</span>
-                    <strong>{t.bookTitle}</strong>
-                    <span className={styles.talkMeta}>{t.author} · {t.venue.name}</span>
-                    <span className={styles.talkGo}>{getStatus(t) === "full" ? "대기 신청" : "예약하기"} →</span>
+              {talks.map((talk) => (
+                <li key={talk.slug}>
+                  <Link href={`/bookclub/${talk.slug}`} className={styles.talk}>
+                    <span className={styles.talkDate}>{formatMonthDay(talk.startsAt)} 토요일 10:00</span>
+                    <strong>{talk.bookTitle}</strong>
+                    <span className={styles.talkMeta}>{talk.author} · {talk.venue.name}</span>
+                    <span className={styles.talkGo}>{getStatus(talk) === "full" ? "대기 신청" : "예약하기"} →</span>
                   </Link>
                 </li>
               ))}

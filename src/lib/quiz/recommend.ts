@@ -17,9 +17,7 @@
  * 목록에서 사라진 책을 화면에 남겨두지 않는다.
  */
 import type { BookMBTI } from "@/lib/supabase/types";
-import { BOOKCLUB_SESSIONS } from "@/lib/bookclub/data";
 import { UPCOMING_BOOKS } from "@/lib/bookclub/upcoming";
-import { getStatus } from "@/lib/bookclub/selectors";
 
 export interface QuizPick {
   title: string;
@@ -56,13 +54,15 @@ const PICKS: Record<BookMBTI, { slug: string; title: string }[]> = {
   ],
 };
 
-function resolve(ref: { slug: string; title: string }): QuizPick | null {
+export interface QuizSession { slug: string; bookTitle: string; author: string; endsAt: string }
+
+function resolve(ref: { slug: string; title: string }, sessions: QuizSession[]): QuizPick | null {
   // 1) 열리는·지난 모임 — 모임이 잡혀 있으면 그쪽이 먼저다(바로 예약할 수 있다).
   const session =
-    BOOKCLUB_SESSIONS.find((s) => s.slug === ref.slug) ??
-    BOOKCLUB_SESSIONS.find((s) => s.bookTitle === ref.title);
+    sessions.find((s) => s.slug === ref.slug) ??
+    sessions.find((s) => s.bookTitle === ref.title);
   if (session) {
-    const past = getStatus(session) === "past";
+    const past = new Date(session.endsAt) < new Date();
     return {
       title: session.bookTitle,
       sub: [session.author, past ? "지난 북클럽" : "열리는 북클럽"].filter(Boolean).join(" · "),
@@ -84,6 +84,6 @@ function resolve(ref: { slug: string; title: string }): QuizPick | null {
   return null;
 }
 
-export function picksFor(type: BookMBTI): QuizPick[] {
-  return (PICKS[type] ?? []).map(resolve).filter((p): p is QuizPick => p !== null);
+export function picksFor(type: BookMBTI, sessions: QuizSession[]): QuizPick[] {
+  return (PICKS[type] ?? []).map((ref) => resolve(ref, sessions)).filter((p): p is QuizPick => p !== null);
 }

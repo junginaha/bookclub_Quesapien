@@ -6,7 +6,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/bookclub/data";
+import { findSession } from "@/lib/bookclub/live";
 import { getUpcomingBook } from "@/lib/bookclub/upcoming";
 import { formatCompactSchedule, isPast } from "@/lib/bookclub/selectors";
 import { buildRecSlug, titleKey } from "@/lib/bookclub/interest";
@@ -119,8 +119,8 @@ export async function applyToBookClub(input: {
   const viewer = await getViewer();
   if (!viewer) return { ok: false, error: "로그인이 풀렸습니다. 다시 로그인한 뒤 신청해 주세요." };
 
-  const club = getSession(input.clubSlug);
-  if (!club) return { ok: false, error: "모임 정보를 찾을 수 없습니다." };
+  const club = await findSession(input.clubSlug);
+  if (!club || club.hidden) return { ok: false, error: "모임 정보를 찾을 수 없습니다." };
   if (isPast(club)) {
     return { ok: false, error: "이미 지난 모임입니다." };
   }
@@ -202,7 +202,7 @@ export async function joinBookClubWaitlist(input: {
   if (!name || name.length > 80) return { ok: false, error: "이름을 확인해 주세요." };
   if (phone.length < 9 || phone.length > 15) return { ok: false, error: "휴대전화 번호를 확인해 주세요." };
 
-  if (input.clubSlug && !getSession(input.clubSlug) && !getUpcomingBook(input.clubSlug)) {
+  if (input.clubSlug && !(await findSession(input.clubSlug)) && !getUpcomingBook(input.clubSlug)) {
     return { ok: false, error: "모임 정보를 찾을 수 없습니다." };
   }
 
@@ -224,7 +224,7 @@ export async function joinBookClubWaitlist(input: {
       revalidatePath("/mypage");
     }
 
-    const pastSession = input.clubSlug ? getSession(input.clubSlug) : undefined;
+    const pastSession = input.clubSlug ? await findSession(input.clubSlug) : undefined;
     const count =
       input.clubSlug && (input.clubSlug.startsWith("next-") || (pastSession && isPast(pastSession)))
         ? await countInterest(input.clubSlug)
@@ -356,7 +356,7 @@ export async function registerInterest(input: {
   if (phone.length < 9 || phone.length > 15) return { ok: false, error: "전화번호를 확인해 주세요." };
   if (input.memo.length > 500) return { ok: false, error: "남기실 말은 500자까지 적을 수 있어요." };
 
-  const session = getSession(input.clubSlug);
+  const session = await findSession(input.clubSlug);
   if (!getUpcomingBook(input.clubSlug) && !(session && isPast(session))) {
     return { ok: false, error: "책 정보를 찾을 수 없습니다." };
   }

@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, bookclubItemListSchema, upcomingBooksSchema } from "@/lib/schema";
 import { UPCOMING_BOOKS } from "@/lib/bookclub/upcoming";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getTexts } from "@/lib/bookclub/live";
 import { getSessionsWithReserved } from "@/lib/bookclub/server";
 
 export const metadata: Metadata = buildMetadata({
@@ -17,11 +18,11 @@ export const metadata: Metadata = buildMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function BookClubPage() {
-  const sessions = await getSessionsWithReserved();
+  const [sessions, texts] = await Promise.all([getSessionsWithReserved(), getTexts()]);
   return <>
     <JsonLd data={[breadcrumbSchema([{ name: "홈", href: "/" }, { name: "북클럽", href: "/bookclub" }]), bookclubItemListSchema(sessions), upcomingBooksSchema(UPCOMING_BOOKS)]} />
     <Suspense fallback={<div style={{ minHeight: "100vh", background: "#FAF7F2" }} />}>
-      <ClubsV3 sessions={sessions} />
+      <ClubsV3 sessions={sessions} title={texts["clubs.title"]} lead={texts["clubs.lead"]} />
     </Suspense>
   </>;
 }

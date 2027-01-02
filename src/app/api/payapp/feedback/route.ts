@@ -18,7 +18,7 @@
  */
 import { createHash } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/bookclub/data";
+import { findSession } from "@/lib/bookclub/live";
 import { notifyOwner } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
 
   const slug = (f.var1 ?? "").trim();
   const phone = digits(f.var2 ?? f.recvphone ?? "");
-  const session = slug ? getSession(slug) : undefined;
+  const session = slug ? await findSession(slug) : undefined;
   if (!session || phone.length < 9) {
     console.error("[payapp] 신청을 특정할 수 없음", { slug, mul_no: f.mul_no });
     return OK();
