@@ -351,7 +351,7 @@ li.bookLink > .cardFoot > button.cardAction {
 }
 /* 손글씨는 x-height가 낮아 같은 px에서 작아 보인다 — 버튼 안에서는 한 단계 더 키운다. */
 li.bookLink > .cardFoot > button.cardAction:global(.lp-hand) {
-  font-family: var(--lp-hand); font-size: 21px; font-weight: 400; letter-spacing: 0.01em;
+  font-family: var(--lp-hand); font-size: 15px; font-weight: 600; letter-spacing: 0;
 }
 li.bookLink > .cardFoot > button.cardAction:hover { background: #f7f2e9; border-color: #b9ab98; }
 
@@ -447,7 +447,7 @@ a.bookLink > .cardActionStatic :global(.qv3-doodle) {
   flex: 0 0 auto; width: 2.4em; height: 2.4em; margin-top: -0.18em;
 }
 a.bookLink > .cardActionStatic:global(.lp-hand) {
-  font-family: var(--lp-hand); font-size: 21px; font-weight: 400; letter-spacing: 0.01em;
+  font-family: var(--lp-hand); font-size: 15px; font-weight: 600; letter-spacing: 0;
 }
 
 

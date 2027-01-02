@@ -122,7 +122,7 @@ export function HomePrograms() {
                   <p><strong>이번 난제 · AI 시대의 학교, 무엇부터 바꿀까요?</strong></p>
                   <p>한 학교에 새 수업을 만들 예산이 생겼습니다. 한 가지에만 쓸 수 있다면 무엇을 고르겠어요?</p>
                   <p>① 누구나 쓸 수 있는 AI 튜터 ② 현실 문제를 푸는 팀 프로젝트 ③ 학생이 스스로 질문을 정하는 탐구 시간</p>
-                  <p>선택의 이유를 말한 뒤, 내 선택과 다른 안을 골라 가장 설득력 있게 변호해 봅니다. 마지막에 다시 선택해 보세요.</p>
+                  <p>선택의 이유를 말한 뒤, 내 선택과 다른 안을 골라 가장 설득력 있게 변호해 봅니다. 마지막에 다시 선택해 보세요</p>
                   <p><a href="https://www.youtube.com/shorts/EjzZlHp0p4U" target="_blank" rel="noopener noreferrer">토론을 여는 영상 보기 ↗</a></p>
                 </>}
               </div>

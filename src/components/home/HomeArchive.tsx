@@ -63,7 +63,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
     const maxMb = kind === "video" ? 50 : 10;
     const label = kind === "photo" ? "사진" : kind === "video" ? "영상" : "PDF";
     if (!allowed.includes(file.type) || file.size < 1 || file.size > reviewAttachmentLimits[kind]) {
-      throw new Error(`지원되는 ${label} 파일을 ${maxMb}MB 이하로 선택해 주세요.`);
+      throw new Error(`지원되는 ${label} 파일을 ${maxMb}MB 이하로 선택해 주세요`);
     }
     const bucket = createClient().storage.from("reviews");
     const response = await fetch("/api/archive/upload", {
@@ -72,9 +72,9 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
       body: JSON.stringify({ kind, mime: file.type, size: file.size }),
     });
     const ticket = await response.json();
-    if (!response.ok) throw new Error(ticket.error || "첨부를 준비하지 못했어요.");
+    if (!response.ok) throw new Error(ticket.error || "첨부를 준비하지 못했어요");
     const { data, error } = await bucket.uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
-    if (error) throw new Error(`${label} 업로드에 실패했어요. 파일을 다시 선택해 주세요.`);
+    if (error) throw new Error(`${label} 업로드에 실패했어요. 파일을 다시 선택해 주세요`);
     const url = bucket.getPublicUrl(data.path).data.publicUrl;
     uploaded.current[kind] = { file, url };
     return url;
@@ -83,16 +83,16 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current) return;
-    if (!content.trim()) { setSaved(false); setMessage("후기를 적어 주세요."); return; }
+    if (!content.trim()) { setSaved(false); setMessage("후기를 적어 주세요"); return; }
     sending.current = true; setBusy(true); setMessage(""); setSaved(false);
     try {
       const client = createClient();
       if (!isPublic) {
         const { data, error } = await client.auth.getUser();
-        if (error || !data.user) throw new Error("나만 보기 기록은 로그인 후 저장할 수 있습니다.");
+        if (error || !data.user) throw new Error("나만 보기 기록은 로그인 후 저장할 수 있습니다");
       }
       const link = externalLink.trim();
-      if (link && !getReviewLink(link)) throw new Error("http:// 또는 https://로 시작하는 웹 주소를 입력해 주세요.");
+      if (link && !getReviewLink(link)) throw new Error("http:// 또는 https://로 시작하는 웹 주소를 입력해 주세요");
       const photoUrl = isPublic && photo ? await upload(photo, "photo") : null;
       const videoUrl = isPublic && video ? await upload(video, "video") : null;
       const documentUrl = isPublic && documentFile ? await upload(documentFile, "document") : null;
@@ -101,13 +101,13 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
         body: JSON.stringify({ type: photoUrl ? "photo" : videoUrl ? "video" : "text", content: prefix + content.trim(), author_name: name.trim() || "익명", photo_url: photoUrl, video_url: videoUrl, external_url: link || null, attachment_url: documentUrl, is_public: isPublic }),
       });
       const result = await response.json();
-      if (!response.ok || result.success !== true) throw new Error(result.error || "저장하지 못했습니다. 다시 시도해 주세요.");
-      setSaved(true); setMessage("기록을 저장했습니다."); setContent(""); setPhoto(null); setVideo(null); setDocumentFile(null); setExternalLink(""); setShowExternalLink(false);
+      if (!response.ok || result.success !== true) throw new Error(result.error || "저장하지 못했습니다. 다시 시도해 주세요");
+      setSaved(true); setMessage("기록을 저장했습니다"); setContent(""); setPhoto(null); setVideo(null); setDocumentFile(null); setExternalLink(""); setShowExternalLink(false);
       uploaded.current = {};
       if (photoInput.current) photoInput.current.value = "";
       if (videoInput.current) videoInput.current.value = "";
       if (documentInput.current) documentInput.current.value = "";
-    } catch (error) { setMessage(error instanceof Error ? error.message : "저장 중 오류가 발생했습니다."); }
+    } catch (error) { setMessage(error instanceof Error ? error.message : "저장 중 오류가 발생했습니다"); }
     finally { sending.current = false; setBusy(false); }
   }
 
@@ -131,7 +131,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
             <option value="">모임 선택 안 함</option>
             {past.map(session => <option value={session.slug} key={session.slug}>{session.title} · {session.startsAt.slice(0, 10)}</option>)}
           </select></label>
-          <label>후기<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={5} placeholder="모임에서 기억에 남은 이야기를 적어주세요." /></label>
+          <label>후기<textarea value={content} onChange={event => setContent(event.target.value)} required maxLength={maxLength} rows={5} placeholder="모임에서 기억에 남은 이야기를 적어주세요" /></label>
           {isPublic && <div className={front.reviewMedia}>
             <div className={front.reviewToolbar} role="group" aria-label="후기에 첨부">
               <button type="button" onClick={() => photoInput.current?.click()}><Camera size={16} aria-hidden="true" /> 사진</button>
@@ -148,7 +148,7 @@ export default function HomeArchive({ reviews, sessions, reviewSlug }: {
               {documentFile && <li><span>{documentFile.name}</span><button type="button" aria-label="첨부 파일 지우기" onClick={() => { setDocumentFile(null); delete uploaded.current.document; if (documentInput.current) documentInput.current.value = ""; }}><X size={16} aria-hidden="true" /></button></li>}
             </ul>}
             {showExternalLink && <label>웹 주소<input type="url" value={externalLink} onChange={event => setExternalLink(event.target.value)} placeholder="https://…" maxLength={2048} /></label>}
-            <p className={front.reviewHint}>파일 첨부는 로그인 후 가능해요. 사진·그림과 PDF는 10MB, 영상은 50MB까지.</p>
+            <p className={front.reviewHint}>파일 첨부는 로그인 후 가능해요. 사진·그림과 PDF는 10MB, 영상은 50MB까지</p>
           </div>}
           <details className={front.reviewOptions}>
             <summary>작성 옵션</summary>

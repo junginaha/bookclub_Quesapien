@@ -23,7 +23,7 @@ export default async function ReadingPage() {
     return s && isPast(s) ? [{ title: s.bookTitle, author: s.author, readOn: dateKey(s.startsAt) }] : [];
   });
   return (
-    <ActionPage title="나의 독서 기록" lead="읽는 책과 다 읽은 책, 책에서 남은 질문을 적어 두세요." path="/reading">
+    <ActionPage title="나의 독서 기록" lead="읽는 책과 다 읽은 책, 책에서 남은 질문을 적어 두세요" path="/reading">
       <ReadingLog synced={listed.ready} signedIn={Boolean(viewer)} initial={listed.ready ? listed.records : []} met={met} />
     </ActionPage>
   );

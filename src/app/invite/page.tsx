@@ -18,7 +18,7 @@ export const revalidate = 3600;
 export default function InvitePage() {
   const upcoming = BOOKCLUB_SESSIONS.filter((s) => !isPast(s) && !s.registrationClosed).sort(sortByStart).slice(0, 3);
   return (
-    <ActionPage title="같이 책 읽어요" lead="질문하는 사람들 북클럽에 초대합니다. 같은 책을 읽고, 질문 하나를 사이에 두고 두 시간쯤 이야기합니다." path="/invite">
+    <ActionPage title="같이 책 읽어요" lead="질문하는 사람들 북클럽에 초대합니다. 같은 책을 읽고, 질문 하나를 사이에 두고 두 시간쯤 이야기합니다" path="/invite">
       <p>책을 다 읽지 못해도, 혼자 오셔도 괜찮습니다. 듣기만 하셔도 됩니다.</p>
       <section aria-labelledby="invite-next">
         <h2 id="invite-next">곧 열리는 모임</h2>

@@ -22,7 +22,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
     style: STYLES.find((s) => s.id === q.style)?.id,
   };
   return (
-    <ActionPage title="내게 맞는 북클럽 찾기" lead="끌리는 것만 골라 주세요. 지금 신청할 수 있는 모임을 바로 보여드립니다." path="/find">
+    <ActionPage title="내게 맞는 북클럽 찾기" lead="끌리는 것만 골라 주세요. 지금 신청할 수 있는 모임을 바로 보여드립니다" path="/find">
       <Finder sessions={sessions} signedIn={Boolean(viewer)} initial={initial} />
     </ActionPage>
   );

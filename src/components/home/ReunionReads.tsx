@@ -89,7 +89,7 @@ export default function ReunionReads({
           <h2 id="encore-title">우리 다시 만나요</h2>
           <DoodleRule />
           <p className={`${styles.sectionLead} lp-hand`}>
-            지난 북클럽을 놓치셨나요? 같은 책을 고른 분이 다섯 명 모이면 다시 엽니다.
+            지난 북클럽을 놓치셨나요? 같은 책을 고른 분이 다섯 명 모이면 다시 엽니다
           </p>
         </div>
       </div>
@@ -186,7 +186,7 @@ export default function ReunionReads({
           <h3>함께 읽고 싶은 책 추천하기</h3>
           <DoodleRule />
           <p className={`${styles.sectionLead} lp-hand`}>
-            목록에 없는 책이 있나요? 알려주시면 같은 책을 고른 분이 다섯 명 모였을 때 모임을 열고 연락드립니다.
+            목록에 없는 책이 있나요? 알려주시면 같은 책을 고른 분이 다섯 명 모였을 때 모임을 열고 연락드립니다
           </p>
           <button
             type="button"

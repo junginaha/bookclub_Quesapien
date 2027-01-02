@@ -81,14 +81,14 @@ export default function DetailV3({
   return (
     <div className="qv3 qv3-detail">
       <Header signedIn={Boolean(viewer)} />
-      {copied && <span className="qv3-toast" role="status">링크를 복사했습니다.</span>}
+      {copied && <span className="qv3-toast" role="status">링크를 복사했습니다</span>}
 
       <main className="qv3-wrap qv3-detail-main">
         <div className="qv3-detail-bar">
           <Link href="/bookclub" className="qv3-bar-link">← 북클럽 목록</Link>
           <button type="button" onClick={share} className="qv3-bar-link">공유하기</button>
         </div>
-        {params.get("invite") === "1" && !past && <p className="qa-invited">친구가 이 북클럽에 초대했어요. 같이 읽어요.</p>}
+        {params.get("invite") === "1" && !past && <p className="qa-invited">친구가 이 북클럽에 초대했어요. 같이 읽어요</p>}
         <section className="qv3-detail-hero">
           <span className={`qv3-kicker${past ? "" : " qv3-kicker--soon"}`}>
             <DoodleFace kind={seatKind(session)} />{past ? " 지난 북클럽" : closed ? " 정원·대기 모두 마감" : full ? " 자리는 다 찼지만, 대기는 받아요" : soon ? " 마감 임박" : " 모집 중"}
@@ -161,9 +161,9 @@ export default function DetailV3({
             </ol>
           ) : (
             <ol className="qv3-how">
-              <li>먼저 각자 질문 하나를 꺼냅니다.</li>
-              <li>말하고 싶은 만큼만 말합니다. 듣기만 하셔도 됩니다.</li>
-              <li>끝날 때는 각자 새로운 질문 하나를 가지고 돌아갑니다.</li>
+              <li>먼저 각자 질문 하나를 꺼냅니다</li>
+              <li>말하고 싶은 만큼만 말합니다. 듣기만 하셔도 됩니다</li>
+              <li>끝날 때는 각자 새로운 질문 하나를 가지고 돌아갑니다</li>
             </ol>
           )}
           {session.summary && <p className="qv3-detail-summary">{session.summary}</p>}
@@ -174,7 +174,7 @@ export default function DetailV3({
             <h2 id="invite-title">같이 올 친구가 있나요?</h2>
             <DoodleRule />
             <div className="qa-invite">
-              <p>날짜와 장소가 적힌 초대 글을 보내 드려요.</p>
+              <p>날짜와 장소가 적힌 초대 글을 보내 드려요</p>
               <InviteButton session={session} className="qv3-btn">친구 초대하기</InviteButton>
             </div>
           </section>
@@ -186,7 +186,7 @@ export default function DetailV3({
             {session.archiveSlug ? (
               <Link href={`/archive/${session.archiveSlug}`} className="qv3-record">그날의 기록 보기 →</Link>
             ) : (
-              <p className="qv3-detail-summary">기록을 정리하고 있습니다. 곧 올려드릴게요.</p>
+              <p className="qv3-detail-summary">기록을 정리하고 있습니다. 곧 올려드릴게요</p>
             )}
           </section>
         )}

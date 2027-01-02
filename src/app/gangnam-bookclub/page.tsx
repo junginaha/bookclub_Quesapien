@@ -75,7 +75,7 @@ export default function GangnamBookclubPage() {
         <p className="qv3-guide-lead">
           강남역에서 매월 셋째 토요일 오전 10시에 모입니다. 책을 다 읽지 않아도, 혼자 오셔도 괜찮습니다.
         </p>
-        <p className="qv3-guide-say">마음에 드는 질문 하나 골라 오세요.</p>
+        <p className="qv3-guide-say">마음에 드는 질문 하나 골라 오세요</p>
 
         <section aria-labelledby="g-open">
           <h2 id="g-open">지금 예약할 수 있는 회차</h2>
