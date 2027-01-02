@@ -24,7 +24,7 @@ export function orgSchema() {
     name: ORG_NAME,
     alternateName: ["Qsapiens", "큐사피엔스", "질문하는 사람들 북클럽"],
     url: SITE_URL,
-    logo: `${SITE_URL}/icon-512`,
+    logo: `${SITE_URL}/icons/logo.png`,
     image: `${SITE_URL}/og-default.png`,
     email: "junginaha@qsapiens.com",
     contactPoint: {
