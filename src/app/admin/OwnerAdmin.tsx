@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { checkSites, deletePost, editPost, saveMember, saveSession, saveText, setJourneyStatus, setSessionHidden, type OwnerResult, type PostKind, type SessionForm } from "@/lib/actions/owner";
-import { OWNED_SITES } from "@/lib/sites";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { deletePost, editPost, readSites, saveMember, saveSession, saveText, setJourneyStatus, setSessionHidden, type OwnerResult, type PostKind, type SessionForm } from "@/lib/actions/owner";
 import { SITE_TEXTS, type SiteTextKey, type SiteTexts } from "@/lib/site-texts";
+import SitesAdmin, { siteSummary, siteTodos, type Reports } from "./SitesAdmin";
 import c from "./owner.module.css";
 
 export interface Todo { text: string; href?: string; tab?: Tab; strong?: boolean }
@@ -54,6 +54,12 @@ export default function OwnerAdmin({ data }: { data: OwnerData }) {
   }, []);
   useEffect(() => { if (!msg?.ok) return; const t = setTimeout(() => setMsg(null), 3500); return () => clearTimeout(t); }, [msg]);
 
+  const [reports, setReports] = useState<Reports>({ state: "loading", data: null });
+  const reload = useCallback(() => {
+    readSites().then((d) => setReports({ state: d ? "ready" : "failed", data: d })).catch(() => setReports((p) => ({ state: "failed", data: p.data })));
+  }, []);
+  useEffect(reload, [reload]);
+
   const go = (t: Tab) => { setTab(t); setMsg(null); window.history.replaceState(null, "", `#${t}`); window.scrollTo({ top: 0 }); };
   const run: Run = (action, done, after) => start(async () => {
     setMsg(null);
@@ -80,12 +86,12 @@ export default function OwnerAdmin({ data }: { data: OwnerData }) {
 
       {data.failed.length > 0 && <p className={c.warn} role="alert">불러오지 못한 항목: {data.failed.join(", ")}. 새로 고침해 주세요</p>}
 
-      {tab === "report" && <Report data={data} go={go} />}
+      {tab === "report" && <Report data={data} go={go} reports={reports} />}
       {tab === "clubs" && <Clubs sessions={data.sessions} journey={data.journey} run={run} busy={busy} />}
       {tab === "texts" && <Texts texts={data.texts} run={run} busy={busy} />}
       {tab === "posts" && <Posts posts={data.posts} run={run} busy={busy} />}
       {tab === "people" && <People members={data.members} run={run} busy={busy} />}
-      {tab === "sites" && <Sites />}
+      {tab === "sites" && <SitesAdmin reports={reports} reload={reload} run={run} busy={busy} />}
 
       <div className={c.toastSlot} role="status" aria-live="polite">
         {(busy || msg) && <p className={`${c.toast} ${msg && !msg.ok ? c.toastBad : ""}`}>{busy ? "저장하고 있습니다" : msg!.text}</p>}
@@ -95,16 +101,17 @@ export default function OwnerAdmin({ data }: { data: OwnerData }) {
 }
 
 /* ── 보고 ─────────────────────────────────────────────── */
-function Report({ data, go }: { data: OwnerData; go: (t: Tab) => void }) {
+function Report({ data, go, reports }: { data: OwnerData; go: (t: Tab) => void; reports: Reports }) {
+  const todos: Todo[] = [...data.todos, ...siteTodos(reports.data).map((t) => ({ ...t, tab: "sites" as const }))].sort((a, b) => Number(Boolean(b.strong)) - Number(Boolean(a.strong)));
   const [more, setMore] = useState(false);
   const next = data.sessions.filter((s) => !s.past && !s.hidden).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   return (
     <>
       <section className={c.block}>
         <h2>처리할 일</h2>
-        {data.todos.length === 0 ? <p className={c.quiet}>모두 처리했습니다</p> : (
+        {todos.length === 0 ? <p className={c.quiet}>모두 처리했습니다</p> : (
           <ul className={c.todos}>
-            {data.todos.map((t) => (
+            {todos.map((t) => (
               <li key={t.text} className={t.strong ? c.strong : undefined}>
                 {t.href ? <Link href={t.href}>{t.text}</Link> : <button type="button" onClick={() => go(t.tab!)}>{t.text}</button>}
               </li>
@@ -119,6 +126,14 @@ function Report({ data, go }: { data: OwnerData; go: (t: Tab) => void }) {
         <dl className={c.numbers}>
           {data.numbers.map((n) => <div key={n.label}><dt>{n.label}</dt><dd>{n.value}<small>전체 {n.total}</small></dd></div>)}
         </dl>
+      </section>
+
+      <section className={c.block}>
+        <h2>다른 사이트</h2>
+        {reports.state === "loading" ? <p className={c.quiet}>불러오고 있습니다</p> : reports.data ? (
+          <ul className={c.rows}>{siteSummary(reports.data).map((s) => <li key={s.id}><strong>{s.name}</strong><span className={c.meta}>{s.line}</span></li>)}</ul>
+        ) : <p className={c.quiet}>불러오지 못했습니다. 새로 고침해 주세요</p>}
+        <button type="button" className={c.line} onClick={() => go("sites")}>자세히 보고 고치기</button>
       </section>
 
       <section className={c.block}>
@@ -358,34 +373,6 @@ function People({ members, run, busy }: { members: Member[]; run: Run; busy: boo
             ) : !m.left && <div className={c.actions}><button type="button" className={c.line} onClick={() => { setEdit(m.id); setName(m.name); setPhone(m.phone); }}>고치기</button></div>}
           </li>
         ))}
-      </ul>
-    </section>
-  );
-}
-
-/* ── 내 사이트 ─────────────────────────────────────────── */
-function Sites() {
-  const [state, setState] = useState<Awaited<ReturnType<typeof checkSites>> | null>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => { let on = true; checkSites().then((r) => on && setState(r)).catch(() => on && setError(true)); return () => { on = false; }; }, []);
-  return (
-    <section className={c.block}>
-      <h2>내 사이트</h2>
-      <ul className={c.rows}>
-        {OWNED_SITES.map((s) => {
-          const r = state?.[s.id];
-          return (
-            <li key={s.id}>
-              <span className={r?.up ? c.good : c.date}>{r ? (r.up ? `정상 · ${(r.ms / 1000).toFixed(1)}초` : `확인 필요${r.code ? ` · ${r.code}` : ""}`) : error ? "상태를 확인하지 못했습니다" : "확인하고 있습니다"}</span>
-              <strong>{s.name}</strong>
-              <span className={c.meta}>{s.about}{s.admin?.login && ` · ${s.admin.login}`}</span>
-              <div className={c.actions}>
-                {s.admin && s.id !== "qsapiens" && <a className={c.line} href={s.admin.href} target="_blank" rel="noopener noreferrer">{s.admin.label}</a>}
-                <a className={c.text} href={s.url} target="_blank" rel="noopener noreferrer">사이트 보기</a>
-              </div>
-            </li>
-          );
-        })}
       </ul>
     </section>
   );
