@@ -10,6 +10,7 @@ import { EDITS_TAG, type SessionEdit } from "@/lib/bookclub/live";
 import { SITE_TEXTS, isSiteTextKey } from "@/lib/site-texts";
 import { OWNED_SITES } from "@/lib/sites";
 import { phoneTaken } from "@/lib/phone-owner";
+import { changeJinju, readJinju, readKeywordtrip, readOnedaybooks, removeSubscriber, settleJinjuReport, type JinjuReport, type SitesReport } from "@/lib/owner-links";
 
 export type OwnerResult = { ok: true; slug?: string } | { ok: false; error: string };
 
@@ -215,4 +216,54 @@ export async function checkSites(): Promise<Record<string, { up: boolean; code: 
     }
   }));
   return Object.fromEntries(out);
+}
+
+/* ── 다른 사이트 ─────────────────────────────────────── */
+export async function readSites(): Promise<SitesReport | null> {
+  if (!(await owner())) return null;
+  const [keywordtrip, jinju, onedaybooks] = await Promise.all([readKeywordtrip(), readJinju(), readOnedaybooks()]);
+  return { keywordtrip, jinju, onedaybooks };
+}
+
+export async function findJinju(q: string): Promise<JinjuReport | null> {
+  return (await owner()) ? readJinju(clean(q, 80)) : null;
+}
+
+/** 다른 사이트가 돌려준 안내 문구가 있으면 그대로 보여 준다. */
+async function relay(ask: () => Promise<{ ok: boolean; data: unknown }>): Promise<OwnerResult> {
+  if (!(await owner())) return DENIED;
+  try {
+    const r = await ask();
+    if (r.ok) return { ok: true };
+    const error = (r.data as { error?: unknown } | null)?.error;
+    return typeof error === "string" && /[가-힣]/.test(error) ? { ok: false, error } : FAIL;
+  } catch { return FAIL; }
+}
+
+export type JinjuAction = "approve" | "reject" | "hide" | "restore";
+export async function setJinjuPost(id: string, action: JinjuAction): Promise<OwnerResult> {
+  if (!["approve", "reject", "hide", "restore"].includes(action)) return FAIL;
+  return relay(() => changeJinju({ entity: "post", id, action }));
+}
+export async function editJinjuPost(p: { id: string; title: string; content: string; category: string; visibility: string }): Promise<OwnerResult> {
+  return relay(() => changeJinju({ entity: "post", action: "update", id: p.id, title: p.title, content: p.content, category: p.category, visibility: p.visibility }));
+}
+export async function setJinjuComment(postId: string, id: string, action: "hide" | "restore"): Promise<OwnerResult> {
+  if (!["hide", "restore"].includes(action)) return FAIL;
+  return relay(() => changeJinju({ entity: "comment", postId, id, action }));
+}
+export async function closeJinjuReport(receipt: string, action: "keep" | "hide"): Promise<OwnerResult> {
+  if (!["keep", "hide"].includes(action)) return FAIL;
+  return relay(() => settleJinjuReport(receipt, action));
+}
+export async function deleteSubscriber(id: string): Promise<OwnerResult> {
+  if (!UUID.test(id)) return FAIL;
+  return relay(() => removeSubscriber(id));
+}
+export async function checkOneday(ref: string): Promise<OwnerResult> {
+  if (!(await owner())) return DENIED;
+  if (!UUID.test(ref)) return FAIL;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (createServiceClient() as any).from("site_events").update({ checked_at: new Date().toISOString() }).eq("site", "onedaybooks").eq("ref", ref);
+  return error ? FAIL : { ok: true };
 }

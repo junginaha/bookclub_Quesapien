@@ -780,3 +780,7 @@ RLS 펜테스트)을 먼저 통과시키는 것을 권장한다.
   - **모임·문구의 실제 값 = 코드 값 + `site_edits`(035).** 화면·서버 동작은 `BOOKCLUB_SESSIONS`를 직접 읽지 말고 `src/lib/bookclub/live.ts`(`publicSessions`·`allSessions`·`findSession`·`getTexts`)를 쓴다. 고칠 수 있는 문구는 `src/lib/site-texts.ts`에 한 줄씩 늘린다.
   - 024(독서여행 신청 표)가 운영 DB에 없어 신청이 저장되지 않고 있었다 → 024·035를 2027-01-02 운영 DB에 적용.
   - 다른 사이트는 상태 확인과 각 관리 화면 링크까지. 숫자를 한곳에 모으려면 사이트마다 연결 키가 필요하다(다음 단계).
+- 같은 날 7차: **다른 사이트도 `/admin`에서 보고받고 고친다.** `src/lib/owner-links.ts`가 키워드트립(`/api/owner`: 신청자·클릭·검색어, 신청 삭제)과 진주(`/api/admin/content`·`feedback`: 승인·반려·숨김·수정·댓글·신고)를 읽고 쓴다. 이름·연락처는 보여 주기만 하고 저장하지 않는다.
+  - 신원 확인은 비밀번호 공유 없이 **Vercel OIDC 서명**으로 한다(운영 배포에만 발급, 프로젝트 ID까지 확인). Vercel 팀·프로젝트를 옮기면 세 저장소의 ID 상수도 함께 바꾼다. 미리보기 배포에서는 연결되지 않는 것이 정상.
+  - 원데이북스는 고객 데이터가 ChatGPT Sites에 있어 목록을 읽을 수 없다. 대신 `vercel-port`의 `proxy.ts`가 새 신청·문의의 종류와 접수번호만 `/api/site-events`로 알린다(036 `site_events`, 운영 DB 적용 완료). 내용·견적은 `/studio`에서 처리.
+  - 연결 점검: `GET /api/owner-link` — 세 값이 모두 200이면 정상.
