@@ -30,7 +30,7 @@
   --qv-yellow: #e8c45c;
   --qv-yellow-soft: #f3dd9c;
   --qv-ink: var(--editorial-ink);
-  --qv-ink-2: #2e3a57;
+  --qv-ink-2: var(--editorial-body);
   /* 기존 #7b7268은 종이 위에서 4.12:1로 기준 미달이었다. */
   --qv-muted: var(--editorial-muted);
   --qv-line: #d9cfbc;
@@ -329,3 +329,6 @@ a.qv3-card:hover { transform: none; box-shadow: none; }
   .qv3-cover img { animation: none; }
   [data-title]:hover::after { transition: none; }
 }
+
+/* 카드의 날짜는 벽돌색 굵게 — 홈의 날짜와 같은 규칙 */
+.qv3-card .qv3-meta > span:first-child { font-weight: 700; color: var(--editorial-red); }

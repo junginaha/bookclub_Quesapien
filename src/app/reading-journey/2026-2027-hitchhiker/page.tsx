@@ -27,6 +27,13 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["은하수를 여행하는 히치하이커를 위한 안내서", "더글러스 애덤스", "SF 소설 북클럽", "서울 독서모임", "함께 책 읽기", "조용한 독서모임", "2026 2027 독서 프로젝트", "타월 데이", "일론 머스크 인생책", "강남 독서모임", "셋째 토요일 북토크"],
 });
 
+/** 문단에서 핵심 구절 하나만 굵게 보인다. 구절이 문단에 없으면 그대로 둔다. */
+function Marked({ text, mark }: { text: string; mark?: string }) {
+  const at = mark ? text.indexOf(mark) : -1;
+  if (!mark || at < 0) return <>{text}</>;
+  return <>{text.slice(0, at)}<b>{mark}</b>{text.slice(at + mark.length)}</>;
+}
+
 export default function HitchhikerJourneyPage() {
   const now = new Date();
   const notices = noticesForNow(now);
@@ -99,7 +106,7 @@ export default function HitchhikerJourneyPage() {
               <li key={w.who}>
                 <span className={styles.whyWho}>{w.who}</span>
                 <strong>{w.title}</strong>
-                <p>{w.body}</p>
+                <p><Marked text={w.body} mark={w.key} /></p>
               </li>
             ))}
           </ul>
@@ -108,7 +115,7 @@ export default function HitchhikerJourneyPage() {
         <section className={styles.section} aria-labelledby="towel-title">
           <h2 id="towel-title" className={styles.h2}>{TOWEL.title}</h2>
           <div className={styles.towel}>
-            {TOWEL.body.map((p) => <p key={p}>{p}</p>)}
+            {TOWEL.body.map((p, i) => <p key={p}><Marked text={p} mark={TOWEL.keys[i]} /></p>)}
             <p className={styles.towelFoot}>{TOWEL.footnote}</p>
           </div>
         </section>

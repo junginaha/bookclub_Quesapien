@@ -141,3 +141,36 @@
 .talkMeta { font-size: 13px; color: var(--j-muted); }
 .talkGo { margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--j-navy); }
 @media (max-width: 560px) { .talks { grid-template-columns: minmax(0, 1fr); } }
+
+/* 글자의 강약 — 제목은 크고 굵은 남색, 본문은 먹색, 작은 이름표와 숫자는 벽돌색 (2027-01-02) */
+.page { color: var(--editorial-body); }
+.section { padding-top: 64px; }
+.h2 { margin-bottom: 22px; font-weight: 700; font-size: clamp(25px, 4vw, 32px); line-height: 1.35; letter-spacing: -.03em; }
+.eyebrow, .whyWho, .talkDate { color: var(--editorial-red); }
+.facts dd { font-weight: 600; color: var(--editorial-ink); }
+.facts dd span { font-weight: 400; color: var(--j-muted); }
+.why { border-top: 0; }
+.why li { gap: 8px; padding: 24px 0; }
+.why li:first-child { padding-top: 0; }
+.whyWho { font-size: 13px; font-weight: 700; }
+.why strong { font-weight: 700; font-size: clamp(20px, 3vw, 23px); line-height: 1.4; letter-spacing: -.02em; }
+.why p, .lead { font-size: 15.5px; line-height: 1.85; }
+.why b { font-weight: 700; color: var(--j-navy); background: linear-gradient(transparent 62%, #f0d892 62%); }
+.towel { padding: 12px 24px 26px; border-left: 0; border-radius: 8px; background: var(--j-navy); }
+.towel p { font-size: 15.5px; color: #e4e0ea; }
+.towel b { font-weight: 700; color: #f2d5a1; }
+.towel .towelFoot { margin-top: 20px; padding-top: 16px; border-top: 1px solid #ffffff38; font-size: 15px !important; font-weight: 600; color: #fff9ef; }
+.rules { padding: 0; gap: 0; list-style: none; counter-reset: rule; border-top: 1px solid var(--j-line); }
+.rules li { counter-increment: rule; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--j-line); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--j-navy); }
+.rules li::before { content: counter(rule); font: 700 24px/1 var(--editorial-serif); color: var(--editorial-red); }
+.roadmap strong { font: 700 19px/1.4 var(--editorial-serif); color: var(--j-navy); }
+.roadmap p { font-size: 15px; font-weight: 600; color: var(--editorial-body); }
+.talkDate { font-size: 13.5px; font-weight: 700; }
+.talk strong { font-weight: 700; font-size: 19px; }
+.philosophy li { font-weight: 700; font-size: 17px; color: var(--j-navy); border-left-color: var(--editorial-red); }
+.notice > summary strong { font-weight: 700; font-size: 18px; }
+.noticeBody p:first-child { font: 600 17px/1.75 var(--editorial-serif); color: var(--j-navy); }
+.choice legend, .field { font-weight: 600; color: var(--j-navy); }
+.faq summary { font-size: 16px; font-weight: 700; }
+.faq p { font-size: 15px; }
+.field input { font-weight: 400; }

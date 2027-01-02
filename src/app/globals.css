@@ -10,7 +10,8 @@
   --editorial-navy: #282866;
   --editorial-navy-hover: #3B3B7A;
   --editorial-red: #A53627;
-  --editorial-muted: #4E4A59;
+  --editorial-body: #45413A; /* 본문 — 제목의 남색과 구분되는 먹색 */
+  --editorial-muted: #676055;
   --editorial-width: 1160px;
   --editorial-gutter: clamp(16px, 4vw, 24px);
   --editorial-gap: clamp(14px, 2.5vw, 24px);
@@ -23,7 +24,7 @@
   --bg-ink: #14181F;
   --bg-navy: var(--editorial-navy);
   --ink: var(--editorial-ink);
-  --ink-soft: #2A2E37;
+  --ink-soft: var(--editorial-body);
   --muted: var(--editorial-muted);
   --muted-2: #A39A8C;
   --line: #D9CFBC;
@@ -716,3 +717,9 @@
 .q-nav-progress { position: fixed; inset: 0 0 auto; z-index: 400; height: 3px; background: var(--editorial-red); transform-origin: left; animation: q-nav-progress 6s cubic-bezier(.1, .7, .2, 1) both; pointer-events: none; }
 @keyframes q-nav-progress { from { transform: scaleX(.08); } to { transform: scaleX(.94); } }
 @media (prefers-reduced-motion: reduce) { .q-nav-progress { animation: none; } }
+
+/* 글이 긴 문서(약관·개인정보) — 제목은 남색 굵게, 본문은 먹색, 핵심 항목만 굵게 */
+.q-legal h2 { margin: 0 0 10px; font: 700 19px/1.45 var(--editorial-serif); color: var(--editorial-navy); }
+.q-legal { color: var(--editorial-body); }
+.q-legal b { font-weight: 700; color: var(--editorial-ink); }
+.q-legal li::marker { color: var(--editorial-red); }
