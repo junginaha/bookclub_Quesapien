@@ -765,3 +765,4 @@ RLS 펜테스트)을 먼저 통과시키는 것을 권장한다.
 - **보안 경고**: `spatial_ref_sys`(RLS 꺼짐, anon 쓰기 권한까지 있음)·`st_estimatedextent`는 PostGIS 소유(supabase_admin)라 postgres 권한으로 REVOKE가 먹지 않는다. 앱 화면은 PostGIS를 쓰지 않는다(`/api/book-clubs/nearby`만, 화면에서 부르는 곳 없음). 완전히 없애려면 PostGIS 제거(운영자 결정 필요). 우리 함수 세 개의 search_path는 034에서 고정.
 - 검증: 로컬 Postgres 16에서 021→026→034(두 번 실행) 후 22개 시나리오(결제 대기·중복·정원 초과 대기·결제 확정·재통보·기한 만료·늦은 결제 재확정/환불 필요·전액/부분 취소·재신청·무료 모임·옛 예약 결제). 환불 계산 7개 경우. Vercel 미리보기 빌드(타입 검사 포함) 통과.
 - 남은 설정: Vercel `PAYAPP_*` 4개·`RESEND_API_KEY`, Analytics 켜기. 실제 결제·환불 1회 시험은 값이 들어온 뒤.
+- **2027-01-02 운영 반영**(운영자 승인): 034를 운영 DB에 적용(기존 확정 6건 그대로), main 병합·배포, `TERMS_VERSION` = 2027-01-02. 결제 기한 문구는 부정어 없이("기한이 지나면 자리는 기다리는 분께 넘어가요"). 남은 설정은 Vercel `PAYAPP_*` 4개·`RESEND_API_KEY`.
