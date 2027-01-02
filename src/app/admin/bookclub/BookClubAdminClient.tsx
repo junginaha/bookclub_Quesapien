@@ -3,6 +3,9 @@
 import { useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { markAttendance, type AttendanceMark } from "@/lib/actions/attendance";
+import { adminCancel, adminConfirmPayment, adminExtendHold, adminMarkRefunded, adminSaveMemo } from "@/lib/actions/admin-bookclub";
+import { refundQuote } from "@/lib/bookclub/refund";
+import { formatDeadline } from "@/lib/bookclub/hold";
 import { INTEREST_THRESHOLD, interestKey, parseRecSlug } from "@/lib/bookclub/interest";
 import { parseProposal } from "@/lib/bookclub/proposal";
 import { getUpcomingBook } from "@/lib/bookclub/upcoming";
@@ -22,6 +25,22 @@ export interface ApplicationRow {
   /** 027 적용 전에는 undefined. 둘 다 null이면 "아직 확인 안 함"(노쇼와 다르다). */
   attended_at?: string | null;
   no_show_at?: string | null;
+  /** 034 적용 전에는 undefined. */
+  fee?: number | null;
+  hold_expires_at?: string | null;
+  canceled_at?: string | null;
+  cancel_reason?: string | null;
+  refund_state?: string | null;
+  refund_amount?: number | null;
+  refunded_at?: string | null;
+  admin_memo?: string | null;
+}
+
+export interface AuthFailureRow {
+  created_at: string;
+  provider: string | null;
+  stage: string;
+  reason: string | null;
 }
 
 export interface WaitlistRow {
@@ -41,6 +60,7 @@ interface ClubInfo {
   capacity: number;
   /** 지난 회차만 참석률에 넣기 위해 쓴다. */
   startsAt: string;
+  fee: number;
 }
 
 function toCsv(headers: string[], rows: (string | number | null)[][]): string {
@@ -72,6 +92,7 @@ const METHOD_LABEL: Record<string, string> = { sms: "휴대폰 문자", kakao: "
  */
 function payLabel(a: ApplicationRow): string {
   if (a.paid_at === undefined) return "";            // 026 미적용
+  if (a.paid_at && a.payment_state === "manual") return `직접 확인 ${new Date(a.paid_at).toLocaleDateString("ko-KR")}`;
   if (a.paid_at) return `완료 ${new Date(a.paid_at).toLocaleDateString("ko-KR")}`;
   if (a.payment_state === "10") return "입금 대기";   // 가상계좌
   if (a.payment_state && ["9", "64", "8", "32"].includes(a.payment_state)) return "취소";
@@ -89,6 +110,27 @@ function attendanceOf(a: ApplicationRow): "unavailable" | "attended" | "no_show"
 }
 const ATT_LABEL: Record<string, string> = { attended: "참석", no_show: "노쇼", none: "미확인", unavailable: "" };
 
+/** 자리를 차지하고 있는 신청인가 — 확정, 또는 기한이 남은 결제 대기. */
+function holdsSeat(a: ApplicationRow): boolean {
+  if (a.status === "confirmed") return true;
+  return a.status === "pending" && Boolean(a.hold_expires_at) && Date.parse(a.hold_expires_at!) > Date.now();
+}
+function statusLabel(a: ApplicationRow): string {
+  if (a.status === "pending") return a.hold_expires_at ? `결제 대기 · ${formatDeadline(a.hold_expires_at)}까지` : "결제 대기";
+  if (a.status === "confirmed") return "확정";
+  return "취소";
+}
+const CANCEL_LABEL: Record<string, string> = { member: "회원 취소", unpaid: "기한 내 미결제", admin: "운영자 취소", payment_canceled: "결제 취소" };
+const REFUND_LABEL: Record<string, string> = { needed: "환불 필요", done: "환불 완료", partial: "부분 환불" };
+const VISITS_URL = "https://vercel.com/junginaha-1839s-projects/jilmunhaneun-saramdeul/analytics";
+
+const btn = (tone: "plain" | "dark" | "warn" = "plain"): CSSProperties => ({
+  padding: "4px 10px", fontSize: 12, borderRadius: 6, cursor: "pointer", whiteSpace: "nowrap",
+  border: `1px solid ${tone === "dark" ? "#173b75" : tone === "warn" ? "#9a5a4a" : "var(--line)"}`,
+  background: tone === "dark" ? "#173b75" : "#fff",
+  color: tone === "dark" ? "#fff" : tone === "warn" ? "#9a5a4a" : "var(--ink)",
+});
+
 const cellStyle: CSSProperties = { padding: "8px 10px", fontSize: 13, borderBottom: "1px solid var(--line)", color: "var(--ink)" };
 const headStyle: CSSProperties = { ...cellStyle, fontWeight: 700, color: "var(--muted)", fontSize: 11.5, textTransform: "uppercase" };
 
@@ -96,14 +138,21 @@ export default function BookClubAdminClient({
   clubs,
   applications,
   waitlist,
+  authFailures = [],
   loadError,
 }: {
   clubs: ClubInfo[];
   applications: ApplicationRow[];
   waitlist: WaitlistRow[];
+  authFailures?: AuthFailureRow[];
   loadError: string | null;
 }) {
   const router = useRouter();
+  // 훅은 조건문보다 먼저 — 오류 화면에서 돌아올 때 훅 순서가 바뀌지 않게.
+  const [attPending, startAtt] = useTransition();
+  const [attMsg, setAttMsg] = useState<string | null>(null);
+  const [refundInput, setRefundInput] = useState<Record<string, string>>({});
+  const [memoInput, setMemoInput] = useState<Record<string, string>>({});
 
   if (loadError) {
     return (
@@ -161,8 +210,6 @@ export default function BookClubAdminClient({
   })();
 
   // 출석 기록 — 누르면 서버에 적고 화면을 새로 고친다.
-  const [attPending, startAtt] = useTransition();
-  const [attMsg, setAttMsg] = useState<string | null>(null);
   function mark(id: string, next: AttendanceMark) {
     startAtt(async () => {
       const res = await markAttendance(id, next);
@@ -171,9 +218,139 @@ export default function BookClubAdminClient({
     });
   }
 
+  /** 결제·취소·환불 버튼 공통 — 확인을 받은 뒤 서버에 적고 새로 고친다. */
+  function run(question: string | null, action: () => Promise<{ ok: true } | { ok: false; error: string }>) {
+    if (question && !window.confirm(question)) return;
+    startAtt(async () => {
+      const res = await action();
+      setAttMsg(res.ok ? null : res.error);
+      if (res.ok) router.refresh();
+    });
+  }
+
+  const clubBySlug = new Map(clubs.map((c) => [c.slug, c]));
+  const has034 = applications.some((a) => a.hold_expires_at !== undefined);
+  const clubTitle = (slug: string) => clubBySlug.get(slug)?.title ?? slug;
+  const feeOf = (a: ApplicationRow) => a.fee ?? clubBySlug.get(a.club_slug)?.fee ?? 0;
+  const upcomingSlug = (slug: string) => {
+    const c = clubBySlug.get(slug);
+    return c ? Date.parse(c.startsAt) > Date.now() : false;
+  };
+  const pendingRows = applications.filter((a) => a.status === "pending" && holdsSeat(a));
+  const unpaidConfirmed = applications.filter((a) => a.status === "confirmed" && !a.paid_at && a.paid_at !== undefined && feeOf(a) > 0 && upcomingSlug(a.club_slug));
+  const refundRows = applications.filter((a) => a.refund_state === "needed");
+  const closedRows = applications
+    .filter((a) => a.status === "canceled" && (a.cancel_reason || a.refund_state))
+    .sort((x, y) => Date.parse(y.canceled_at ?? y.created_at) - Date.parse(x.canceled_at ?? x.created_at))
+    .slice(0, 30);
+
   return (
     <div style={{ maxWidth: 1080, margin: "0 auto", padding: "40px var(--gutter) 96px" }}>
       <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", marginBottom: 24 }}>북클럽 신청·대기자 관리</h1>
+      {attMsg && <p role="status" style={{ fontSize: 13, color: "var(--ink)", background: "#fff6e6", border: "1px solid #e8d9b8", borderRadius: 8, padding: "8px 12px", marginBottom: 16 }}>{attMsg}</p>}
+
+      <section style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 20, background: "#fff", marginBottom: 24 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>결제·취소·환불</h2>
+        <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12, lineHeight: 1.6 }}>
+          결제 대기 <b style={{ color: "var(--ink)" }}>{pendingRows.length}건</b> · 결제 확인 전 확정 예약 <b style={{ color: "var(--ink)" }}>{unpaidConfirmed.length}건</b> · 환불 필요 <b style={{ color: refundRows.length ? "#9a5a4a" : "var(--ink)" }}>{refundRows.length}건</b>
+          {!has034 && <><br />034 마이그레이션 적용 전이라 결제 대기·환불 기록은 아직 쓸 수 없어요.</>}
+        </p>
+
+        {pendingRows.length > 0 && (
+          <>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: "var(--muted)", margin: "12px 0 6px" }}>결제 대기 — 기한이 지나면 자리가 자동으로 풀립니다</h3>
+            {pendingRows.map((a) => (
+              <div key={a.id} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", borderTop: "1px solid var(--line)", padding: "8px 0", fontSize: 13.5 }}>
+                <span style={{ flex: "1 1 240px" }}><b>{a.name}</b> · {a.phone} · {clubTitle(a.club_slug)}<br /><span style={{ color: "var(--muted)" }}>{a.hold_expires_at ? `${formatDeadline(a.hold_expires_at)}까지` : ""}</span></span>
+                <button type="button" style={btn("dark")} disabled={attPending} onClick={() => run(`${a.name}님 참여비를 직접 받은 것으로 적고 예약을 확정할까요?`, () => adminConfirmPayment(a.id))}>결제 확인</button>
+                <button type="button" style={btn()} disabled={attPending} onClick={() => run(null, () => adminExtendHold(a.id))}>24시간 연장</button>
+                <button type="button" style={btn("warn")} disabled={attPending} onClick={() => run(`${a.name}님 신청을 취소할까요?`, () => adminCancel(a.id, false))}>취소</button>
+              </div>
+            ))}
+          </>
+        )}
+
+        {unpaidConfirmed.length > 0 && (
+          <>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: "var(--muted)", margin: "16px 0 6px" }}>결제 확인 전 확정 예약 — 결제해야 확정되기 전에 들어온 신청</h3>
+            {unpaidConfirmed.map((a) => (
+              <div key={a.id} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", borderTop: "1px solid var(--line)", padding: "8px 0", fontSize: 13.5 }}>
+                <span style={{ flex: "1 1 240px" }}><b>{a.name}</b> · {a.phone} · {clubTitle(a.club_slug)} · {new Date(a.created_at).toLocaleDateString("ko-KR")} 신청</span>
+                <button type="button" style={btn("dark")} disabled={attPending || !has034} onClick={() => run(`${a.name}님 참여비를 받은 것으로 적을까요?`, () => adminConfirmPayment(a.id))}>결제 확인</button>
+                <button type="button" style={btn("warn")} disabled={attPending || !has034} onClick={() => run(`${a.name}님 예약을 취소할까요?`, () => adminCancel(a.id, false))}>취소</button>
+              </div>
+            ))}
+          </>
+        )}
+
+        {refundRows.length > 0 && (
+          <>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: "#9a5a4a", margin: "16px 0 6px" }}>환불 필요 — PayApp에서 환불한 뒤 금액을 적어 주세요</h3>
+            {refundRows.map((a) => {
+              const club = clubBySlug.get(a.club_slug);
+              const q = club && a.canceled_at
+                ? refundQuote({ fee: feeOf(a), startsAt: club.startsAt, appliedAt: a.created_at, paidAt: a.paid_at ?? null, canceledAt: a.canceled_at })
+                : { amount: feeOf(a), rule: a.cancel_reason === "unpaid" ? "기한 뒤 결제, 자리 없음" : "전액" };
+              const value = refundInput[a.id] ?? String(q.amount);
+              return (
+                <div key={a.id} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", borderTop: "1px solid var(--line)", padding: "8px 0", fontSize: 13.5 }}>
+                  <span style={{ flex: "1 1 260px" }}>
+                    <b>{a.name}</b> · {a.phone} · {clubTitle(a.club_slug)}<br />
+                    <span style={{ color: "var(--muted)" }}>{CANCEL_LABEL[a.cancel_reason ?? ""] ?? "취소"}{a.canceled_at ? ` ${new Date(a.canceled_at).toLocaleDateString("ko-KR")}` : ""} · 약관 기준 {q.amount.toLocaleString("ko-KR")}원 ({q.rule})</span>
+                  </span>
+                  <input
+                    aria-label="환불한 금액(원)"
+                    inputMode="numeric"
+                    value={value}
+                    onChange={(e) => setRefundInput((m) => ({ ...m, [a.id]: e.target.value.replace(/\D/g, "") }))}
+                    style={{ width: 90, padding: "4px 8px", fontSize: 13, border: "1px solid var(--line)", borderRadius: 6 }}
+                  />
+                  <button type="button" style={btn("dark")} disabled={attPending} onClick={() => run(`${a.name}님께 ${Number(value || 0).toLocaleString("ko-KR")}원 환불한 것으로 적을까요?`, () => adminMarkRefunded(a.id, Number(value || 0), feeOf(a)))}>환불 완료로 기록</button>
+                </div>
+              );
+            })}
+          </>
+        )}
+
+        {closedRows.length > 0 && (
+          <details style={{ marginTop: 16 }}>
+            <summary style={{ cursor: "pointer", fontSize: 13, color: "var(--muted)" }}>최근 취소·환불 기록 {closedRows.length}건</summary>
+            <div style={{ overflowX: "auto", marginTop: 8 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead><tr><th style={headStyle}>이름</th><th style={headStyle}>모임</th><th style={headStyle}>사유</th><th style={headStyle}>결제</th><th style={headStyle}>환불</th><th style={headStyle}>날짜</th></tr></thead>
+                <tbody>
+                  {closedRows.map((a) => (
+                    <tr key={a.id}>
+                      <td style={cellStyle}>{a.name}</td>
+                      <td style={cellStyle}>{clubTitle(a.club_slug)}</td>
+                      <td style={cellStyle}>{CANCEL_LABEL[a.cancel_reason ?? ""] ?? ""}</td>
+                      <td style={cellStyle}>{payLabel(a)}</td>
+                      <td style={cellStyle}>{REFUND_LABEL[a.refund_state ?? ""] ?? ""}{a.refund_amount != null ? ` ${a.refund_amount.toLocaleString("ko-KR")}원` : ""}</td>
+                      <td style={cellStyle}>{a.canceled_at ? new Date(a.canceled_at).toLocaleDateString("ko-KR") : ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        )}
+      </section>
+
+      <section style={{ border: "1px solid var(--line)", borderRadius: 14, padding: "16px 20px", background: "#fff", marginBottom: 24, fontSize: 13.5, lineHeight: 1.8, color: "var(--ink)" }}>
+        <a href={VISITS_URL} target="_blank" rel="noreferrer" className="qc-inline-btn">방문 통계 보기 (Vercel Analytics)</a>
+        <details style={{ marginTop: 10 }}>
+          <summary style={{ cursor: "pointer", color: "var(--muted)" }}>최근 14일 로그인 실패 {authFailures.length}건</summary>
+          {authFailures.length === 0 ? (
+            <p style={{ color: "var(--muted)", marginTop: 6 }}>기록된 실패가 없어요.</p>
+          ) : (
+            <ul style={{ marginTop: 6, paddingLeft: 18 }}>
+              {authFailures.map((f, i) => (
+                <li key={i}>{new Date(f.created_at).toLocaleString("ko-KR")} · {f.provider ?? "?"} · {f.stage} · {f.reason ?? ""}</li>
+              ))}
+            </ul>
+          )}
+        </details>
+      </section>
       {summary && (
         <section style={{ border: "1px solid var(--line)", borderRadius: 14, padding: "16px 20px", background: "#fff", marginBottom: 24 }}>
           <h2 style={{ fontSize: 13, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>지난 모임 집계</h2>
@@ -192,8 +369,6 @@ export default function BookClubAdminClient({
         const n = applications.filter((a) => a.status === "confirmed" && a.note?.includes("친구 초대")).length;
         return n > 0 ? <p style={{ fontSize: 14, color: "var(--ink)", marginBottom: 16 }}>친구 초대로 들어온 신청 <b>{n}건</b></p> : null;
       })()}
-      {attMsg && <p role="status" style={{ fontSize: 13, color: "var(--ink)", background: "#fff6e6", border: "1px solid #e8d9b8", borderRadius: 8, padding: "8px 12px", marginBottom: 16 }}>{attMsg}</p>}
-
       <section style={{ marginBottom: 40, border: "1px solid var(--line)", borderRadius: 14, padding: 20, background: "#fff" }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", marginBottom: 12 }}>
           모임장 지원 · 북클럽 개설 신청 <span style={{ color: "var(--muted)", fontWeight: 400, fontSize: 13 }}>· {proposals.length}건</span>
@@ -210,7 +385,7 @@ export default function BookClubAdminClient({
       </section>
 
       {clubs.map((club) => {
-        const apps = applications.filter((a) => a.club_slug === club.slug && a.status === "confirmed");
+        const apps = applications.filter((a) => a.club_slug === club.slug && holdsSeat(a));
         const waits = waitlist.filter((w) => w.club_slug === club.slug);
         return (
           <section key={club.slug} style={{ marginBottom: 40, border: "1px solid var(--line)", borderRadius: 14, padding: 20, background: "#fff" }}>
@@ -241,8 +416,10 @@ export default function BookClubAdminClient({
                       <th style={headStyle}>이름</th>
                       <th style={headStyle}>전화</th>
                       <th style={headStyle}>이메일</th>
+                      <th style={headStyle}>상태</th>
                       <th style={headStyle}>결제</th>
                       <th style={headStyle}>출석</th>
+                      <th style={headStyle}>관리</th>
                       <th style={headStyle}>메모</th>
                       <th style={headStyle}>신청일</th>
                     </tr>
@@ -253,6 +430,7 @@ export default function BookClubAdminClient({
                         <td style={cellStyle}>{a.name}</td>
                         <td style={cellStyle}>{a.phone}</td>
                         <td style={cellStyle}>{a.email ?? ""}</td>
+                        <td style={cellStyle}>{statusLabel(a)}</td>
                         <td style={cellStyle}>{payLabel(a)}</td>
                         <td style={cellStyle}>
                           {attendanceOf(a) === "unavailable" ? (
@@ -283,7 +461,28 @@ export default function BookClubAdminClient({
                             </span>
                           )}
                         </td>
-                        <td style={cellStyle}>{a.note ?? ""}</td>
+                        <td style={cellStyle}>
+                          {has034 && (
+                            <button type="button" style={btn("warn")} disabled={attPending} onClick={() => run(`${a.name}님 예약을 취소할까요?${a.paid_at ? " 결제한 분이라 환불 필요로 남깁니다." : ""}`, () => adminCancel(a.id, Boolean(a.paid_at)))}>취소</button>
+                          )}
+                        </td>
+                        <td style={cellStyle}>
+                          {a.note ?? ""}
+                          {has034 && (
+                            <span style={{ display: "flex", gap: 4, marginTop: 4 }}>
+                              <input
+                                aria-label="운영 메모"
+                                placeholder="운영 메모"
+                                value={memoInput[a.id] ?? a.admin_memo ?? ""}
+                                onChange={(e) => setMemoInput((m) => ({ ...m, [a.id]: e.target.value }))}
+                                style={{ flex: 1, minWidth: 100, padding: "3px 6px", fontSize: 12, border: "1px solid var(--line)", borderRadius: 6 }}
+                              />
+                              {memoInput[a.id] !== undefined && memoInput[a.id] !== (a.admin_memo ?? "") && (
+                                <button type="button" style={btn()} disabled={attPending} onClick={() => run(null, () => adminSaveMemo(a.id, memoInput[a.id]))}>저장</button>
+                              )}
+                            </span>
+                          )}
+                        </td>
                         <td style={cellStyle}>{new Date(a.created_at).toLocaleString("ko-KR")}</td>
                       </tr>
                     ))}
@@ -300,8 +499,8 @@ export default function BookClubAdminClient({
                   downloadCsv(
                     `${club.slug}-신청자.csv`,
                     toCsv(
-                      ["이름", "전화", "이메일", "결제", "출석", "메모", "신청일"],
-                      apps.map((a) => [a.name, a.phone, a.email, payLabel(a), ATT_LABEL[attendanceOf(a)], a.note, new Date(a.created_at).toLocaleString("ko-KR")])
+                      ["이름", "전화", "이메일", "상태", "결제", "출석", "메모", "운영 메모", "신청일"],
+                      apps.map((a) => [a.name, a.phone, a.email, statusLabel(a), payLabel(a), ATT_LABEL[attendanceOf(a)], a.note, a.admin_memo ?? "", new Date(a.created_at).toLocaleString("ko-KR")])
                     )
                   )
                 }

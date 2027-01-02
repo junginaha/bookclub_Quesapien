@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth-next";
-import { loginFailure, startOAuth, type Provider } from "@/lib/auth-start";
+import { loginFailure, readCallbackFailure, reportLoginFailure, startOAuth, type Provider } from "@/lib/auth-start";
 import { getSession } from "@/lib/bookclub/data";
 import { formatMonthDay, formatWeekdayFull } from "@/lib/bookclub/selectors";
 import LoginForm from "./LoginForm";
@@ -25,6 +25,17 @@ export default function LoginV3() {
   const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState("");
   const [showEmail, setShowEmail] = useState(false);
+  // 주소의 # 뒤에 온 실제 사유(공급자 오류). 서버는 볼 수 없어 여기서 읽는다.
+  const [failReason, setFailReason] = useState<string | null>(reason);
+
+  useEffect(() => {
+    if (!callbackError) return;
+    const f = readCallbackFailure(reason);
+    setFailReason(f.reason);
+    reportLoginFailure(f.stage, f.reason);
+    // 사유를 읽었으면 주소에서 # 뒤를 지운다(새로 고침·공유 때 다시 보이지 않게).
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }, [callbackError, reason]);
 
   const slug = next.match(/^\/bookclub\/([^/?#]+)/)?.[1];
   const target = slug ? getSession(decodeURIComponent(slug)) : null;
@@ -67,7 +78,7 @@ export default function LoginV3() {
         )}
 
         {(callbackError || error) && (
-          <p className="qv3-error" role="alert">{error || loginFailure(reason)}</p>
+          <p className="qv3-error" role="alert">{error || loginFailure(failReason)}</p>
         )}
       </div>
 

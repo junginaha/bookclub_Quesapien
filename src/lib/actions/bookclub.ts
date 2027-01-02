@@ -14,6 +14,7 @@ import { getViewer } from "@/lib/viewer";
 import { isRateLimited } from "@/lib/rate-limit";
 import { notifyOwner } from "@/lib/notify";
 import { phoneTaken } from "@/lib/phone-owner";
+import { formatDeadline, holdUntil } from "@/lib/bookclub/hold";
 
 function normalizePhone(input: string): string {
   return input.replace(/\D/g, "");
@@ -53,9 +54,42 @@ async function backfillProfilePhone(phone: string): Promise<void> {
 
 export type ApplyResult =
   | { ok: true; kind: "confirmed" }
+  /** 유료 모임 — 자리를 잡아 두었고, holdExpiresAt까지 결제하면 확정된다(034). */
+  | { ok: true; kind: "pending"; holdExpiresAt: string }
   | { ok: true; kind: "just_filled_waitlisted" }
-  | { ok: true; kind: "duplicate" }
+  | { ok: true; kind: "duplicate"; pending?: boolean; holdExpiresAt?: string; paid?: boolean }
   | { ok: false; error: string };
+
+/**
+ * 신청 RPC 호출. 034의 apply_to_bookclub_v2(결제해야 확정)를 먼저 쓰고,
+ * 운영 DB에 아직 034가 없으면 021의 apply_to_bookclub(바로 확정)로 저장한다 —
+ * 앱과 DB를 어느 순서로 배포해도 신청이 끊기지 않게.
+ */
+async function callApply(
+  db: ReturnType<typeof createServiceClient>,
+  args: { slug: string; capacity: number; fee: number; holdUntil: string; name: string; phone: string; email: string | null; note: string },
+) {
+  const v2 = await db.rpc("apply_to_bookclub_v2", {
+    p_club_slug: args.slug,
+    p_capacity: args.capacity,
+    p_fee: args.fee,
+    p_hold_until: args.holdUntil,
+    p_name: args.name,
+    p_phone: args.phone,
+    p_email: args.email,
+    p_note: args.note,
+  });
+  const missing = v2.error && (v2.error.code === "PGRST202" || /apply_to_bookclub_v2/.test(v2.error.message ?? ""));
+  if (!missing) return v2;
+  return db.rpc("apply_to_bookclub", {
+    p_club_slug: args.slug,
+    p_capacity: args.capacity,
+    p_name: args.name,
+    p_phone: args.phone,
+    p_email: args.email,
+    p_note: args.note,
+  });
+}
 
 export async function applyToBookClub(input: {
   clubSlug: string;
@@ -93,33 +127,49 @@ export async function applyToBookClub(input: {
 
   try {
     const db = createServiceClient();
-    const { data, error } = await db.rpc("apply_to_bookclub", {
-      p_club_slug: club.slug,
-      p_capacity: club.capacity,
-      p_name: name,
-      p_phone: phone,
-      p_email: viewer.email || null,
-      p_note: [input.note.replace(/회원 [0-9a-f-]{36}/g, "").trim().slice(0, 400), `회원 ${viewer.id}`].filter(Boolean).join(" · "),
+    const fee = Math.max(0, club.fee ?? 0);
+    const { data, error } = await callApply(db, {
+      slug: club.slug,
+      capacity: club.capacity,
+      fee,
+      holdUntil: holdUntil(club).toISOString(),
+      name,
+      phone,
+      email: viewer.email || null,
+      note: [input.note.replace(/회원 [0-9a-f-]{36}/g, "").trim().slice(0, 400), `회원 ${viewer.id}`].filter(Boolean).join(" · "),
     });
     if (error) {
       console.error("[bookclub] apply failed", error.message);
       return { ok: false, error: "신청 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
     }
 
-    const kind = (data as { kind?: string } | null)?.kind;
+    const result = (data ?? {}) as { kind?: string; status?: string; hold_expires_at?: string | null; paid?: boolean };
+    const kind = result.kind;
     revalidatePath("/bookclub");
     revalidatePath(`/bookclub/${club.slug}`);
 
-    if (kind === "confirmed" || kind === "just_filled_waitlisted" || kind === "duplicate") {
+    if (kind === "confirmed" || kind === "pending" || kind === "just_filled_waitlisted" || kind === "duplicate") {
       await backfillProfilePhone(phone);
       revalidatePath("/mypage");
     }
-    if (kind === "confirmed" || kind === "just_filled_waitlisted") {
-      notifyOwner(`${kind === "confirmed" ? "새 예약" : "새 대기"} · ${club.bookTitle}`, [`이름: ${name}`, `연락처: ${phone}`, `이메일: ${viewer.email || "없음"}`, `모임: ${club.bookTitle} (${formatCompactSchedule(club.startsAt, club.endsAt)})`]);
+    if (kind === "confirmed" || kind === "pending" || kind === "just_filled_waitlisted") {
+      const title = kind === "confirmed" ? "새 예약" : kind === "pending" ? "새 예약(결제 대기)" : "새 대기";
+      notifyOwner(`${title} · ${club.bookTitle}`, [
+        `이름: ${name}`,
+        `연락처: ${phone}`,
+        `이메일: ${viewer.email || "없음"}`,
+        `모임: ${club.bookTitle} (${formatCompactSchedule(club.startsAt, club.endsAt)})`,
+        kind === "pending" && result.hold_expires_at ? `결제 기한: ${formatDeadline(result.hold_expires_at)}` : "",
+      ]);
     }
     if (kind === "confirmed") return { ok: true, kind: "confirmed" };
+    if (kind === "pending" && result.hold_expires_at) return { ok: true, kind: "pending", holdExpiresAt: result.hold_expires_at };
     if (kind === "just_filled_waitlisted") return { ok: true, kind: "just_filled_waitlisted" };
-    if (kind === "duplicate") return { ok: true, kind: "duplicate" };
+    if (kind === "duplicate") {
+      return result.status === "pending" && result.hold_expires_at
+        ? { ok: true, kind: "duplicate", pending: true, holdExpiresAt: result.hold_expires_at }
+        : { ok: true, kind: "duplicate", paid: result.paid === true };
+    }
     return { ok: false, error: "신청 결과를 확인하지 못했습니다." };
   } catch {
     return { ok: false, error: "신청 시스템에 연결하지 못했습니다." };

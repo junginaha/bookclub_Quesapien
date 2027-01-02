@@ -12,10 +12,16 @@ const FALLBACK_RESERVED: Record<string, number> = {
   "met-guard": 0,
 };
 
-/** Supabase 실시간 조회 우선, 실패 시에만 폴백. */
+/**
+ * 자리를 차지한 신청 수 — Supabase 실시간 조회 우선, 실패 시에만 폴백.
+ * 034 이후에는 확정 + 아직 기한이 남은 결제 대기를 센다(bookclub_taken_seats).
+ * 034가 없는 DB에서는 예전처럼 확정만 센다.
+ */
 export async function getReservedCount(slug: string): Promise<number> {
   try {
     const db = createServiceClient();
+    const taken = await db.rpc("bookclub_taken_seats", { p_club_slug: slug });
+    if (!taken.error && typeof taken.data === "number") return taken.data;
     const { count, error } = await db
       .from("bookclub_applications")
       .select("id", { count: "exact", head: true })
