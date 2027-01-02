@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fee = session.feeLabelOverride ?? feeLabel(session.fee);
   const description = [
     `${book}(${session.author}) 함께 읽는 북토크 · ${when} · ${session.venue.name}.`,
-    session.leadQuestion ? `대표 발제: ${session.leadQuestion}` : "",
+    session.detailLead || (session.leadQuestion ? `대표 발제: ${session.leadQuestion}` : ""),
     `참여비 ${fee}.`,
   ]
     .filter(Boolean)

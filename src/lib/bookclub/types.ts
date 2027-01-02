@@ -32,6 +32,7 @@ export interface BookClubSession {
   registrationClosed?: boolean; // 일정은 예정이지만 일반 참여 신청을 닫은 경우
   leadQuestion: string; // 히어로·카드에 노출할 대표 발제. 없으면 빈 문자열(화면에서 숨김)
   summary: string;
+  detailLead?: string; // 상세 히어로의 한 줄 참여 가치(선택)
   bookIntro?: string; // 검증된 서지/책소개를 바탕으로 한 상세페이지용 책 내용
   bookSourceUrl?: string;
   bookSourceLabel?: string;
