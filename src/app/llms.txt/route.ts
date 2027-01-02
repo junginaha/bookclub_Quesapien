@@ -62,6 +62,10 @@ export function GET() {
 ${GIANTS_ENABLED ? `- [발제 생성기](${SITE_URL}/giants): 책 제목을 넣으면 독서모임용 발제 질문을 만들어 주는 도구\n` : ""}- [아카이브](${SITE_URL}/archive): 지난 모임의 후기·발제 기록
 - [사이트맵](${SITE_URL}/sitemap.xml)
 
+## 함께 운영하는 출간 서비스
+
+- [원데이북스](https://www.onedaybooks.org/): 질문하는 사람들과 함께 운영하는 출간 서비스. 출간 상담·투고 10만 원, 전자책 출간 49만 원, 출판 아틀리에 맞춤 견적
+
 ## 참여 안내
 
 ${activeGuides().map((g) => `- [${g.title}](${SITE_URL}/guide/${g.slug}): ${g.description}`).join("\n")}

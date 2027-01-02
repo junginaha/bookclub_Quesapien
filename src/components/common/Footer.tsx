@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/host", label: "파트너 모집" },
   { href: "/open", label: "북클럽 개설 신청하기" },
   { href: "/invite", label: "친구 초대하기" },
+  { href: "https://www.onedaybooks.org/", label: "내 책 출간하기 · 원데이북스" },
 ];
 
 export default function Footer() {

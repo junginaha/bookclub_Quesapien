@@ -304,6 +304,7 @@ export const BOOKCLUB_SESSIONS: BookClubSession[] = [
     capacity: 8, // TODO(unicorn): 실제 정원 기록 없음 — 같은 장소 다른 세션과 동일하게 추정
     reserved: 0,
     fee: 20000, // TODO(unicorn): 실제 가격 기록 없음 — 동일 이유로 추정
+    feeLabelOverride: "별도 안내", // 확인 전 금액은 화면·구조화 데이터에 내보내지 않는다
     leadQuestion: "",
     summary:
       "노벨문학상까지 받은 철학자가 90여 년 전에 진지하게 주장했습니다. 우리는 일을 너무 많이 한다고요.\n투표에서 가장 많은 표를 받은 책이었고, 그날 우리는 꽤 성실하게 게으름을 옹호했습니다.",
@@ -322,6 +323,7 @@ export const BOOKCLUB_SESSIONS: BookClubSession[] = [
     capacity: 8, // TODO(unicorn): 실제 정원 기록 없음 — 추정
     reserved: 0,
     fee: 20000, // TODO(unicorn): 실제 가격 기록 없음 — 추정
+    feeLabelOverride: "별도 안내", // 확인 전 금액은 화면·구조화 데이터에 내보내지 않는다
     leadQuestion: "",
     summary: "그림 앞에서 잠깐 멈췄을 뿐인데, 그게 나를 위한 시간이었다는 걸 알게 된 날.\n정여울 작가의 『오직 나를 위한 미술관』과 함께한 아침이었어요.",
     agendaPreview: [],

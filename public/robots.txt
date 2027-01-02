@@ -40,49 +40,26 @@ Disallow: /mypage
 Disallow: /reset-password
 Disallow: /forgot-password
 
-# Google AI Training
+# AI 검색·학습 크롤러 — 공개 페이지 허용, 개인·관리 경로 제외
 User-agent: Google-Extended
-Allow: /
-
-# OpenAI (ChatGPT, SearchGPT)
 User-agent: GPTBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
-# Anthropic (Claude)
 User-agent: anthropic-ai
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
-# Perplexity
 User-agent: PerplexityBot
-Allow: /
-
-# Common Crawl (used by many AI systems)
 User-agent: CCBot
-Allow: /
-
-# Meta AI
 User-agent: FacebookBot
-Allow: /
-
-# Apple
 User-agent: Applebot
-Allow: /
-
-# Microsoft (Copilot)
 User-agent: Bingbot
-Allow: /
-
 User-agent: msnbot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /auth/
+Disallow: /mypage
+Disallow: /reset-password
+Disallow: /forgot-password
 
 # Sitemap
 Sitemap: https://www.qsapiens.com/sitemap.xml
