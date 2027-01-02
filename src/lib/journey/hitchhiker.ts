@@ -21,7 +21,7 @@ export interface JourneyNotice {
 export const JOURNEY = {
   title: "2026→2027 은하수 히치하이커 독서여행",
   headline: "2026년의 끝, 지구를 잠시 떠나볼까요?",
-  sub: "겨울에 떠나 봄에 돌아오는\n네 달간의 특별한 독서 여행.",
+  sub: "함께 떠나는\n4개월간의 특별한 독서 여행",
   status: "추천·모집 중",
   book: {
     title: "은하수를 여행하는 히치하이커를 위한 안내서",

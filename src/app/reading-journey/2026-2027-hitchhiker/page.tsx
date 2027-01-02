@@ -20,7 +20,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "은하수 히치하이커 북클럽",
   description:
-    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 겨울에 떠나 봄에 돌아오는 네 달간의 특별한 독서여행.",
+    "더글러스 애덤스의 은하수를 여행하는 히치하이커를 위한 안내서를 함께 읽습니다. 4개월간의 특별한 독서여행, 일정은 미정입니다.",
   path: JOURNEY_PATH,
   type: "website",
   ogSub: "4개월 함께 읽기",
@@ -85,6 +85,7 @@ export default function HitchhikerJourneyPage() {
           <p className={styles.sub}>{JOURNEY.sub}</p>
           <dl className={styles.facts}>
             <div><dt>함께 읽을 책</dt><dd>《{JOURNEY.book.title}》 · {JOURNEY.book.author}</dd></div>
+            <div><dt>기간</dt><dd>미정</dd></div>
             <div><dt>방식</dt><dd>4개월 함께 읽기 · 조용히 읽는 시간 포함</dd></div>
           </dl>
           <a className={styles.heroCta} href="#join">독서여행 참여 의향 남기기</a>

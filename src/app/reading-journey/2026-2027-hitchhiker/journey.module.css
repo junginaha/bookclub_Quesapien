@@ -47,7 +47,6 @@
 .roadmap { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--j-navy); }
 .roadmap li { display: grid; align-content: start; gap: 10px; padding: 18px 16px 18px 0; }
 .roadmap li + li { padding-left: 16px; border-left: 1px solid var(--j-line); }
-.month { font: 500 22px/1.2 var(--font-noto-serif-kr), serif; color: var(--j-navy); }
 .roadmap strong { display: block; font-size: 14.5px; font-weight: 600; }
 .roadmap p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.65; }
 .roadmap small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--j-muted); }
@@ -107,7 +106,7 @@
 
 @media (max-width: 720px) {
   .roadmap { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 2px solid var(--j-navy); }
-  .roadmap li, .roadmap li + li { grid-template-columns: 56px minmax(0, 1fr); padding: 14px 0 14px 16px; border-left: 0; }
+  .roadmap li, .roadmap li + li { padding: 14px 0 14px 16px; border-left: 0; }
   .roadmap li + li { border-top: 1px solid var(--j-line); }
 }
 @media (max-width: 420px) {

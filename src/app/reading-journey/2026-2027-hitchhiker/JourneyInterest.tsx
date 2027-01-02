@@ -102,7 +102,7 @@ export default function JourneyInterest({ quietOpen }: { quietOpen: boolean }) {
     <div className={styles.join}>
       <div className={styles.joinState}>
         <p className={styles.joinStatus}>
-          함께할 분들이 모이면 일정을 의논해 알려드릴게요. 지금은 참여 의향을 받고 있어요.
+          지금은 참여 의향을 받고 있어요. 함께할 분들이 모이면 일정을 의논해 알려드릴게요
         </p>
         {counts && (
           <p className={styles.counts} aria-live="polite">
