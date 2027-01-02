@@ -154,3 +154,21 @@
 /* 이 책은요 — 책 소개는 본문 명조, 손글씨 아님(정보) */
 .qv3-book-intro p { margin: 0 0 14px; font-family: var(--qv-serif); font-size: 16px; line-height: 1.85; color: var(--qv-ink, #1c1f26); word-break: keep-all; }
 .qv3-book-intro p:last-child { margin-bottom: 0; }
+
+/* ── 글자의 강약 (2027-01-02) — 제목 굵은 남색 · 본문 먹색 · 번호 벽돌색 */
+.qv3-detail-main { gap: 44px; }
+.qv3-detail-bar { margin-bottom: -28px; }
+.qv3-detail-section h2 { font-size: 25px; font-weight: 700; line-height: 1.4; letter-spacing: -.03em; color: var(--qv-navy); }
+.qv3-detail-book-title { font: 700 19px/1.4 var(--qv-serif); color: var(--qv-navy); }
+.qv3-fact b { font-weight: 700; font-size: 17px; color: var(--qv-navy); }
+.qv3-fact span { font-size: 14px; }
+.qv3-fact svg, .qv3-qnum { color: var(--editorial-red); }
+.qv3-book-intro p { margin: 0 0 16px; font-family: var(--qv-sans); color: var(--qv-ink-2); }
+.qv3-book-intro p:first-child { font: 600 18px/1.75 var(--qv-serif); color: var(--qv-navy); }
+.qv3-qitem { font-weight: 600; font-size: 17px; color: var(--qv-navy); }
+.qv3-qnum { font-style: normal; font-weight: 700; }
+.qv3-how { padding: 0; gap: 12px; list-style: none; counter-reset: how; }
+.qv3-how li { counter-increment: how; display: grid; grid-template-columns: 26px minmax(0, 1fr); }
+.qv3-how li::before { content: counter(how); font-weight: 700; color: var(--editorial-red); }
+.qv3-detail-summary { margin-top: 4px; line-height: 1.75; }
+.qv3-next-q { font-weight: 600; color: var(--qv-navy); }

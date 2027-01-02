@@ -198,3 +198,25 @@
 .qv3-guide-list--rows a::after { position: absolute; right: 2px; top: 13px; margin-left: 0; }
 
 .qv3-guide-list + .qv3-guide-cta { margin-top: 22px; }
+
+/* ── 글자의 강약 (2027-01-02) ────────────────────────────────
+   .qv3의 여백 초기화에 눌려 제목 위 여백이 사라지고 질문과 답이 같은 굵기로 보였다.
+   제목은 굵은 남색, 본문은 먹색, 작은 이름표는 벽돌색. */
+main.qv3-guide { color: var(--editorial-body); }
+main.qv3-guide .qv3-guide-eyebrow { color: var(--editorial-red); }
+main.qv3-guide h1 { margin: 0 0 18px; color: var(--qv-navy); }
+main.qv3-guide h2 { margin: 56px 0 16px; font-weight: 700; font-size: clamp(22px, 3.2vw, 27px); line-height: 1.4; letter-spacing: -.03em; color: var(--qv-navy); }
+main.qv3-guide h2:has(+ .qv3-rule)::after { display: none; }
+main.qv3-guide section > p { margin: 0 0 14px; }
+main.qv3-guide .qv3-guide-lead { margin: 0 0 12px; font-weight: 500; font-size: clamp(17px, 2.2vw, 19px); line-height: 1.8; color: var(--qv-ink); }
+main.qv3-guide .qv3-guide-say { margin: 0; color: var(--qv-muted); }
+main.qv3-guide .qv3-guide-faq h3, .qv3-guide-faq dt { margin: 0 0 8px; font: 700 17px/1.55 var(--qv-serif); color: var(--qv-navy); }
+.qv3-guide-faq dd { margin: 0; font-size: 15.5px; line-height: 1.85; color: var(--qv-ink-2); }
+main.qv3-guide .qv3-guide-faq p { margin: 0; }
+.qv3-guide-list a { font-weight: 600; color: var(--qv-navy); }
+.qv3-guide-list--rows strong { font-weight: 700; font-size: 16.5px; color: var(--qv-navy); }
+.qv3-guide-list--rows span { font-family: var(--qv-sans); font-weight: 400; }
+main.qv3-guide .qv3-guide-next h2 { margin-top: 0; font-size: 21px; }
+main.qv3-guide .qv3-guide-verified { margin-top: 32px; font-size: 13.5px; color: var(--qv-muted); }
+main.qv3-guide .qv3-guide-list a { color: var(--qv-navy); }
+main.qv3-guide .qv3-rule + p, main.qv3-guide .qv3-guide-list + p { margin-top: 16px; }
